@@ -69,6 +69,15 @@ Currently TsVitch is supported on macOS.
 
 <details>
 
+#### Windows (MinGW)
+
+```shell
+# MingW: install mpv and webp for the target you want
+
+cmake -B build-DPLATFORM_DESKTOP=ON -G Ninja -DMPV_BUNDLE_DLL=ON
+cmake --build build
+```
+
 #### macOS
 
 ```shell
