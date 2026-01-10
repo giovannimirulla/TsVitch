@@ -340,7 +340,7 @@ void MPVCore::init() {
     }
 
 #if defined(__SWITCH__)
-    mpvSetOptionString(mpv, "vd-lavc-dr", "no");
+    mpvSetOptionString(mpv, "vd-lavc-dr", "yes");
     mpvSetOptionString(mpv, "vd-lavc-threads", "4");
 
     mpvSetOptionString(mpv, "opengl-glfinish", "yes");
