@@ -33,6 +33,11 @@
         </brls:Box>
 
 
+        <brls:RadioCell
+                id="setting/about/changelog"
+                title="@i18n/tsvitch/setting/about/changelog"
+                marginBottom="@style/tsvitch/margin/20"/>
+
         <brls:Header
                 title="@i18n/tsvitch/setting/about/brief_header"
                 marginBottom="@style/tsvitch/margin/20"/>

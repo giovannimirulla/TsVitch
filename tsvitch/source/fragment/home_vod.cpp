@@ -182,6 +182,7 @@ void HomeVOD::buildStreams(const std::vector<tsvitch::XtreamVODStream>& streams,
         live.title       = s.name;
         live.logo        = s.stream_icon;
         live.groupTitle  = categoryName;
+        live.type        = 1;  // movie
         std::string ext  = s.container_extension.empty() ? "mkv" : s.container_extension;
         live.url         = tsvitch::XtreamAPI::instance().getVODUrl(s.stream_id, ext);
         currentLiveList.push_back(live);

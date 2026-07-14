@@ -157,7 +157,8 @@
       "contrib_text": "TsVitch é um projeto open-source: contribuições, relatórios de bugs e sugestões são bem-vindos. Se você gosta do projeto e deseja apoiá-lo, considere se tornar um patrocinador. Você encontra todos os detalhes e opções no repositório do GitHub.",
       "contributors_header": "Contribuidores",
       "sponsors_header": "Patrocinadores",
-      "sponsor_qr": "Torne-se um Patrocinador"
+      "sponsor_qr": "Torne-se um Patrocinador",
+      "changelog": "Ver novidades"
     },
     "opensource": {
       "tab": "Opensource"
@@ -467,6 +468,25 @@
     "not_supported": "Não suportado",
     "quit_hint": "Saindo do app..."
   },
+  "parental": {
+    "enter_pin": "Digite o PIN",
+    "wrong_pin": "PIN incorreto",
+    "enabled": "Bloqueio parental",
+    "change_pin": "Trocar PIN",
+    "categories": "Categorias bloqueadas",
+    "current_pin": "PIN atual",
+    "new_pin": "Novo PIN",
+    "pin_changed": "PIN alterado",
+    "no_categories": "Abra uma lista primeiro para carregar as categorias",
+    "choose_type": "Qual tipo?",
+    "loading": "Carregando...",
+    "clear_history": "Limpar histórico",
+    "clear_history_all": "Tudo",
+    "history_cleared": "Histórico limpo",
+    "type_live": "TV ao vivo",
+    "type_movies": "Filmes",
+    "type_series": "Séries"
+  },
   "download": {
     "started": "Download iniciado",
     "completed": "Download concluído!",
@@ -492,6 +512,30 @@
       "unknown": "Desconhecido",
       "error": "Erro",
       "initializing": "Inicializando..."
+    }
+  },
+  "xtream": {
+    "content": {
+      "live": "TV ao Vivo",
+      "movies": "Filmes",
+      "series": "Séries"
+    },
+    "action": {
+      "search": "Buscar",
+      "refresh": "Atualizar"
+    },
+    "noun": {
+      "live": "canais",
+      "movies": "filmes",
+      "series": "séries"
+    },
+    "cache": {
+      "ttl": "Validade do cache (Xtream)",
+      "never": "Nunca",
+      "h1": "1 hora",
+      "h6": "6 horas",
+      "h12": "12 horas",
+      "h24": "24 horas"
     }
   }
 }

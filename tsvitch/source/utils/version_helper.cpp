@@ -113,6 +113,17 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
                         }
                         return;
                     }
+                    // In the automatic flow (app startup) show the changelog only once per
+                    // version; the manual "Check for updates" always re-shows it.
+                    if (!showUpToDateDialog) {
+                        std::string lastSeen = ProgramConfig::instance().getSettingItem(
+                            SettingItem::LAST_UPDATE_VERSION_SEEN, std::string{""});
+                        if (lastSeen == info.tag_name) {
+                            brls::Logger::info("Update {} already shown, skipping changelog popup", info.tag_name);
+                            return;
+                        }
+                        ProgramConfig::instance().setSettingItem(SettingItem::LAST_UPDATE_VERSION_SEEN, info.tag_name);
+                    }
                     brls::sync([info]() {
                         auto container = new LatestUpdate(info);
                         auto dialog    = new brls::Dialog((brls::Box*)container);
@@ -124,4 +135,30 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
             },
             tsvitch::HTTP::VERIFY, tsvitch::HTTP::PROXIES, cpr::Url{url}, cpr::Timeout{10000});
     });
+}
+
+void APPVersion::showChangelog() {
+    std::string url =
+        ProgramConfig::instance().getSettingItem(SettingItem::CUSTOM_UPDATE_API, APPVersion::RELEASE_API);
+    brls::Application::notify("tsvitch/setting/tools/others/checking_update"_i18n);
+    cpr::GetCallback(
+        [](cpr::Response r) {
+            try {
+                if (r.status_code != 200 || r.text.empty()) {
+                    brls::sync([]() { brls::Application::notify("hints/network_error"_i18n); });
+                    return;
+                }
+                const nlohmann::json res = nlohmann::json::parse(r.text);
+                auto info                = res.get<ReleaseNote>();
+                if (info.tag_name.empty()) return;
+                brls::sync([info]() {
+                    auto container = new LatestUpdate(info);
+                    auto dialog    = new brls::Dialog((brls::Box*)container);
+                    dialog->open();
+                });
+            } catch (const std::exception& e) {
+                brls::Logger::error("showChangelog failed: {} {}", r.status_code, e.what());
+            }
+        },
+        tsvitch::HTTP::VERIFY, tsvitch::HTTP::PROXIES, cpr::Url{url}, cpr::Timeout{10000});
 }

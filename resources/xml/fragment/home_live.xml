@@ -4,24 +4,51 @@
         marginTop="10"
         height="auto">
         <brls:Box
-                width="270"
+                id="xtream/left/column"
                 axis="column"
-                id="home/live/sidebar_box">
-                <SelectorCell
-                        id="home/live/content_type_selector"
-                        title="Content Type"
-                        height="50"
+                width="270"
+                height="auto">
+                <CustomButton
+                        id="xtream/content/back"
+                        focusable="true"
+                        highlightCornerRadius="6"
+                        cornerRadius="6"
+                        width="250"
+                        height="36"
                         marginTop="20"
-                        paddingLeft="10"
-                        paddingRight="10"
-                        wireframe="false" />
+                        marginLeft="10"
+                        marginRight="10"
+                        paddingLeft="12"
+                        paddingRight="12"
+                        visibility="gone"
+                        alignItems="center"
+                        justifyContent="spaceBetween"
+                        backgroundColor="@theme/color/grey_1">
+                        <brls:Label
+                                id="xtream/content/back/label"
+                                fontSize="16"
+                                text="@i18n/tsvitch/xtream/content/live" />
+                        <brls:Box
+                                axis="row"
+                                width="auto"
+                                height="auto"
+                                alignItems="center">
+                                <brls:Label
+                                        fontSize="16"
+                                        marginRight="6"
+                                        text="←" />
+                                <brls:Label
+                                        fontSize="16"
+                                        text="@i18n/hints/back" />
+                        </brls:Box>
+                </CustomButton>
                 <RecyclingGrid
-                        width="270"
+                        grow="1"
+                        width="auto"
                         paddingLeft="10"
                         paddingRight="10"
-                        marginTop="10"
+                        marginTop="8"
                         marginBottom="8"
-                        grow="1.0"
                         itemHeight="50"
                         preFetchLine="2"
                         spanCount="1"
@@ -46,10 +73,29 @@
                 positionType="absolute"
                 positionRight="0"
                 positionTop="0"
-                width="340"
+                width="520"
                 height="70"
+                axis="row"
+                justifyContent="flexEnd"
                 alignItems="center"
                 wireframe="false">
+                <CustomButton
+                        id="home/refresh"
+                        focusable="true"
+                        highlightCornerRadius="6"
+                        width="180"
+                        height="35"
+                        marginRight="10"
+                        backgroundColor="#E3E5E7"
+                        paddingLeft="15"
+                        cornerRadius="6"
+                        alignItems="center">
+                        <brls:Label
+                                id="home/refresh/label"
+                                fontSize="14"
+                                textColor="#18191c"
+                                text="@i18n/tsvitch/xtream/action/refresh" />
+                </CustomButton>
                 <CustomButton
                         id="home/search"
                         focusable="true"
@@ -61,6 +107,7 @@
                         paddingLeft="15"
                         cornerRadius="6">
                         <brls:Label
+                                id="home/search/label"
                                 fontSize="14"
                                 textColor="#18191c"
                                 text="@i18n/tsvitch/home/common/search" />
@@ -71,6 +118,67 @@
                                 fontSize="14"
                                 textColor="#18191c"
                                 text="y" />
+                </CustomButton>
+        </brls:Box>
+
+        <brls:Box
+                id="xtream/hub"
+                positionType="absolute"
+                positionLeft="0"
+                positionTop="0"
+                width="100%"
+                height="100%"
+                axis="row"
+                justifyContent="center"
+                alignItems="center"
+                visibility="gone">
+                <CustomButton
+                        id="xtream/hub/live"
+                        focusable="true"
+                        highlightCornerRadius="10"
+                        cornerRadius="10"
+                        width="220"
+                        height="260"
+                        margin="15"
+                        justifyContent="center"
+                        alignItems="center"
+                        backgroundColor="@theme/color/grey_1">
+                        <brls:Label
+                                fontSize="22"
+                                horizontalAlign="center"
+                                text="@i18n/tsvitch/xtream/content/live" />
+                </CustomButton>
+                <CustomButton
+                        id="xtream/hub/movies"
+                        focusable="true"
+                        highlightCornerRadius="10"
+                        cornerRadius="10"
+                        width="220"
+                        height="260"
+                        margin="15"
+                        justifyContent="center"
+                        alignItems="center"
+                        backgroundColor="@theme/color/grey_1">
+                        <brls:Label
+                                fontSize="22"
+                                horizontalAlign="center"
+                                text="@i18n/tsvitch/xtream/content/movies" />
+                </CustomButton>
+                <CustomButton
+                        id="xtream/hub/series"
+                        focusable="true"
+                        highlightCornerRadius="10"
+                        cornerRadius="10"
+                        width="220"
+                        height="260"
+                        margin="15"
+                        justifyContent="center"
+                        alignItems="center"
+                        backgroundColor="@theme/color/grey_1">
+                        <brls:Label
+                                fontSize="22"
+                                horizontalAlign="center"
+                                text="@i18n/tsvitch/xtream/content/series" />
                 </CustomButton>
         </brls:Box>
 

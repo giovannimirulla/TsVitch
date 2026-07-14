@@ -190,6 +190,16 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::XTREAM_PASSWORD, {"xtream_password", {}, {}, 0}},
     {SettingItem::XTREAM_ENABLED, {"xtream_enabled", {}, {}, 0}}, // 0 = disabled, 1 = enabled
     {SettingItem::XTREAM_CONTENT_TYPE, {"xtream_content_type", {}, {}, 0}},
+    // Parental control
+    {SettingItem::PARENTAL_ENABLED, {"parental_enabled", {}, {}, 1}}, // default enabled
+    {SettingItem::PARENTAL_PIN, {"parental_pin", {}, {}, 0}},
+    {SettingItem::PARENTAL_CONFIGURED, {"parental_configured", {}, {}, 0}},
+    {SettingItem::PARENTAL_LOCKED_CATEGORIES, {"parental_locked_categories", {}, {}, 0}},
+    {SettingItem::KNOWN_CATEGORIES, {"known_categories", {}, {}, 0}},
+    // Xtream list cache TTL (minutes): Never / 1h / 6h / 12h / 24h — default 6h (index 2)
+    {SettingItem::XTREAM_CACHE_TTL,
+     {"xtream_cache_ttl", {"0", "60", "360", "720", "1440"}, {0, 60, 360, 720, 1440}, 2}},
+    {SettingItem::LAST_UPDATE_VERSION_SEEN, {"last_update_version_seen", {}, {}, 0}},
 };
 
 ProgramConfig::ProgramConfig() = default;
@@ -886,6 +896,123 @@ bool ProgramConfig::getXtreamEnabled() {
 void ProgramConfig::setXtreamEnabled(bool enabled) {
     setSettingItem(SettingItem::XTREAM_ENABLED, enabled ? 1 : 0);
     brls::Logger::info("setXtreamEnabled: {}", enabled);
+}
+
+int ProgramConfig::getXtreamContentType() {
+    return getSettingItem(SettingItem::XTREAM_CONTENT_TYPE, 0);
+}
+
+void ProgramConfig::setXtreamContentType(int contentType) {
+    setSettingItem(SettingItem::XTREAM_CONTENT_TYPE, contentType);
+}
+
+int ProgramConfig::getXtreamCacheTtlMinutes() {
+    return getSettingItem(SettingItem::XTREAM_CACHE_TTL, 360);
+}
+
+void ProgramConfig::setXtreamCacheTtlMinutes(int minutes) {
+    setSettingItem(SettingItem::XTREAM_CACHE_TTL, minutes);
+}
+
+// ===== Parental control =====
+
+bool ProgramConfig::isParentalEnabled() {
+    return getSettingItem(SettingItem::PARENTAL_ENABLED, 1) == 1;
+}
+
+void ProgramConfig::setParentalEnabled(bool enabled) {
+    setSettingItem(SettingItem::PARENTAL_ENABLED, enabled ? 1 : 0);
+}
+
+std::string ProgramConfig::getParentalPin() {
+    std::string pin = getSettingItem(SettingItem::PARENTAL_PIN, std::string(""));
+    return pin.empty() ? std::string("0000") : pin;  // default PIN
+}
+
+void ProgramConfig::setParentalPin(const std::string& pin) {
+    setSettingItem(SettingItem::PARENTAL_PIN, pin.empty() ? std::string("0000") : pin);
+}
+
+bool ProgramConfig::isAdultCategory(const std::string& name) {
+    if (name.empty()) return false;
+    std::string lower = name;
+    std::transform(lower.begin(), lower.end(), lower.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    static const char* keywords[] = {"adult", "adulto", "xxx", "+18", "18+", "porn",
+                                     "erotic", "erotico", "erótico", " sex", "sexo", "hot "};
+    for (const char* kw : keywords) {
+        if (lower.find(kw) != std::string::npos) return true;
+    }
+    return false;
+}
+
+std::vector<std::string> ProgramConfig::getLockedCategories() {
+    std::vector<std::string> result;
+    std::string raw = getSettingItem(SettingItem::PARENTAL_LOCKED_CATEGORIES, std::string(""));
+    if (raw.empty()) return result;
+    try {
+        auto arr = nlohmann::json::parse(raw, nullptr, false);
+        if (arr.is_array())
+            for (const auto& v : arr)
+                if (v.is_string()) result.push_back(v.get<std::string>());
+    } catch (...) {
+    }
+    return result;
+}
+
+bool ProgramConfig::isCategoryLocked(const std::string& name) {
+    if (!isParentalEnabled()) return false;
+    // If the user configured the list, respect it; otherwise use auto-detection
+    if (getSettingItem(SettingItem::PARENTAL_CONFIGURED, 0) == 1) {
+        auto locked = getLockedCategories();
+        return std::find(locked.begin(), locked.end(), name) != locked.end();
+    }
+    return isAdultCategory(name);
+}
+
+void ProgramConfig::setCategoryLocked(const std::string& name, bool locked) {
+    auto list = getLockedCategories();
+    // If not configured yet, start from the default (known adult categories)
+    if (getSettingItem(SettingItem::PARENTAL_CONFIGURED, 0) != 1) {
+        list.clear();
+        for (const auto& c : getKnownCategories())
+            if (isAdultCategory(c)) list.push_back(c);
+    }
+    auto it = std::find(list.begin(), list.end(), name);
+    if (locked && it == list.end()) {
+        list.push_back(name);
+    } else if (!locked && it != list.end()) {
+        list.erase(it);
+    }
+    nlohmann::json arr = list;
+    setSettingItem(SettingItem::PARENTAL_LOCKED_CATEGORIES, arr.dump());
+    setSettingItem(SettingItem::PARENTAL_CONFIGURED, 1);
+}
+
+std::vector<std::string> ProgramConfig::getKnownCategories() {
+    std::vector<std::string> result;
+    std::string raw = getSettingItem(SettingItem::KNOWN_CATEGORIES, std::string(""));
+    if (raw.empty()) return result;
+    try {
+        auto arr = nlohmann::json::parse(raw, nullptr, false);
+        if (arr.is_array())
+            for (const auto& v : arr)
+                if (v.is_string()) result.push_back(v.get<std::string>());
+    } catch (...) {
+    }
+    return result;
+}
+
+void ProgramConfig::addKnownCategories(const std::vector<std::string>& names) {
+    auto known = getKnownCategories();
+    std::set<std::string> set(known.begin(), known.end());
+    bool changed = false;
+    for (const auto& n : names) {
+        if (!n.empty() && set.insert(n).second) changed = true;
+    }
+    if (!changed) return;
+    nlohmann::json arr = std::vector<std::string>(set.begin(), set.end());
+    setSettingItem(SettingItem::KNOWN_CATEGORIES, arr.dump());
 }
 
 void ProgramConfig::toggleFullscreen() {

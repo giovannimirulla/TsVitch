@@ -89,6 +89,17 @@ enum class SettingItem {
     XTREAM_CONTENT_TYPE,
 
     GROUP_SELECTED_INDEX,
+
+    // Parental control (PIN lock for adult categories)
+    PARENTAL_ENABLED,             // 1 = lock enabled (default), 0 = disabled
+    PARENTAL_PIN,                 // PIN string (default "0000")
+    PARENTAL_CONFIGURED,          // 1 = user customized the locked-category list
+    PARENTAL_LOCKED_CATEGORIES,   // JSON array of locked category names (when configured)
+    KNOWN_CATEGORIES,             // JSON array of category names seen (for the settings UI)
+
+    XTREAM_CACHE_TTL,             // cache TTL for Xtream lists, in minutes (0 = never expire)
+
+    LAST_UPDATE_VERSION_SEEN,     // tag_name of the last changelog shown at startup (show once per version)
 };
 
 class APPVersion : public brls::Singleton<APPVersion> {
@@ -109,6 +120,8 @@ public:
     bool needUpdate(std::string latestVersion);
 
     void checkUpdate(int delay = 2000, bool showUpToDateDialog = false);
+    // Fetches the latest release notes and always opens the changelog ("View what's new")
+    void showChangelog();
 };
 
 class CustomTheme {
@@ -225,6 +238,22 @@ public:
     void setXtreamPassword(const std::string& password);
     bool getXtreamEnabled();
     void setXtreamEnabled(bool enabled);
+    int getXtreamContentType();
+    void setXtreamContentType(int contentType);
+    int getXtreamCacheTtlMinutes();
+    void setXtreamCacheTtlMinutes(int minutes);
+
+    // Parental control
+    bool isParentalEnabled();
+    void setParentalEnabled(bool enabled);
+    std::string getParentalPin();
+    void setParentalPin(const std::string& pin);
+    static bool isAdultCategory(const std::string& name);  // keyword heuristic
+    bool isCategoryLocked(const std::string& name);        // considering enabled + overrides
+    void setCategoryLocked(const std::string& name, bool locked);
+    std::vector<std::string> getLockedCategories();
+    std::vector<std::string> getKnownCategories();
+    void addKnownCategories(const std::vector<std::string>& names);
 
     std::string getProxyUrl();
 

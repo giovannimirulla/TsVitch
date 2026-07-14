@@ -33,55 +33,22 @@ MainActivity::~MainActivity() { brls::Logger::debug("del MainActivity"); }
 void MainActivity::onContentAvailable() {
     brls::Logger::info("MainActivity::onContentAvailable() called");
 
-    // Aggiungi uno spacer prima degli ultimi 4 tab (Preferiti, Download, History, Settings) per spingerli in basso
+    // Keep the tabs grouped at the top and push only the last item (Settings) to the
+    // bottom, isolated. Movies/Series now live inside the Home hub, not as separate tabs.
     if (this->tabFrame.getView()) {
         auto* sidebar = this->tabFrame->getSidebar();
         if (sidebar) {
             auto& children = sidebar->getChildren();
-            // Lo spacer deve essere inserito dopo il 3° tab (HomeSeries) che ha indice 2
-            if (children.size() > 3) {
+            if (children.size() > 1) {
                 auto* spacer = new brls::Box();
-                spacer->setGrow(1.0f);  // Occupa tutto lo spazio disponibile
+                spacer->setGrow(1.0f);
                 spacer->setVisibility(brls::Visibility::VISIBLE);
-                // Inserisci lo spacer all'indice 3 (dopo Live, VOD, Series)
-                sidebar->addView(spacer, 3);
-                brls::Logger::info("MainActivity: added spacer at index 3");
+                sidebar->addView(spacer, children.size() - 1);  // right before Settings (last item)
+                brls::Logger::info("MainActivity: spacer inserted before Settings");
             }
         }
     }
 
-    // Nascondi i tab VOD e Serie quando si usa la sola playlist M3U8 (IPTV_MODE == 0)
-    int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
-    brls::Logger::info("MainActivity: IPTV_MODE = {}", iptvMode);
-    
-    if (iptvMode == 0) {
-        if (!this->tabFrame.getView()) {
-            brls::Logger::warning("MainActivity: tabFrame not bound yet");
-        } else {
-            auto* sidebar = this->tabFrame->getSidebar();
-            if (!sidebar) {
-                brls::Logger::error("MainActivity: sidebar is null");
-            } else {
-                auto& children = sidebar->getChildren();
-                brls::Logger::info("MainActivity: sidebar has {} children", children.size());
-                
-                // Nascondi VOD (indice 1) e Series (indice 2)
-                if (children.size() > 1) {
-                    brls::Logger::info("MainActivity: hiding VOD tab (index 1)");
-                    children[1]->setVisibility(brls::Visibility::GONE);
-                }
-                if (children.size() > 2) {
-                    brls::Logger::info("MainActivity: hiding Series tab (index 2)");
-                    children[2]->setVisibility(brls::Visibility::GONE);
-                }
-                
-                brls::Logger::info("MainActivity: VOD and Series tabs hidden for M3U8 mode");
-            }
-        }
-    } else {
-        brls::Logger::info("MainActivity: Xtream mode active, showing all tabs");
-    }
-    
     // Controlla la connettività internet
     bool hasInternet = brls::Application::getPlatform()->hasEthernetConnection() || 
                       brls::Application::getPlatform()->hasWirelessConnection();

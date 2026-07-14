@@ -219,6 +219,7 @@ void HomeSeries::buildSeries(const std::vector<tsvitch::XtreamSeries>& series, c
         item.title      = s.name;
         item.logo       = s.cover;
         item.groupTitle = categoryName;
+        item.type       = 2;  // series
         item.url        = ""; // non abbiamo stream episode qui
         mapped.push_back(item);
     }
@@ -290,6 +291,7 @@ void HomeSeries::buildEpisodes(const tsvitch::XtreamSeriesInfo& info) {
         m.title = title;
         m.logo = info.cover;
         m.groupTitle = info.name;
+        m.type = 2;  // series episode
         std::string ext = ep.container_extension.empty() ? "mkv" : ep.container_extension;
 
         std::string url;

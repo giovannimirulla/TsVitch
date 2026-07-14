@@ -206,12 +206,33 @@
                                                                         id="setting/iptv/xtream_password"
                                                                         title="Password" />
 
-                                                        </brls:Box>
+                                                                <brls:RadioCell
+                                                                        id="setting/iptv/test_button"
+                                                                        title="@i18n/tsvitch/setting/tools/test/iptv"
+                                                                        marginTop="20px" />
+
+                                                        <brls:BooleanCell
+                                                                id="setting/iptv/parental_enabled"
+                                                                title="@i18n/tsvitch/parental/enabled"
+                                                                marginTop="20px" />
 
                                                         <brls:RadioCell
-                                                                id="setting/iptv/test_button"
-                                                                title="@i18n/tsvitch/setting/tools/test/iptv"
-                                                                marginTop="20px" />
+                                                                id="setting/iptv/parental_pin"
+                                                                title="@i18n/tsvitch/parental/change_pin" />
+
+                                                        <brls:RadioCell
+                                                                id="setting/iptv/parental_categories"
+                                                                title="@i18n/tsvitch/parental/categories" />
+
+                                                        <brls:RadioCell
+                                                                id="setting/iptv/clear_history"
+                                                                title="@i18n/tsvitch/parental/clear_history" />
+
+                                                        <SelectorCell
+                                                                id="setting/iptv/cache_ttl"
+                                                                title="@i18n/tsvitch/xtream/cache/ttl" />
+
+                                                        </brls:Box>
 
                                                 </brls:Box>
 

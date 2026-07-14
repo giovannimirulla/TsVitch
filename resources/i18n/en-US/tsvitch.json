@@ -158,7 +158,8 @@
       "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
       "contributors_header": "Contributors",
       "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "sponsor_qr": "Become a Sponsor",
+      "changelog": "View what's new"
     },
     "opensource": {
       "tab": "Opensource"
@@ -468,6 +469,25 @@
     "not_supported": "Not supported",
     "quit_hint": "Exiting the app..."
   },
+  "parental": {
+    "enter_pin": "Enter PIN",
+    "wrong_pin": "Wrong PIN",
+    "enabled": "Parental lock",
+    "change_pin": "Change PIN",
+    "categories": "Locked categories",
+    "current_pin": "Current PIN",
+    "new_pin": "New PIN",
+    "pin_changed": "PIN changed",
+    "no_categories": "Open a list first so the categories are loaded",
+    "choose_type": "Which type?",
+    "loading": "Loading...",
+    "clear_history": "Clear history",
+    "clear_history_all": "All",
+    "history_cleared": "History cleared",
+    "type_live": "Live TV",
+    "type_movies": "Movies",
+    "type_series": "Series"
+  },
   "download": {
     "started": "Download started",
     "completed": "Download completed!",
@@ -493,6 +513,30 @@
       "unknown": "Unknown",
       "error": "Error",
       "initializing": "Initializing..."
+    }
+  },
+  "xtream": {
+    "content": {
+      "live": "Live TV",
+      "movies": "Movies",
+      "series": "Series"
+    },
+    "action": {
+      "search": "Search",
+      "refresh": "Refresh"
+    },
+    "noun": {
+      "live": "channels",
+      "movies": "movies",
+      "series": "series"
+    },
+    "cache": {
+      "ttl": "Cache validity (Xtream)",
+      "never": "Never",
+      "h1": "1 hour",
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "h24": "24 hours"
     }
   }
 }
