@@ -276,6 +276,50 @@ void ProgramConfig::saveHomeWindowState() {
     setSettingItem(SettingItem::HOME_WINDOW_STATE, fmt::format("{},{}x{},{}x{}", monitor, width, height, xPos, yPos));
 }
 
+// Detects the system language (desktop) and maps it to the closest available i18n
+// folder. Fallback: en-US (never Italian). On Switch/PSV borealis resolves the locale
+// natively, so this function is only used on desktop.
+static std::string detectSystemLocale() {
+    const char* env = std::getenv("LC_ALL");
+    if (!env || !*env) env = std::getenv("LC_MESSAGES");
+    if (!env || !*env) env = std::getenv("LANG");
+
+    std::string lower;
+    if (env) {
+        for (char c : std::string(env)) {
+            if (c == '.' || c == '@') break;  // remove encoding/modificador (ex.: ".UTF-8")
+            lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+    }
+    if (lower.empty()) return brls::LOCALE_EN_US;
+
+    // "pt_br" -> base "pt", região "br"
+    std::string base = lower, region;
+    if (auto pos = lower.find('_'); pos != std::string::npos) {
+        base   = lower.substr(0, pos);
+        region = lower.substr(pos + 1);
+    }
+
+    // Region-specific cases (folders with a suffix)
+    if (base == "pt") return region == "pt" ? "pt-PT" : "pt-BR";
+    if (base == "es") return "es-ES";
+    if (base == "sv") return "sv-SE";
+    if (base == "zh") {
+        if (region.find("tw") != std::string::npos || region.find("hk") != std::string::npos)
+            return "zh-TW";
+        return "zh-CN";
+    }
+    if (base == "en") return brls::LOCALE_EN_US;
+
+    // Folders whose name is the base code itself
+    static const std::set<std::string> plainFolders{
+        "af", "ar", "ca", "cs", "da", "de", "el", "fi", "fr", "he", "hu",
+        "it", "ja", "ko", "nl", "no", "pl", "ro", "ru", "sr", "tr", "uk", "vi"};
+    if (plainFolders.count(base)) return base;
+
+    return brls::LOCALE_EN_US;
+}
+
 void ProgramConfig::load() {
     const std::string path = this->getConfigDir() + "/tsvitch_config.json";
 
@@ -398,7 +442,8 @@ void ProgramConfig::load() {
         brls::Platform::APP_LOCALE_DEFAULT = langData;
     } else {
 #if !defined(__SWITCH__) && !defined(__PSV__) && !defined(PS4)
-        brls::Platform::APP_LOCALE_DEFAULT = brls::LOCALE_IT;
+        // AUTO on desktop: follow the system language (fallback en-US, not Italian)
+        brls::Platform::APP_LOCALE_DEFAULT = detectSystemLocale();
 #endif
     }
 #ifdef IOS

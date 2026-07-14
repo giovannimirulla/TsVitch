@@ -1,3 +1,5 @@
+#include <borealis/core/i18n.hpp>
+using namespace brls::literals;
 #include "core/DownloadProgressManager.hpp"
 #include "core/DownloadManager.hpp"
 #include <borealis/core/application.hpp>
@@ -54,7 +56,7 @@ DownloadProgressOverlay::DownloadProgressOverlay() {
     downloadTitleLabel->setFontSize(18);
     downloadTitleLabel->setTextColor(nvgRGB(255, 255, 255));
     downloadTitleLabel->setHorizontalAlign(brls::HorizontalAlign::CENTER);
-    downloadTitleLabel->setText("Download in corso...");
+    downloadTitleLabel->setText("tsvitch/download/in_progress"_i18n);
     this->addView(downloadTitleLabel);
     
     // Status label
@@ -62,7 +64,7 @@ DownloadProgressOverlay::DownloadProgressOverlay() {
     downloadStatusLabel->setFontSize(14);
     downloadStatusLabel->setTextColor(nvgRGB(200, 200, 200));
     downloadStatusLabel->setHorizontalAlign(brls::HorizontalAlign::CENTER);
-    downloadStatusLabel->setText("Inizializzazione...");
+    downloadStatusLabel->setText("tsvitch/download/status/initializing"_i18n);
     downloadStatusLabel->setMarginTop(10);
     this->addView(downloadStatusLabel);
     
@@ -100,7 +102,7 @@ void DownloadProgressOverlay::updateProgress(float progress, const std::string& 
     
     // Aggiorna il titolo con la percentuale
     if (downloadTitleLabel) {
-        std::string title = fmt::format("Download in corso... {}", progressText);
+        std::string title = fmt::format("{} {}", "tsvitch/download/in_progress"_i18n, progressText);
         downloadTitleLabel->setText(title);
     }
     
