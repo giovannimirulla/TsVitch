@@ -71,7 +71,7 @@ jobs:
         run: bash scripts/build_switch.sh --renderer opengl --mpv-version 0.36.0 --builtin-nsp off
 
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -137,6 +137,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools  # the default also asks for "tools", which no longer exists
 
       - name: Install Android build tools
         run: |

@@ -109,8 +109,13 @@ fi
 cd "$(dirname $0)/.."
 git config --global --add safe.directory `pwd`
 
-# Aggiorna i pacchetti nel container DevkitPro prima della build
-dkp-pacman -Syu --noconfirm
+# Update the packages of the container. Their server sometimes refuses the requests:
+# the packages already in the container are enough to build.
+for attempt in 1 2 3; do
+    dkp-pacman -Syu --noconfirm && break
+    echo "⚠️  Cannot update the devkitPro packages (attempt ${attempt}/3)"
+    sleep 5
+done
 
 # Ensure pkg-config can see Switch portlibs early (for libmpv detection)
 export PKG_CONFIG_PATH="${DEVKITPRO}/portlibs/switch/lib/pkgconfig:${PKG_CONFIG_PATH}"
@@ -377,8 +382,6 @@ cpu_cores() {
 }
 
 # Main build flow
-# Aggiorna i pacchetti nel container DevkitPro prima della build
-dkp-pacman -Syu --noconfirm
 
 BASE_URL="https://github.com/xfangfang/wiliwili/releases/download/v0.1.0/"
 
