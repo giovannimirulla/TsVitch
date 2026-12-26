@@ -73,6 +73,10 @@ jobs:
       # OpenGL with prebuilt libraries: quick enough for every change. Releases use build.yaml (deko3d).
       - name: Build
         run: bash scripts/build_switch.sh --renderer opengl --mpv-version 0.36.0 --builtin-nsp off
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TsVitch-switch-opengl
+          path: cmake-build-switch/TsVitch.nro
 
   build-macos:
     runs-on: macos-15
@@ -85,6 +89,7 @@ jobs:
         run: |
           brew install dylibbundler
           brew tap xfangfang/wiliwili
+          brew trust --formula xfangfang/wiliwili/ffmpeg-wiliwili
           brew trust --formula xfangfang/wiliwili/mpv-wiliwili
           brew install mpv-wiliwili
       - name: Build
