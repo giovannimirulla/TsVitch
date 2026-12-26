@@ -69,3 +69,107 @@ jobs:
       # OpenGL with prebuilt libraries: quick enough for every change. Releases use build.yaml (deko3d).
       - name: Build
         run: bash scripts/build_switch.sh --renderer opengl --mpv-version 0.36.0 --builtin-nsp off
+
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Install dependencies
+        run: |
+          brew install dylibbundler
+          brew tap xfangfang/wiliwili
+          brew install mpv-wiliwili
+      - name: Build
+        run: |
+          cmake -B build -DPLATFORM_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release -DMAC_AppleSilicon=ON \
+            -DMAC_DOWNLOAD_DYLIB=ON -DBRLS_UNITY_BUILD=ON -DCMAKE_UNITY_BUILD_BATCH_SIZE=16
+          make -C build TsVitch.app -j$(sysctl -n hw.ncpu)
+
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            git
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-mpv
+            mingw-w64-x86_64-curl
+            mingw-w64-x86_64-libwebp
+            mingw-w64-x86_64-pkgconf
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq ninja-build unzip
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" "ndk;22.1.7171670"
+
+      - name: Download mpv-android native libraries
+        run: |
+          mkdir -p android-project/app/libs/arm64-v8a android-project/app/libs/armeabi-v7a
+
+          RELEASE_JSON="$(mktemp)"
+          curl -fsSL https://api.github.com/repos/mpv-android/mpv-android/releases/latest > "${RELEASE_JSON}"
+
+          ARM64_APK_URL="$(jq -r '.assets[].browser_download_url | select(test("arm64-v8a.*\\.apk$")) | select((test("api29") | not))' "${RELEASE_JSON}" | head -n 1)"
+          ARMV7_APK_URL="$(jq -r '.assets[].browser_download_url | select(test("armeabi-v7a.*\\.apk$")) | select((test("api29") | not))' "${RELEASE_JSON}" | head -n 1)"
+
+          if [ -z "${ARM64_APK_URL}" ] || [ -z "${ARMV7_APK_URL}" ]; then
+            echo "Could not resolve mpv-android APK URLs from latest release." >&2
+            jq -r '.assets[].name' "${RELEASE_JSON}" >&2
+            exit 1
+          fi
+
+          curl -fsSL "${ARM64_APK_URL}" -o /tmp/mpv-android-arm64-v8a.apk
+          curl -fsSL "${ARMV7_APK_URL}" -o /tmp/mpv-android-armeabi-v7a.apk
+
+          unzip -j /tmp/mpv-android-arm64-v8a.apk 'lib/arm64-v8a/*.so' -d android-project/app/libs/arm64-v8a
+          unzip -j /tmp/mpv-android-armeabi-v7a.apk 'lib/armeabi-v7a/*.so' -d android-project/app/libs/armeabi-v7a
+
+      - name: Build APK
+        env:
+          BUILD_TYPE: Debug
+        run: |
+          bash scripts/build_android.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TsVitch-android-debug
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk

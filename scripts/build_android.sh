@@ -12,28 +12,13 @@ set -e
 #     (see android-project/app/libs/README.md for instructions)
 #
 # Usage:
-#   export SERVER_URL="https://your-server.com"
-#   export SERVER_TOKEN="your-token"
 #   bash scripts/build_android.sh
 #
 # Optional environment variables:
+#   SERVER_URL, SERVER_TOKEN - Backend of the app; without them its features are disabled
 #   ANDROID_SDK_ROOT  - Path to Android SDK (default: ~/Library/Android/sdk on macOS)
 #   JAVA_HOME         - Path to JDK (default: Android Studio bundled JDK on macOS)
 #   BUILD_TYPE        - "Debug" or "Release" (default: Release)
-
-# ======== Validate required parameters ========
-
-if [ -z "${SERVER_URL}" ]; then
-    echo "ERROR: SERVER_URL is required but not set."
-    echo "Usage: export SERVER_URL=https://your-server.com && bash scripts/build_android.sh"
-    exit 1
-fi
-
-if [ -z "${SERVER_TOKEN}" ]; then
-    echo "ERROR: SERVER_TOKEN is required but not set."
-    echo "Usage: export SERVER_TOKEN=your-token && bash scripts/build_android.sh"
-    exit 1
-fi
 
 # ======== Configuration ========
 
@@ -49,7 +34,7 @@ echo "========================================"
 echo "TsVitch Android Build"
 echo "========================================"
 echo "PROJECT_PATH:    ${PROJECT_PATH}"
-echo "SERVER_URL:      ${SERVER_URL}"
+echo "SERVER_URL:      ${SERVER_URL:+configured}"
 echo "BUILD_TYPE:      ${BUILD_TYPE}"
 echo "========================================"
 
@@ -147,15 +132,15 @@ GRADLE_PROPS="${ANDROID_PROJECT_PATH}/gradle.properties"
 
 # Preserve existing content and update/add SERVER_URL and SERVER_TOKEN
 if grep -q "^SERVER_URL=" "${GRADLE_PROPS}" 2>/dev/null; then
-    sed -i.bak "s|^SERVER_URL=.*|SERVER_URL=${SERVER_URL}|" "${GRADLE_PROPS}"
+    sed -i.bak "s|^SERVER_URL=.*|SERVER_URL=${SERVER_URL:-}|" "${GRADLE_PROPS}"
 else
-    echo "SERVER_URL=${SERVER_URL}" >> "${GRADLE_PROPS}"
+    echo "SERVER_URL=${SERVER_URL:-}" >> "${GRADLE_PROPS}"
 fi
 
 if grep -q "^SERVER_TOKEN=" "${GRADLE_PROPS}" 2>/dev/null; then
-    sed -i.bak "s|^SERVER_TOKEN=.*|SERVER_TOKEN=${SERVER_TOKEN}|" "${GRADLE_PROPS}"
+    sed -i.bak "s|^SERVER_TOKEN=.*|SERVER_TOKEN=${SERVER_TOKEN:-}|" "${GRADLE_PROPS}"
 else
-    echo "SERVER_TOKEN=${SERVER_TOKEN}" >> "${GRADLE_PROPS}"
+    echo "SERVER_TOKEN=${SERVER_TOKEN:-}" >> "${GRADLE_PROPS}"
 fi
 
 if grep -q "^GA_ID=" "${GRADLE_PROPS}" 2>/dev/null; then

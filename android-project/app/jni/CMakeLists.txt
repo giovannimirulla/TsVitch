@@ -24,22 +24,7 @@ if (NOT EXISTS "${LIBROMFS_PREBUILT_GENERATOR}")
     )
 endif()
 
-# Validate required build parameters
-if (NOT DEFINED SERVER_URL OR "${SERVER_URL}" STREQUAL "")
-    message(FATAL_ERROR
-        "SERVER_URL is required but not defined.\n"
-        "Pass it via: -DSERVER_URL=https://your-server.com\n"
-        "Or set it in android-project/gradle.properties"
-    )
-endif()
 
-if (NOT DEFINED SERVER_TOKEN OR "${SERVER_TOKEN}" STREQUAL "")
-    message(FATAL_ERROR
-        "SERVER_TOKEN is required but not defined.\n"
-        "Pass it via: -DSERVER_TOKEN=your-token\n"
-        "Or set it in android-project/gradle.properties"
-    )
-endif()
 
 # Validate that precompiled libmpv .so files are present for the target ABI
 if (NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../libs/${ANDROID_ABI}/libmpv.so")
