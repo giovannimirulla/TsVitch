@@ -37,7 +37,9 @@ static cpr::Response get(const std::string& url) {
     int timeout = std::max(15000, ProgramConfig::instance().getIntOption(SettingItem::M3U8_TIMEOUT));
     auto response =
         cpr::Get(cpr::Url{url}, cpr::ConnectTimeout{15000}, cpr::Timeout{timeout}, cpr::LowSpeed{1, 60},
-                 HTTP::HEADERS, HTTP::PROXIES, CPR_SSL, cpr::AcceptEncoding{{"deflate", "gzip"}});
+                 HTTP::HEADERS, HTTP::PROXIES, CPR_SSL,
+                 // Not {{"deflate", "gzip"}}, which C++ reads as one string between two unrelated pointers
+                 cpr::AcceptEncoding{{cpr::AcceptEncodingMethods::deflate, cpr::AcceptEncodingMethods::gzip}});
     brls::Logger::info("GET {} -> {} ({} bytes)", redactUrl(url), response.status_code, response.text.size());
     return response;
 }
