@@ -67,10 +67,9 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
     static bool checking_update = false;
     if (checking_update) return;
     checking_update = true;
-    brls::Threading::delay(delay, [showUpToDateDialog]() {
-        std::string url =
-            ProgramConfig::instance().getSettingItem(SettingItem::CUSTOM_UPDATE_API, APPVersion::RELEASE_API);
-
+    std::string url =
+        ProgramConfig::instance().getSettingItem(SettingItem::CUSTOM_UPDATE_API, APPVersion::RELEASE_API);
+    brls::Threading::delay(delay, [showUpToDateDialog, url]() {
         cpr::GetCallback(
             [showUpToDateDialog](cpr::Response r) {
                 checking_update = false;
@@ -104,18 +103,16 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
                         }
                         return;
                     }
-                    // In the automatic flow (app startup) show the changelog only once per
-                    // version; the manual "Check for updates" always re-shows it.
-                    if (!showUpToDateDialog) {
-                        std::string lastSeen = ProgramConfig::instance().getSettingItem(
-                            SettingItem::LAST_UPDATE_VERSION_SEEN, std::string{""});
-                        if (lastSeen == info.tag_name) {
-                            brls::Logger::info("Update {} already shown, skipping changelog popup", info.tag_name);
-                            return;
+                    brls::sync([info, showUpToDateDialog]() {
+                        // In the automatic flow (app startup) show the changelog only once per
+                        // version; the manual "Check for updates" always re-shows it.
+                        if (!showUpToDateDialog) {
+                            auto& config         = ProgramConfig::instance();
+                            std::string lastSeen = config.getSettingItem(SettingItem::LAST_UPDATE_VERSION_SEEN,
+                                                                         std::string{""});
+                            if (lastSeen == info.tag_name) return;
+                            config.setSettingItem(SettingItem::LAST_UPDATE_VERSION_SEEN, info.tag_name);
                         }
-                        ProgramConfig::instance().setSettingItem(SettingItem::LAST_UPDATE_VERSION_SEEN, info.tag_name);
-                    }
-                    brls::sync([info]() {
                         auto container = new LatestUpdate(info);
                         auto dialog    = new brls::Dialog((brls::Box*)container);
                         dialog->open();

@@ -546,7 +546,7 @@
     "resume": "Riprendi",
     "play": "Riproduci",
     "delete": "Elimina",
-    "exit_warning": "Un download è in corso. Se esci verrà annullato. Uscire comunque?",
+    "exit_warning": "Un download è in corso: continuerà alla prossima apertura dell'app. Uscire?",
     "status": {
       "queued": "In coda...",
       "downloading": "Download in corso...",

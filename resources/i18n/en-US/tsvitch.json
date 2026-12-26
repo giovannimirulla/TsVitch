@@ -534,7 +534,7 @@
     "resume": "Resume",
     "play": "Play",
     "delete": "Delete",
-    "exit_warning": "A download is in progress. If you exit it will be cancelled. Exit anyway?",
+    "exit_warning": "A download is in progress: it will continue the next time you open the app. Exit?",
     "status": {
       "queued": "Queued...",
       "downloading": "Downloading...",

@@ -531,7 +531,7 @@
     "resume": "Retomar",
     "play": "Reproduzir",
     "delete": "Excluir",
-    "exit_warning": "Há um download em andamento. Se sair, ele será cancelado. Deseja sair?",
+    "exit_warning": "Há um download em andamento: ele continuará na próxima vez que você abrir o aplicativo. Sair?",
     "status": {
       "queued": "Na fila...",
       "downloading": "Baixando...",

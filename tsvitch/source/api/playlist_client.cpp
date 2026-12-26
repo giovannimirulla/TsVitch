@@ -208,6 +208,7 @@ struct Guide {
     std::map<std::string, std::vector<Programme>> programmes;
     long long loadedAt = 0;
     bool loading       = false;
+    std::function<void()> pending;  // answer for the last channel opened while loading
 };
 
 }  // namespace
@@ -279,20 +280,26 @@ static void fetchGuideNowNext(const std::string& id, std::function<void(NowNext)
         answer();
         return;
     }
+    current->pending = answer;
     if (current->loading) return;
     current->loading = true;
     background(
-        [current, answer]() {
+        [current]() {
             auto programmes =
                 std::make_shared<std::map<std::string, std::vector<Programme>>>(downloadGuide(current->url, current->channels));
-            brls::sync([current, programmes, answer]() {
+            brls::sync([current, programmes]() {
                 current->programmes = std::move(*programmes);
                 current->loadedAt   = now();
                 current->loading    = false;
-                answer();
+                auto pending        = std::move(current->pending);
+                current->pending    = nullptr;
+                pending();
             });
         },
-        [current](const std::string&) { current->loading = false; });
+        [current](const std::string&) {
+            current->loading = false;
+            current->pending = nullptr;
+        });
 }
 
 void fetchNowNext(const LiveM3u8& channel, std::function<void(NowNext)> callback) {
