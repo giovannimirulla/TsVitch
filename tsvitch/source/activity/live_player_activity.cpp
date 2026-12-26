@@ -91,7 +91,7 @@ void LiveActivity::onContentAvailable() {
         return true;
     });
 
-    this->video->registerAction("Scarica video", brls::BUTTON_Y, [this](...) {
+    this->video->registerAction("tsvitch/download/action"_i18n, brls::BUTTON_Y, [this](...) {
         this->startDownload();
         return true;
     });
@@ -440,7 +440,7 @@ void LiveActivity::startDownload() {
             
             try {
                 std::string progressText;
-                std::string statusText = "Download in corso...";
+                std::string statusText = "tsvitch/download/in_progress"_i18n;
                 
                 if (total > 0) {
                     std::string downloadedStr = formatFileSize(downloaded);
@@ -505,8 +505,8 @@ void LiveActivity::startDownload() {
                 tsvitch::DownloadProgressManager::getInstance()->updateProgress(
                     "live_" + this->liveData.title, 
                     0.0f, 
-                    "Errore nel download", 
-                    "Fallito"
+                    "tsvitch/download/error"_i18n, 
+                    "tsvitch/download/status/failed"_i18n
                 );
                 
                 // Nascondi l'overlay dopo 3 secondi
@@ -515,7 +515,7 @@ void LiveActivity::startDownload() {
                 });
                 
                 // Mostra notifica di errore
-                std::string message = fmt::format("Errore nel download di \"{}\": {}", this->liveData.title, error);
+                std::string message = fmt::format("{}: \"{}\": {}", "tsvitch/download/error"_i18n, this->liveData.title, error);
                 brls::sync([message]() {
                     brls::Dialog* dialog = new brls::Dialog(message);
                     dialog->addButton("OK", []() {});
@@ -534,7 +534,7 @@ void LiveActivity::startDownload() {
         // Download fallito immediatamente
         hasActiveDownload = false;
         
-        brls::Dialog* dialog = new brls::Dialog("Impossibile avviare il download");
+        brls::Dialog* dialog = new brls::Dialog("tsvitch/download/start_error"_i18n);
         dialog->addButton("OK", []() {});
         dialog->open();
     }

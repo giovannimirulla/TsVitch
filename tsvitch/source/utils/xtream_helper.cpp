@@ -1,17 +1,13 @@
 #include "utils/xtream_helper.hpp"
+#include "api/tsvitch/util/http.hpp"
+#include <borealis/core/i18n.hpp>
 #include <borealis/core/logger.hpp>
 #include <borealis/core/thread.hpp>
-#include <curl/curl.h>
+#include <cpr/cpr.h>
 #include <sstream>
 #include <algorithm>
 
 using namespace tsvitch;
-
-// Callback per scrivere i dati di risposta HTTP
-static size_t WriteCallback(void* contents, size_t size, size_t nmemb, std::string* userp) {
-    userp->append((char*)contents, size * nmemb);
-    return size * nmemb;
-}
 
 static std::string jsonToString(const json& obj, const std::string& key, const std::string& fallback = "") {
     if (!obj.contains(key))
@@ -112,49 +108,61 @@ std::string XtreamAPI::getSeriesEpisodeUrl(const std::string& episodeId, const s
     return url.str();
 }
 
-void XtreamAPI::makeRequest(const std::string& url, std::function<void(const json&, bool, const std::string&)> callback) {
-    // Usa brls::Threading::async (compatibile con Switch) invece di std::thread
-    brls::Threading::async([url, callback]() {
-        CURL* curl = curl_easy_init();
-        if (!curl) {
-            brls::sync([callback]() {
-                callback(json{}, false, "Failed to initialize CURL");
-            });
-            return;
+XtreamAPI::SeasonEpisodes XtreamAPI::buildEpisodes(const XtreamSeriesInfo& info, const LiveM3u8& series) const {
+    auto seasons = info.seasons;
+    std::stable_sort(seasons.begin(), seasons.end(), [](const XtreamSeason& a, const XtreamSeason& b) {
+        return std::atoi(a.season_number.c_str()) < std::atoi(b.season_number.c_str());
+    });
+
+    SeasonEpisodes result;
+    for (const auto& season : seasons) {
+        if (season.episodes.empty()) continue;
+        const std::string label = brls::getStr("tsvitch/xtream/series/season") + " " + season.season_number;
+        LiveM3u8ListResult episodes;
+        for (const auto& ep : season.episodes) {
+            LiveM3u8 item;
+            item.id         = ep.id;
+            item.chno       = ep.episode_num;
+            item.title      = ep.title.empty() ? label + " - " + ep.episode_num : ep.title;
+            item.logo       = info.cover.empty() ? series.logo : info.cover;
+            item.groupTitle = label;
+            item.type       = 2;
+            item.url        = ep.direct_source.empty()
+                                  ? getSeriesEpisodeUrl(ep.id, ep.container_extension.empty() ? "mkv" : ep.container_extension)
+                                  : ep.direct_source;
+            episodes.push_back(std::move(item));
         }
-        
-        std::string response;
-        
-        curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
-        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
-        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-        curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L); // Timeout di 30 secondi
-        curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-        curl_easy_setopt(curl, CURLOPT_USERAGENT, "TsVitch/1.0");
-        
-        CURLcode res = curl_easy_perform(curl);
-        long httpCode = 0;
-        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpCode);
-        
-        curl_easy_cleanup(curl);
-        
-        // Torna al thread principale per il callback
-        brls::sync([callback, response, res, httpCode]() {
-            if (res != CURLE_OK || httpCode != 200) {
-                std::string error = "HTTP error: " + std::to_string(httpCode) + " - " + curl_easy_strerror(res);
-                callback(json{}, false, error);
+        result.emplace_back(label, std::move(episodes));
+    }
+    return result;
+}
+
+void XtreamAPI::makeRequest(const std::string& url, std::function<void(const json&, bool, const std::string&)> callback) {
+    // Use cpr (like the rest of the app), which configures SSL/CA and manages the thread
+    // safely on Switch. Raw libcurl on a raw std::thread crashed during the Switch HTTPS
+    // handshake. The cpr callback runs off the UI thread; parse there and marshal only the
+    // parsed result to the main thread.
+    cpr::GetCallback(
+        [callback](const cpr::Response& r) {
+            if (r.error || r.status_code != 200 || r.text.empty()) {
+                std::string error = "HTTP error: " + std::to_string(r.status_code) + " - " + r.error.message;
+                brls::sync([callback, error]() { callback(json{}, false, error); });
                 return;
             }
-            
+            json jsonResponse;
             try {
-                json jsonResponse = json::parse(response);
-                callback(jsonResponse, true, "");
-            } catch (const json::parse_error& e) {
+                jsonResponse = json::parse(r.text);
+            } catch (const std::exception& e) {
                 std::string error = "JSON parse error: " + std::string(e.what());
-                callback(json{}, false, error);
+                brls::sync([callback, error]() { callback(json{}, false, error); });
+                return;
             }
-        });
-    });
+            brls::sync([callback, jsonResponse = std::move(jsonResponse)]() mutable {
+                callback(jsonResponse, true, "");
+            });
+        },
+        cpr::Url{url}, cpr::HttpVersion{cpr::HttpVersionCode::VERSION_2_0_TLS}, cpr::Timeout{30000},
+        tsvitch::HTTP::HEADERS, tsvitch::HTTP::COOKIES, tsvitch::HTTP::PROXIES, tsvitch::HTTP::VERIFY);
 }
 
 void XtreamAPI::authenticate(AuthCallback callback) {

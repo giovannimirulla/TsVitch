@@ -1,5 +1,8 @@
 #include <utility>
 #include <unordered_map>
+#include <fstream>
+#include <chrono>
+#include <nlohmann/json.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
 #include <borealis/views/dialog.hpp>
 #include <borealis/core/thread.hpp>
@@ -13,33 +16,79 @@
 #include "utils/image_helper.hpp"
 #include "utils/activity_helper.hpp"
 #include "view/custom_button.hpp"
-#include "view/selector_cell.hpp"
 
 #include "core/HistoryManager.hpp"
 #include "core/FavoriteManager.hpp"
 #include "core/ChannelManager.hpp"
 #include "core/DownloadManager.hpp"
-#include "utils/stream_helper.hpp"
 #include "utils/download_helper.hpp"
+#include "utils/stream_helper.hpp"
 #include "core/DownloadProgressManager.hpp"
 
 #include "utils/config_helper.hpp"
+#include "utils/xtream_helper.hpp"
+#include "tsvitch.h"
+
+#include <borealis/core/box.hpp>
+#include <borealis/core/i18n.hpp>
+#include <borealis/views/label.hpp>
 
 using namespace brls::literals;
 
-#ifdef __SWITCH__
-static constexpr size_t SWITCH_XTREAM_VOD_UI_LIMIT = 300;
+// Sentinel scheme for series items (must match the one used in the API)
+static const std::string XTREAM_SERIES_SCHEME = "xtream-series://";
 
-static void limitSwitchVodGroupForUi(tsvitch::LiveM3u8ListResult& list, int contentType, const std::string& context) {
-    brls::Logger::info("HomeLive: Switch {} UI limit check contentType={} size={}",
-                       context, contentType, list.size());
-    if (list.size() <= SWITCH_XTREAM_VOD_UI_LIMIT) return;
-
-    brls::Logger::warning("HomeLive: Switch {} UI limit: reducing group render from {} to {} items",
-                          context, list.size(), SWITCH_XTREAM_VOD_UI_LIMIT);
-    list.resize(SWITCH_XTREAM_VOD_UI_LIMIT);
+// ===== Persistent cache of the Xtream lists (per content type) =====
+// Stores {ts, src, items} on disk to reuse across sessions until the TTL/refresh.
+static std::string xtreamCacheFile(int type) {
+    return ProgramConfig::instance().getConfigDir() + "/xtream_cache_" + std::to_string(type) + ".json";
 }
-#endif
+
+static std::string xtreamCacheSource() {
+    auto& c = ProgramConfig::instance();
+    return c.getXtreamServerUrl() + "|" + c.getXtreamUsername();
+}
+
+static long nowEpochSeconds() {
+    return static_cast<long>(
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
+            .count());
+}
+
+// Returns true and fills `out` if there is a valid disk cache (same source and within the TTL).
+static bool loadXtreamCache(int type, tsvitch::LiveM3u8ListResult& out) {
+    std::ifstream in(xtreamCacheFile(type));
+    if (!in) return false;
+    try {
+        nlohmann::json j;
+        in >> j;
+        if (j.value("src", std::string()) != xtreamCacheSource()) return false;
+        int ttlMin = ProgramConfig::instance().getXtreamCacheTtlMinutes();
+        if (ttlMin > 0) {
+            long ts = j.value("ts", 0L);
+            if (nowEpochSeconds() - ts > static_cast<long>(ttlMin) * 60) return false;  // expired
+        }
+        out = j.at("items").get<tsvitch::LiveM3u8ListResult>();
+        return !out.empty();
+    } catch (...) {
+        return false;
+    }
+}
+
+static void saveXtreamCache(int type, const tsvitch::LiveM3u8ListResult& items) {
+    try {
+        nlohmann::json j;
+        j["ts"]    = nowEpochSeconds();
+        j["src"]   = xtreamCacheSource();
+        j["items"] = items;
+        std::ofstream(xtreamCacheFile(type)) << j.dump();
+    } catch (...) {
+    }
+}
+
+// Handler invoked when a series is selected in the list (opens its episodes).
+// Active only while the series list is visible; null in every other mode.
+static std::function<void(const tsvitch::LiveM3u8&)> g_xtreamSeriesHandler = nullptr;
 
 class DynamicGroupChannels : public RecyclingGridItem {
 public:
@@ -205,53 +254,26 @@ class DataSourceLiveVideoList : public RecyclingGridDataSource {
 public:
     explicit DataSourceLiveVideoList(const tsvitch::LiveM3u8ListResult& result) : videoList(result) {}
     RecyclingGridItem* cellForRow(RecyclingGrid* recycler, size_t index) override {
-        if (!recycler) {
-            brls::Logger::error("DataSourceLiveVideoList: cellForRow recycler is null");
-            return nullptr;
-        }
-        if (index >= this->videoList.size()) {
-            brls::Logger::error("DataSourceLiveVideoList: cellForRow index {} out of bounds size={}",
-                                index, this->videoList.size());
-            return nullptr;
-        }
-#ifdef __SWITCH__
-        if (index % 50 == 0) {
-            brls::Logger::info("DataSourceLiveVideoList: Switch cellForRow index={} size={}", index, this->videoList.size());
-        }
-#endif
         tsvitch::LiveM3u8& r = this->videoList[index];
         // brls::Logger::info("cellForRow: {} [{}]", r.title, index);
         RecyclingGridItemLiveVideoCard* item = (RecyclingGridItemLiveVideoCard*)recycler->dequeueReusableCell("Cell");
-        if (!item) {
-            brls::Logger::error("DataSourceLiveVideoList: dequeueReusableCell returned null at index {}", index);
-            return nullptr;
-        }
-        item->setChannel(r, index);
+        item->setChannel(r);
         return item;
     }
 
     size_t getItemCount() override { return videoList.size(); }
 
     void onItemSelected(RecyclingGrid* recycler, size_t index) override {
-        brls::Logger::info("DataSourceLiveVideoList: onItemSelected index={} size={}", index, videoList.size());
-        if (index >= videoList.size()) {
-            brls::Logger::warning("DataSourceLiveVideoList: selection ignored, index out of bounds");
+        const tsvitch::LiveM3u8& item = videoList[index];
+        // Series items (sentinel url) open the episodes instead of playing
+        if (g_xtreamSeriesHandler && item.url.rfind(XTREAM_SERIES_SCHEME, 0) == 0) {
+            g_xtreamSeriesHandler(item);
             return;
         }
-        HistoryManager::get()->add(videoList[index]);
-        brls::Logger::info("DataSourceLiveVideoList: opening live title='{}' url_empty={}",
-                           videoList[index].title, videoList[index].url.empty());
-#ifdef __SWITCH__
-        if (!tsvitch::isLiveStream(videoList[index].url, videoList[index].title)) {
-            if (tsvitch::isXtreamSeriesPlaceholder(videoList[index].url)) {
-                brls::Logger::info("DataSourceLiveVideoList: Switch series placeholder opens episode picker");
-                Intent::openLive(videoList, index, [recycler]() { recycler->reloadData(); });
-            } else {
-                brls::Logger::info("DataSourceLiveVideoList: Switch VOD selection no-op during crash isolation");
-            }
-            return;
+        // Do not add adult-category content to the history (privacy)
+        if (!ProgramConfig::instance().isAdultCategory(item.groupTitle)) {
+            HistoryManager::get()->add(item);
         }
-#endif
         Intent::openLive(videoList, index, [recycler]() { recycler->reloadData(); });
     }
 
@@ -271,7 +293,6 @@ HomeLive::HomeLive() {
     
     // Inizializza il flag di validità
     validityFlag = std::make_shared<std::atomic<bool>>(true);
-    this->xtreamContentType = ProgramConfig::instance().getSettingItem(SettingItem::XTREAM_CONTENT_TYPE, 0);
     
     // Sottoscrivi all'evento di uscita per cancellare tutti i task asincroni
     exitEventSubscription = brls::Application::getExitEvent()->subscribe([this]() {
@@ -286,168 +307,259 @@ HomeLive::HomeLive() {
 
     upRecyclingGrid->registerCell("Cell", []() { return DynamicGroupChannels::create(); });
 
-    // Registra il handler del tasto B nel costruttore (sempre attivo)
-    this->registerAction("hints/back"_i18n, brls::BUTTON_B, [this](...) {
-        if (isSearchActive) {
-            this->cancelSearch();
+    isXtreamMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0) == 1;
+
+    // Hub cards (Live TV / Movies / Series) and back button — Xtream mode only
+    hubLive->registerClickAction([this](brls::View*) { this->enterContentType(0); return true; });
+    hubMovies->registerClickAction([this](brls::View*) { this->enterContentType(1); return true; });
+    hubSeries->registerClickAction([this](brls::View*) { this->enterContentType(2); return true; });
+    backButton->registerClickAction([this](brls::View*) {
+        // From episodes, go back to the series list at the same category; otherwise to the hub
+        if (inSeriesEpisodes) {
+            ProgramConfig::instance().setSettingItem(SettingItem::GROUP_SELECTED_INDEX, savedSeriesGroupIndex);
+            this->enterContentType(2, false);
         } else {
-            auto dialog = new brls::Dialog("hints/exit_hint"_i18n);
-            dialog->addButton("hints/cancel"_i18n, []() {});
-            dialog->addButton("hints/ok"_i18n, []() { brls::Application::quit(); });
-            dialog->open();
+            this->showContentHub();
         }
         return true;
     });
 
-    // Sottoscrivi all'evento di cambio M3U8
-    OnM3U8UrlChanged.subscribe([this]() {
-        brls::Logger::debug("OnM3U8UrlChanged: showing skeleton and requesting channel list");
-        // Mostra lo skeleton per indicare che stiamo caricando
-        brls::Threading::sync([this]() {
-            recyclingGrid->showSkeleton();
-            upRecyclingGrid->setVisibility(brls::Visibility::GONE);
-            contentTypeSelector->setVisibility(brls::Visibility::GONE);
-        });
-        
-        ChannelManager::get()->remove();
-        this->requestLiveList(0);
-        //reset index group
-        this->selectGroupIndex(0);
-    });
+    // Enable touch/tap on the cards and the back button (gamepad click alone is not enough)
+    hubLive->addGestureRecognizer(new brls::TapGestureRecognizer(hubLive));
+    hubMovies->addGestureRecognizer(new brls::TapGestureRecognizer(hubMovies));
+    hubSeries->addGestureRecognizer(new brls::TapGestureRecognizer(hubSeries));
+    backButton->addGestureRecognizer(new brls::TapGestureRecognizer(backButton));
 
-    // Sottoscrivi all'evento di cambio modalità IPTV
-    OnIPTVModeChanged.subscribe([this]() {
-        brls::Logger::debug("OnIPTVModeChanged: showing skeleton and requesting channel list");
-        int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
-        brls::Threading::sync([this, iptvMode]() {
-            recyclingGrid->showSkeleton();
-            upRecyclingGrid->setVisibility(brls::Visibility::GONE);
-            if (iptvMode == 0) {
-                contentTypeSelector->setVisibility(brls::Visibility::GONE);
-            } else {
-                contentTypeSelector->setVisibility(brls::Visibility::VISIBLE);
-                std::vector<std::string> options = {"Live TV", "Movies", "Series"};
-                contentTypeSelector->init("Content Type", options, xtreamContentType, [this](int selection) {
-                    this->handleXtreamContentTypeSelection(selection);
-                });
-            }
-        });
-        
-        ChannelManager::get()->remove();
-        this->requestLiveList(iptvMode == 1 ? this->xtreamContentType : 0);
-        //reset index group
-        this->selectGroupIndex(0);
-    });
+    // Botão de atualizar (limpa o cache do modo atual e recarrega do servidor)
+    refreshButton->registerClickAction([this](brls::View*) { this->refreshCurrent(); return true; });
+    refreshButton->addGestureRecognizer(new brls::TapGestureRecognizer(refreshButton));
 
-    // Sottoscrivi all'evento di cambio Xtream
-    OnXtreamChanged.subscribe([this](const XtreamData& xtreamData) {
-        brls::Logger::debug("OnXtreamChanged: url={}, username={}, showing skeleton and requesting channel list", 
-                           xtreamData.url, xtreamData.username);
-        // Mostra lo skeleton per indicare che stiamo caricando
-        brls::Threading::sync([this]() {
-            recyclingGrid->showSkeleton();
-            upRecyclingGrid->setVisibility(brls::Visibility::GONE);
-            contentTypeSelector->setVisibility(brls::Visibility::VISIBLE);
-            std::vector<std::string> options = {"Live TV", "Movies", "Series"};
-            contentTypeSelector->init("Content Type", options, xtreamContentType, [this](int selection) {
-                this->handleXtreamContentTypeSelection(selection);
-            });
-        });
-        
+    // Source reload: in Xtream go back to the hub, in M3U8 reload directly
+    auto reloadOnSourceChange = [this]() {
+        isXtreamMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0) == 1;
         ChannelManager::get()->remove();
-        this->requestLiveList(this->xtreamContentType);
-        //reset index group
-        this->selectGroupIndex(0);
-    });
-    
-    // Mostra sempre lo skeleton all'inizio per UI non-bloccante
-    brls::Logger::debug("HomeLive constructor: Showing skeleton for non-blocking UI");
-    recyclingGrid->showSkeleton();
-    upRecyclingGrid->setVisibility(brls::Visibility::GONE);
-    
-    // Imposta il flag per indicare che il caricamento è in corso
-    isInitialLoadInProgress = true;
-    
-    // Check if we're in Xtream mode and load channels immediately
-    int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
-    brls::Logger::info("HomeLive constructor: IPTV mode is {}", iptvMode);
-    
-    // Configure content type selector visibility and callback
-    if (iptvMode == 0) {
-        contentTypeSelector->setVisibility(brls::Visibility::GONE);
-    } else {
-        contentTypeSelector->setVisibility(brls::Visibility::VISIBLE);
-        std::vector<std::string> options = {"Live TV", "Movies", "Series"};
-        contentTypeSelector->init("Content Type", options, xtreamContentType, [this](int selection) {
-            this->handleXtreamContentTypeSelection(selection);
-        });
-    }
-    
-    if (iptvMode == 1) {
-        brls::Logger::info("HomeLive constructor: Xtream mode detected, using smart cache approach");
-        
-        // Prova prima la cache intelligente anche per Xtream
-        brls::Threading::async([this, validityFlag = this->validityFlag] {
-            // Controlla se l'app è ancora valida prima di procedere
-            if (!validityFlag || !validityFlag->load()) {
-                brls::Logger::debug("HomeLive: Xtream async task canceled - app exiting");
-                return;
-            }
-            
-            auto cachedChannels = ChannelManager::get()->loadIfValid(); 
-            
-            brls::sync([this, cachedChannels, validityFlag]() {
-                // Controlla di nuovo la validità prima di aggiornare l'UI
-                if (!validityFlag || !validityFlag->load()) {
-                    brls::Logger::debug("HomeLive: Xtream sync task canceled - app exiting");
-                    return;
-                }
-                
-                if (!cachedChannels.empty()) {
-                    brls::Logger::info("HomeLive: Using valid Xtream cache with {} channels", cachedChannels.size());
-                    this->onLiveList(cachedChannels, false);
-                } else {
-                    brls::Logger::info("HomeLive: Xtream cache invalid/empty, requesting fresh data");
-                    this->requestLiveList(this->xtreamContentType);
-                }
-                isInitialLoadInProgress = false; // Reset flag quando completato
+        if (isXtreamMode) {
+            this->showContentHub();
+        } else {
+            brls::Threading::sync([this]() {
+                recyclingGrid->showSkeleton();
+                upRecyclingGrid->setVisibility(brls::Visibility::GONE);
             });
-        });
+            this->requestLiveList(this->currentLoadType);
+            this->selectGroupIndex(0);
+        }
+    };
+    OnM3U8UrlChanged.subscribe(reloadOnSourceChange);
+    OnIPTVModeChanged.subscribe(reloadOnSourceChange);
+    OnXtreamChanged.subscribe([reloadOnSourceChange](const XtreamData&) { reloadOnSourceChange(); });
+
+    if (isXtreamMode) {
+        // In Xtream mode, entry shows the 3-card hub (nothing loads until a choice is made)
+        brls::Logger::info("HomeLive constructor: Xtream mode -> showing content hub");
+        this->showContentHub();
+        isInitialLoadInProgress = false;
     } else {
-        brls::Logger::debug("HomeLive constructor: M3U8 mode detected, will use intelligent caching");
-        
-        // Per M3U8 mode, usa cache intelligente con timeout più lungo
+        // M3U8: skeleton + smart cache (original behavior)
+        brls::Logger::debug("HomeLive constructor: M3U8 mode, using intelligent caching");
+        recyclingGrid->showSkeleton();
+        upRecyclingGrid->setVisibility(brls::Visibility::GONE);
+        isInitialLoadInProgress = true;
+
         brls::Threading::async([this, validityFlag = this->validityFlag] {
-            // Controlla se l'app è ancora valida prima di procedere
-            if (!validityFlag || !validityFlag->load()) {
-                brls::Logger::debug("HomeLive: M3U8 async task canceled - app exiting");
-                return;
-            }
-            
-            brls::Logger::debug("HomeLive: Starting smart cache check in background thread");
-            
-            // Cache più lunga per M3U8 (1 mese) perché cambia meno frequentemente
+            if (!validityFlag || !validityFlag->load()) return;
+
             auto cachedChannels = ChannelManager::get()->loadIfValid();
             brls::Logger::info("HomeLive: Smart cache check completed, found {} channels", cachedChannels.size());
-            
+
             brls::sync([this, cachedChannels, validityFlag]() {
-                // Controlla di nuovo la validità prima di aggiornare l'UI
-                if (!validityFlag || !validityFlag->load()) {
-                    brls::Logger::debug("HomeLive: M3U8 sync task canceled - app exiting");
-                    return;
-                }
-                
+                if (!validityFlag || !validityFlag->load()) return;
+
                 if (!cachedChannels.empty()) {
-                    brls::Logger::info("HomeLive constructor: Using valid M3U8 cache ({} channels found)", cachedChannels.size());
                     this->onLiveList(cachedChannels, false);
                 } else {
-                    brls::Logger::info("HomeLive constructor: M3U8 cache is invalid or empty, requesting fresh channels");
-                    this->requestLiveList(0);
+                    this->requestLiveList(this->currentLoadType);
                 }
-                isInitialLoadInProgress = false; // Reset flag quando completato
+                isInitialLoadInProgress = false;
             });
         });
     }
+}
+
+void HomeLive::showContentHub() {
+    if (!isXtreamMode) return;
+    inHubMode      = true;
+    isSearchActive = false;
+
+    leftColumn->setVisibility(brls::Visibility::GONE);
+    recyclingGrid->setVisibility(brls::Visibility::GONE);
+    searchField->setVisibility(brls::Visibility::GONE);
+    refreshButton->setVisibility(brls::Visibility::GONE);
+    backButton->setVisibility(brls::Visibility::GONE);
+    contentHub->setVisibility(brls::Visibility::VISIBLE);
+
+    brls::Application::giveFocus(hubLive);
+}
+
+void HomeLive::enterContentType(int contentType, bool resetGroupIndex) {
+    brls::Logger::info("HomeLive: entering Xtream content type {}", contentType);
+    inHubMode        = false;
+    inSeriesEpisodes = false;
+    ProgramConfig::instance().setXtreamContentType(contentType);
+
+    // The series handler is only active while the series list is visible
+    if (contentType == 2) {
+        g_xtreamSeriesHandler = [this](const tsvitch::LiveM3u8& series) { this->openSeriesEpisodes(series); };
+    } else {
+        g_xtreamSeriesHandler = nullptr;
+    }
+
+    currentLoadType = contentType;
+
+    std::string labelKey = contentType == 2   ? "tsvitch/xtream/content/series"
+                           : contentType == 1 ? "tsvitch/xtream/content/movies"
+                                              : "tsvitch/xtream/content/live";
+    backLabel->setText(brls::getStr(labelKey));
+    updateActionLabels();
+
+    contentHub->setVisibility(brls::Visibility::GONE);
+    leftColumn->setVisibility(brls::Visibility::VISIBLE);
+    recyclingGrid->setVisibility(brls::Visibility::VISIBLE);
+    searchField->setVisibility(brls::Visibility::VISIBLE);
+    refreshButton->setVisibility(brls::Visibility::VISIBLE);
+    backButton->setVisibility(brls::Visibility::VISIBLE);
+
+    if (resetGroupIndex) ProgramConfig::instance().setSettingItem(SettingItem::GROUP_SELECTED_INDEX, 0);
+    {
+        std::lock_guard<std::mutex> lock(groupCacheMutex);
+        groupCache.clear();
+    }
+    channelsList.clear();
+    isSearchActive     = false;
+    selectedGroupIndex = 0;
+
+    // Memory cache hit: render without refetching
+    auto cached = contentCache.find(contentType);
+    if (cached != contentCache.end() && !cached->second.empty()) {
+        brls::Logger::info("HomeLive: content type {} served from memory cache ({} items)", contentType, cached->second.size());
+        this->onLiveList(cached->second, false);
+        brls::Application::giveFocus(recyclingGrid);
+        return;
+    }
+
+    // Disk cache hit: reuse across sessions while within the TTL
+    tsvitch::LiveM3u8ListResult persisted;
+    if (loadXtreamCache(contentType, persisted)) {
+        brls::Logger::info("HomeLive: content type {} served from disk cache ({} items)", contentType, persisted.size());
+        contentCache[contentType] = persisted;
+        this->onLiveList(persisted, false);
+        brls::Application::giveFocus(recyclingGrid);
+        return;
+    }
+
+    recyclingGrid->showSkeleton();
+    upRecyclingGrid->setVisibility(brls::Visibility::GONE);
+    this->requestLiveList(this->currentLoadType);
+    brls::Application::giveFocus(recyclingGrid);
+}
+
+void HomeLive::updateActionLabels() {
+    if (!isXtreamMode) return;
+    const char* nounKey = currentLoadType == 2   ? "tsvitch/xtream/noun/series"
+                          : currentLoadType == 1 ? "tsvitch/xtream/noun/movies"
+                                                 : "tsvitch/xtream/noun/live";
+    std::string noun = brls::getStr(nounKey);
+    searchLabel->setText(brls::getStr("tsvitch/xtream/action/search") + " " + noun);
+    refreshLabel->setText(brls::getStr("tsvitch/xtream/action/refresh") + " " + noun);
+}
+
+void HomeLive::refreshCurrent() {
+    brls::Logger::info("HomeLive: refresh requested (episodes={}, type={})", inSeriesEpisodes, currentLoadType);
+    isSearchActive = false;
+    {
+        std::lock_guard<std::mutex> lock(groupCacheMutex);
+        groupCache.clear();
+    }
+    recyclingGrid->showSkeleton();
+    upRecyclingGrid->setVisibility(brls::Visibility::GONE);
+
+    if (inSeriesEpisodes) {
+        // Reload the episodes of the current series
+        episodesCache.erase(currentSeriesId);
+        tsvitch::LiveM3u8 series;
+        series.id    = currentSeriesId;
+        series.title = currentSeriesTitle;
+        this->openSeriesEpisodes(series);
+        return;
+    }
+
+    if (isXtreamMode) contentCache.erase(currentLoadType);
+    channelsList.clear();
+    ChannelManager::get()->remove();
+    this->requestLiveList(this->currentLoadType);
+}
+
+void HomeLive::openSeriesEpisodes(const tsvitch::LiveM3u8& series) {
+    brls::Logger::info("HomeLive: opening episodes for series '{}' (id={})", series.title, series.id);
+
+    // Save the current series-list category (from config, before the episodes
+    // overwrite the index) to restore it when going back
+    savedSeriesGroupIndex = ProgramConfig::instance().getSettingItem(SettingItem::GROUP_SELECTED_INDEX, 0);
+    // In the episodes view items are playable: disable the series handler
+    g_xtreamSeriesHandler = nullptr;
+    isSearchActive        = false;
+    selectedGroupIndex    = 0;
+    currentSeriesId       = series.id;
+    currentSeriesTitle    = series.title;
+    // Mark as "in episodes" already so that Back during loading returns
+    // to the series list (and not to the hub)
+    inSeriesEpisodes      = true;
+    {
+        std::lock_guard<std::mutex> lock(groupCacheMutex);
+        groupCache.clear();
+    }
+
+    // Cache hit: episodes of this series already loaded
+    auto cachedEps = episodesCache.find(series.id);
+    if (cachedEps != episodesCache.end() && !cachedEps->second.empty()) {
+        brls::Logger::info("HomeLive: episodes for series {} served from cache ({} items)", series.id, cachedEps->second.size());
+        inSeriesEpisodes = true;
+        backLabel->setText(series.title);
+        this->onLiveList(cachedEps->second, false);
+        return;
+    }
+
+    recyclingGrid->showSkeleton();
+    upRecyclingGrid->setVisibility(brls::Visibility::GONE);
+
+    std::string seriesTitle = series.title;
+    std::string seriesId    = series.id;
+    auto isValid            = validityFlag;
+
+    // Fetch the episodes via XtreamAPI (seasons become sidebar groups; each episode is playable)
+    auto& cfg = ProgramConfig::instance();
+    tsvitch::XtreamAPI::instance().setCredentials(cfg.getXtreamServerUrl(), cfg.getXtreamUsername(),
+                                                  cfg.getXtreamPassword());
+    tsvitch::XtreamAPI::instance().getSeriesInfo(
+        seriesId,
+        [this, series, seriesTitle, seriesId, isValid](const tsvitch::XtreamSeriesInfo& info, bool ok,
+                                               const std::string& error) {
+            if (!isValid || !isValid->load()) return;
+            if (!inSeriesEpisodes || currentSeriesId != seriesId) return;
+            if (!ok) {
+                this->onError(error);
+                return;
+            }
+            tsvitch::LiveM3u8ListResult episodes;
+            for (auto& season : tsvitch::XtreamAPI::instance().buildEpisodes(info, series))
+                episodes.insert(episodes.end(), season.second.begin(), season.second.end());
+            backLabel->setText(seriesTitle);
+            if (episodes.empty()) {
+                recyclingGrid->setEmpty();
+                upRecyclingGrid->setVisibility(brls::Visibility::GONE);
+                return;
+            }
+            this->onLiveList(std::move(episodes), false);
+        });
 }
 
 void HomeLive::onError(const std::string& error) {
@@ -463,45 +575,6 @@ void HomeLive::onError(const std::string& error) {
     dialog->open();
 }
 
-void HomeLive::handleXtreamContentTypeSelection(int selection) {
-    if (this->xtreamContentType == selection) {
-        brls::Logger::info("HomeLive: Xtream content type unchanged ({})", selection);
-        return;
-    }
-
-    brls::Logger::info("HomeLive: Xtream content type change requested: {} -> {}", this->xtreamContentType, selection);
-    this->xtreamContentType = selection;
-    this->selectedGroupIndex = 0;
-    ProgramConfig::instance().setSettingItem(SettingItem::XTREAM_CONTENT_TYPE, selection);
-    ProgramConfig::instance().setSettingItem(SettingItem::GROUP_SELECTED_INDEX, 0);
-
-    if (validityFlag) validityFlag->store(false);
-    validityFlag = std::make_shared<std::atomic<bool>>(true);
-    auto requestFlag = validityFlag;
-
-    brls::Threading::sync([this]() {
-        brls::Logger::info("HomeLive: preparing UI for deferred Xtream content type reload");
-        recyclingGrid->showSkeleton();
-        upRecyclingGrid->setVisibility(brls::Visibility::GONE);
-    });
-
-#ifdef __SWITCH__
-    brls::Logger::info("HomeLive: deferring Xtream content type request on Switch");
-    brls::Threading::delay(350, [this, requestFlag, selection]() {
-        if (!requestFlag || !requestFlag->load()) {
-            brls::Logger::info("HomeLive: deferred Xtream content type request canceled");
-            return;
-        }
-        brls::Logger::info("HomeLive: running deferred Xtream content type request {}", selection);
-        ChannelManager::get()->remove();
-        this->requestLiveList(selection);
-    });
-#else
-    ChannelManager::get()->remove();
-    this->requestLiveList(selection);
-#endif
-}
-
 void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
     brls::Logger::info("Fragment HomeLive: onLiveList - received {} channels", result.size());
     if (result.empty()) {
@@ -510,28 +583,83 @@ void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
         return;
     }
 
+    this->registerAction("hints/back"_i18n, brls::BUTTON_B, [this](...) {
+        if (isSearchActive) {
+            this->cancelSearch();
+        } else if (inSeriesEpisodes) {
+            // From the episodes, back returns to the series list at the same category
+            ProgramConfig::instance().setSettingItem(SettingItem::GROUP_SELECTED_INDEX, savedSeriesGroupIndex);
+            this->enterContentType(2, false);
+        } else if (isXtreamMode && !inHubMode) {
+            // In Xtream, back returns to the 3-card hub instead of quitting the app
+            this->showContentHub();
+        } else {
+            // If a download is in progress, warn that leaving will cancel it
+            auto downloads = DownloadManager::instance().getAllDownloads();
+            bool hasActive = false;
+            for (const auto& d : downloads) {
+                if (d.status == DownloadStatus::DOWNLOADING || d.status == DownloadStatus::PENDING ||
+                    d.status == DownloadStatus::PAUSED) {
+                    hasActive = true;
+                    break;
+                }
+            }
+
+            if (hasActive) {
+                auto dialog = new brls::Dialog("tsvitch/download/exit_warning"_i18n);
+                dialog->addButton("hints/cancel"_i18n, []() {});
+                dialog->addButton("hints/ok"_i18n, [downloads]() {
+                    // Cancel active downloads before leaving (avoids hang/error on close)
+                    for (const auto& d : downloads) {
+                        if (d.status != DownloadStatus::COMPLETED) {
+                            DownloadManager::instance().cancelDownload(d.id);
+                        }
+                    }
+                    brls::Application::quit();
+                });
+                dialog->open();
+            } else {
+                auto dialog = new brls::Dialog("hints/exit_hint"_i18n);
+                dialog->addButton("hints/cancel"_i18n, []() {});
+                dialog->addButton("hints/ok"_i18n, []() { brls::Application::quit(); });
+                dialog->open();
+            }
+        }
+        return true;
+    });
+
     this->registerAction("hints/search"_i18n, brls::BUTTON_Y, [this](...) {
         this->search();
         return true;
     });
 
     this->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [this](...) {
-        brls::Logger::info("HomeLive: BUTTON_X toggle favorite action");
         this->toggleFavorite();
         return true;
     });
 
-#ifndef __SWITCH__
-    this->registerAction("Scarica", brls::BUTTON_RT, [this](...) {
-        brls::Logger::info("HomeLive: BUTTON_RT download action");
+    this->registerAction("tsvitch/download/action"_i18n, brls::BUTTON_RT, [this](...) {
         this->downloadVideo();
         return true;
     });
-#endif
 
     // Salva channelsList SUBITO per accesso thread-safe
     this->channelsList = std::move(result); // Move invece di copy!
-    
+
+    // Stamp the content type (0=live, 1=movie, 2=series) for per-type history
+    for (auto& ch : this->channelsList) ch.type = this->currentLoadType;
+
+    // Keep an in-memory cache to avoid refetching when going back (Xtream only)
+    if (isXtreamMode) {
+        if (inSeriesEpisodes && !currentSeriesId.empty()) {
+            episodesCache[currentSeriesId] = this->channelsList;
+        } else if (!inSeriesEpisodes) {
+            contentCache[currentLoadType] = this->channelsList;
+            // Persist to disk only on a fresh server fetch (firstLoad)
+            if (firstLoad) saveXtreamCache(currentLoadType, this->channelsList);
+        }
+    }
+
     // Fai il grouping e UI update SUL MAIN THREAD per evitare il delay di 36s del brls::sync()
     // Meglio bloccare 600ms che aspettare 36 secondi!
     auto isValidFlag = validityFlag;
@@ -565,15 +693,33 @@ void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
         auto grouping_end = std::chrono::high_resolution_clock::now();
         auto grouping_duration = std::chrono::duration_cast<std::chrono::milliseconds>(grouping_end - grouping_start);
         brls::Logger::info("HomeLive: Grouping completed in {}ms - Found {} groups", grouping_duration.count(), groupTitles.size());
-        
+
+        // Remember the category names (for the parental control screen)
+        if (isXtreamMode && !inSeriesEpisodes) {
+            ProgramConfig::instance().addKnownCategories(groupTitles);
+        }
+
         // Leggi lastIndex dal config
         int lastIndex = ProgramConfig::instance().getSettingItem(SettingItem::GROUP_SELECTED_INDEX, 0);
         if (lastIndex >= (int)groupTitles.size()) lastIndex = 0;
+        // Do not auto-open a locked category: pick the first unlocked one
+        if (!groupTitles.empty() && ProgramConfig::instance().isCategoryLocked(groupTitles[lastIndex]) &&
+            !unlockedCategories.count(groupTitles[lastIndex])) {
+            for (size_t i = 0; i < groupTitles.size(); ++i) {
+                if (!ProgramConfig::instance().isCategoryLocked(groupTitles[i]) ||
+                    unlockedCategories.count(groupTitles[i])) {
+                    lastIndex = (int)i;
+                    break;
+                }
+            }
+        }
         std::string selectedGroup = groupTitles.empty() ? "" : groupTitles[lastIndex];
         
-        // Prepara il gruppo selezionato
+        // Prepare the selected group (do not reveal it if locked)
+        bool selectedLocked = ProgramConfig::instance().isCategoryLocked(selectedGroup) &&
+                              !unlockedCategories.count(selectedGroup);
         tsvitch::LiveM3u8ListResult filtered;
-        if (!selectedGroup.empty() && groupIndices.count(selectedGroup)) {
+        if (!selectedLocked && !selectedGroup.empty() && groupIndices.count(selectedGroup)) {
             const auto& indices = groupIndices[selectedGroup];
             filtered.reserve(indices.size());
             for (size_t idx : indices) {
@@ -582,9 +728,6 @@ void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
         }
         
         brls::Logger::info("HomeLive: Selected group '{}' with {} channels", selectedGroup, filtered.size());
-#ifdef __SWITCH__
-        limitSwitchVodGroupForUi(filtered, this->xtreamContentType, "initial group");
-#endif
         
         // Cache il gruppo selezionato
         {
@@ -604,28 +747,7 @@ void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
         if (groupTitles.size() > 1) {
             upRecyclingGrid->setVisibility(brls::Visibility::VISIBLE);
             auto* upList = new DataSourceUpList(groupTitles, [this](const std::string& group) {
-                brls::Logger::info("HomeLive: group selected '{}'", group);
-                tsvitch::LiveM3u8ListResult filtered;
-                {
-                    std::lock_guard<std::mutex> lock(groupCacheMutex);
-                    if (groupCache.count(group)) {
-                        filtered = groupCache[group];
-                        brls::Logger::debug("HomeLive: Using cached group '{}' with {} channels", group, filtered.size());
-                    } else {
-                        brls::Logger::warning("HomeLive: Cache miss for group '{}', filtering on-demand", group);
-                        for (const auto& item : this->channelsList) {
-                            if (item.groupTitle == group) filtered.push_back(item);
-                        }
-                        groupCache[group] = filtered;
-                    }
-                }
-#ifdef __SWITCH__
-                limitSwitchVodGroupForUi(filtered, this->xtreamContentType, "selected group");
-#endif
-                if (filtered.empty())
-                    recyclingGrid->setEmpty();
-                else
-                    recyclingGrid->setDataSource(new DataSourceLiveVideoList(filtered));
+                this->selectGroupContent(group);
             });
             upRecyclingGrid->setDataSource(upList);
             this->selectGroupIndex(static_cast<size_t>(lastIndex));
@@ -692,58 +814,65 @@ void HomeLive::onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) {
 }
 
 void HomeLive::selectGroupIndex(size_t index) {
-    brls::Logger::info("HomeLive: selectGroupIndex begin index={}", index);
     auto* datasource = dynamic_cast<DataSourceUpList*>(upRecyclingGrid->getDataSource());
-    if (!datasource) {
-        brls::Logger::warning("HomeLive: selectGroupIndex ignored, datasource is null");
-        return;
-    }
-    if (index >= datasource->getItemCount()) {
-        brls::Logger::warning("HomeLive: selectGroupIndex ignored, index={} itemCount={}", index, datasource->getItemCount());
-        return;
-    }
+    if (!datasource) return;
+    if (index >= datasource->getItemCount()) return;
     this->selectedGroupIndex = index;
+    // setSelectedIndex dispara onGroupSelected -> selectGroupContent (que aplica o bloqueio)
     datasource->setSelectedIndex(upRecyclingGrid, index);
-    brls::Logger::info("HomeLive: selectGroupIndex after setSelectedIndex index={}", index);
     upRecyclingGrid->selectRowAt(index, false);
-    brls::Logger::info("HomeLive: selectGroupIndex after selectRowAt index={}", index);
 
-    std::string selectedGroup = datasource->getGroupNameByIndex(index);
+    brls::Logger::debug("selectGroupIndex: {}", index);
+}
+
+void HomeLive::selectGroupContent(const std::string& group) {
+    // Parental lock: a locked category not unlocked this session asks for the PIN
+    if (ProgramConfig::instance().isCategoryLocked(group) && !unlockedCategories.count(group)) {
+        recyclingGrid->setEmpty();
+        this->promptCategoryPin(group, [this, group]() {
+            unlockedCategories.insert(group);
+            this->selectGroupContent(group);
+        });
+        return;
+    }
+
     tsvitch::LiveM3u8ListResult filtered;
     {
         std::lock_guard<std::mutex> lock(groupCacheMutex);
-        if (groupCache.count(selectedGroup)) {
-            filtered = groupCache[selectedGroup];
+        if (groupCache.count(group)) {
+            filtered = groupCache[group];
         } else {
             for (const auto& item : this->channelsList) {
-                if (item.groupTitle == selectedGroup) filtered.push_back(item);
+                if (item.groupTitle == group) filtered.push_back(item);
             }
-            groupCache[selectedGroup] = filtered;
+            groupCache[group] = filtered;
         }
     }
     if (filtered.empty())
         recyclingGrid->setEmpty();
-    else {
-#ifdef __SWITCH__
-        limitSwitchVodGroupForUi(filtered, this->xtreamContentType, "selectGroupIndex");
-#endif
+    else
         recyclingGrid->setDataSource(new DataSourceLiveVideoList(filtered));
-    }
+}
 
-    brls::Logger::info("HomeLive: selectGroupIndex done index={} filtered={}", index, filtered.size());
+void HomeLive::promptCategoryPin(const std::string& category, std::function<void()> onUnlock) {
+    brls::Application::getImeManager()->openForText(
+        [this, category, onUnlock](const std::string& text) {
+            if (text == ProgramConfig::instance().getParentalPin()) {
+                onUnlock();
+            } else {
+                brls::Application::notify("tsvitch/parental/wrong_pin"_i18n);
+            }
+        },
+        "tsvitch/parental/enter_pin"_i18n, "", 8, "", 0);
 }
 
 void HomeLive::toggleFavorite() {
     //get focus item
     auto* item = dynamic_cast<RecyclingGridItemLiveVideoCard*>(this->recyclingGrid->getFocusedItem());
-    if (!item) {
-        brls::Logger::warning("HomeLive::toggleFavorite: no focused video card");
-        return;
-    }
+    if (!item) return;
 
     //get channel
     tsvitch::LiveM3u8 channel = item->getChannel();
-    brls::Logger::info("HomeLive::toggleFavorite: title='{}' url_empty={}", channel.title, channel.url.empty());
 
     FavoriteManager::get()->toggle(channel);
 
@@ -801,7 +930,13 @@ void HomeLive::filter(const std::string& key) {
 
 void HomeLive::onShow() {
     brls::Logger::info("Fragment HomeLive: onShow called");
-    
+
+    // If the 3-card hub is visible, load nothing until the user chooses
+    if (inHubMode) {
+        brls::Logger::debug("HomeLive onShow: hub visible, skipping load");
+        return;
+    }
+
     // Se il caricamento iniziale è ancora in corso, non fare nulla
     if (isInitialLoadInProgress) {
         brls::Logger::debug("HomeLive onShow: Initial load still in progress, skipping");
@@ -810,12 +945,6 @@ void HomeLive::onShow() {
     
     // Smart refresh: controlla se abbiamo già canali in memoria
     if (!channelsList.empty()) {
-#ifdef __SWITCH__
-        brls::Logger::info("HomeLive onShow: Switch keeps existing {} in-memory channels, skipping automatic network refresh", channelsList.size());
-        this->recyclingGrid->reloadData();
-        this->upRecyclingGrid->reloadData();
-        return;
-#else
         brls::Logger::debug("HomeLive onShow: Already have {} channels in memory, checking if refresh needed", channelsList.size());
         
         // Per decidere se ricaricare, controlla l'età della cache
@@ -840,7 +969,7 @@ void HomeLive::onShow() {
                 
                 if (needsRefresh) {
                     brls::Logger::info("HomeLive onShow: Cache expired, refreshing channels (IPTV mode: {})", iptvMode);
-                    this->requestLiveList(iptvMode == 1 ? this->xtreamContentType : 0);
+                    this->requestLiveList(this->currentLoadType);
                 } else {
                     brls::Logger::debug("HomeLive onShow: Cache still valid, no refresh needed");
                     // Solo ricarica i dati delle grid per aggiornare la UI
@@ -850,7 +979,6 @@ void HomeLive::onShow() {
             });
         });
         return;
-#endif
     }
     
     // Se non abbiamo canali e il caricamento iniziale non è in corso, usa lo stesso meccanismo del costruttore
@@ -866,7 +994,7 @@ void HomeLive::onShow() {
         
         auto cachedChannels = ChannelManager::get()->loadIfValid();
         
-        brls::sync([this, cachedChannels, validityFlag, iptvMode]() {
+        brls::sync([this, cachedChannels, validityFlag]() {
             // Controlla di nuovo la validità prima di aggiornare l'UI
             if (!validityFlag || !validityFlag->load()) {
                 brls::Logger::debug("HomeLive onShow: fallback sync task canceled - app exiting");
@@ -878,7 +1006,7 @@ void HomeLive::onShow() {
                 this->onLiveList(cachedChannels, false);
             } else {
                 brls::Logger::info("HomeLive onShow: No valid cache, requesting fresh channels");
-                this->requestLiveList(iptvMode == 1 ? this->xtreamContentType : 0);
+                this->requestLiveList(this->currentLoadType);
             }
         });
     });
@@ -934,12 +1062,5 @@ brls::View* HomeLive::create() {
 
 void HomeLive::downloadVideo() {
     auto* item = dynamic_cast<RecyclingGridItemLiveVideoCard*>(this->recyclingGrid->getFocusedItem());
-    if (!item) {
-        brls::Logger::warning("HomeLive::downloadVideo: No focused item");
-        return;
-    }
-
-    auto channel = item->getChannel();
-    brls::Logger::info("HomeLive::downloadVideo: title='{}' url_empty={}", channel.title, channel.url.empty());
-    tsvitch::startChannelDownloadWithUi(channel, "HomeLive");
+    if (item) tsvitch::startChannelDownloadWithUi(item->getChannel());
 }

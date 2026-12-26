@@ -7,6 +7,10 @@
 #include <borealis/views/dialog.hpp>
 #include <borealis/views/cells/cell_bool.hpp>
 #include <borealis/views/cells/cell_input.hpp>
+#include <borealis/views/cells/cell_radio.hpp>
+#include <borealis/views/scrolling_frame.hpp>
+#include <borealis/core/box.hpp>
+#include <algorithm>
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
 
@@ -15,6 +19,8 @@
 #include "fragment/setting_network.hpp"
 #include "fragment/test_rumble.hpp"
 #include "utils/config_helper.hpp"
+#include "core/HistoryManager.hpp"
+#include "utils/xtream_helper.hpp"
 #include "utils/vibration_helper.hpp"
 #include "utils/dialog_helper.hpp"
 #include "utils/activity_helper.hpp"
@@ -206,6 +212,12 @@ void SettingsActivity::onContentAvailable() {
     btnReleaseChecker->registerClickAction([](...) -> bool {
         brls::Application::notify("tsvitch/setting/tools/others/checking_update"_i18n);
         APPVersion::instance().checkUpdate(0, true);
+        return true;
+    });
+
+    // "View what's new": reopens the latest release changelog at any time
+    btnViewChangelog->registerClickAction([](...) -> bool {
+        APPVersion::instance().showChangelog();
         return true;
     });
 
@@ -609,6 +621,8 @@ void SettingsActivity::onContentAvailable() {
         return true;
     });
 
+    this->setupParentalControls();
+
     // Imposta la visibilità iniziale delle sezioni
     this->updateIPTVSectionVisibility();
 
@@ -758,6 +772,191 @@ void SettingsActivity::testIptvConnection() {
             }
         }, cpr::Url{authUrl}, cpr::Timeout{timeoutMs});
     }
+}
+
+void SettingsActivity::setupParentalControls() {
+    auto& conf = ProgramConfig::instance();
+
+    // Asks for the current PIN and runs onOk only if it matches.
+    auto promptCurrentPin = [](std::function<void()> onOk) {
+        brls::Application::getImeManager()->openForText(
+            [onOk = std::move(onOk)](const std::string& current) {
+                if (current != ProgramConfig::instance().getParentalPin()) {
+                    brls::Application::notify("tsvitch/parental/wrong_pin"_i18n);
+                    return;
+                }
+                onOk();
+            },
+            "tsvitch/parental/current_pin"_i18n, "", 8, "", 0);
+    };
+
+    // Lock toggle: enabling asks for a NEW PIN; disabling requires the current PIN.
+    btnParentalEnabled->init(
+        "tsvitch/parental/enabled"_i18n, conf.isParentalEnabled(), [this](bool value) {
+            brls::BooleanCell* cell = this->btnParentalEnabled;
+            auto* ime               = brls::Application::getImeManager();
+            if (value) {
+                ime->openForText(
+                    [cell](const std::string& newPin) {
+                        if (newPin.empty()) {
+                            cell->setOn(false, false);  // cancelou -> não ativa
+                            return;
+                        }
+                        ProgramConfig::instance().setParentalPin(newPin);
+                        ProgramConfig::instance().setParentalEnabled(true);
+                        brls::Application::notify("tsvitch/parental/pin_changed"_i18n);
+                    },
+                    "tsvitch/parental/new_pin"_i18n, "", 8, "", 0);
+            } else {
+                ime->openForText(
+                    [cell](const std::string& current) {
+                        if (current != ProgramConfig::instance().getParentalPin()) {
+                            brls::Application::notify("tsvitch/parental/wrong_pin"_i18n);
+                            cell->setOn(true, false);  // PIN errado -> mantém ligado
+                            return;
+                        }
+                        ProgramConfig::instance().setParentalEnabled(false);
+                    },
+                    "tsvitch/parental/current_pin"_i18n, "", 8, "", 0);
+            }
+        });
+
+    // Change PIN: asks for the current one and then the new one
+    btnParentalPin->registerClickAction([promptCurrentPin](brls::View*) -> bool {
+        promptCurrentPin([]() {
+            brls::Application::getImeManager()->openForText(
+                [](const std::string& newPin) {
+                    if (newPin.empty()) return;
+                    ProgramConfig::instance().setParentalPin(newPin);
+                    brls::Application::notify("tsvitch/parental/pin_changed"_i18n);
+                },
+                "tsvitch/parental/new_pin"_i18n, "", 8, "", 0);
+        });
+        return true;
+    });
+
+    // Opens the category toggle list (locked first), filling the popup.
+    auto showCategoryList = [](std::vector<std::string> names) {
+        if (names.empty()) {
+            brls::Application::notify("tsvitch/parental/no_categories"_i18n);
+            return;
+        }
+        std::stable_sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
+            bool la = ProgramConfig::instance().isCategoryLocked(a);
+            bool lb = ProgramConfig::instance().isCategoryLocked(b);
+            return la != lb ? la : a < b;  // bloqueadas no topo, depois alfabético
+        });
+        const float popupWidth = 720;
+        auto* box              = new brls::Box(brls::Axis::COLUMN);
+        box->setWidth(popupWidth);
+        box->setAlignItems(brls::AlignItems::STRETCH);
+        for (const auto& cat : names) {
+            auto* cell = new brls::BooleanCell();
+            cell->init(cat, ProgramConfig::instance().isCategoryLocked(cat),
+                       [cat](bool v) { ProgramConfig::instance().setCategoryLocked(cat, v); });
+            cell->title->setSingleLine(true);
+            cell->title->setShrink(1);
+            cell->title->setMinWidth(0);
+            box->addView(cell);
+        }
+        auto* scroll = new brls::ScrollingFrame();
+        scroll->setWidth(popupWidth);
+        scroll->setHeight(440);
+        scroll->setContentView(box);
+        auto* dialog = new brls::Dialog((brls::Box*)scroll);
+        dialog->addButton("hints/ok"_i18n, []() {});
+        dialog->open();
+    };
+
+    // Fetches the category names for a content type (0=live, 1=movies, 2=series) via XtreamAPI.
+    auto openType = [showCategoryList](int type) {
+        auto& c = ProgramConfig::instance();
+        tsvitch::XtreamAPI::instance().setCredentials(c.getXtreamServerUrl(), c.getXtreamUsername(),
+                                                      c.getXtreamPassword());
+        brls::Application::notify("tsvitch/parental/loading"_i18n);
+        auto onErr   = [](const std::string& e) { brls::Application::notify(e); };
+        auto toNames = [showCategoryList](auto& cats) {
+            std::vector<std::string> names;
+            for (const auto& x : cats) names.push_back(x.category_name);
+            showCategoryList(names);
+        };
+        if (type == 0) {
+            tsvitch::XtreamAPI::instance().getLiveTVCategories(
+                [toNames, onErr](const std::vector<tsvitch::XtreamCategory>& cats, bool ok, const std::string& err) {
+                    if (!ok) { onErr(err); return; }
+                    toNames(cats);
+                });
+        } else if (type == 1) {
+            tsvitch::XtreamAPI::instance().getVODCategories(
+                [toNames, onErr](const std::vector<tsvitch::XtreamVODCategory>& cats, bool ok, const std::string& err) {
+                    if (!ok) { onErr(err); return; }
+                    toNames(cats);
+                });
+        } else {
+            tsvitch::XtreamAPI::instance().getSeriesCategories(
+                [toNames, onErr](const std::vector<tsvitch::XtreamSeriesCategory>& cats, bool ok, const std::string& err) {
+                    if (!ok) { onErr(err); return; }
+                    toNames(cats);
+                });
+        }
+    };
+
+    // Locked categories: require the PIN, pick the type, fetch and open the list.
+    btnParentalCategories->registerClickAction([promptCurrentPin, openType](brls::View*) -> bool {
+        promptCurrentPin([openType]() {
+            auto* pick = new brls::Dialog("tsvitch/parental/choose_type"_i18n);
+            pick->addButton("tsvitch/parental/type_live"_i18n, [openType]() { openType(0); });
+            pick->addButton("tsvitch/parental/type_movies"_i18n, [openType]() { openType(1); });
+            pick->addButton("tsvitch/parental/type_series"_i18n, [openType]() { openType(2); });
+            pick->open();
+        });
+        return true;
+    });
+
+    // Clear history by type (Dialog allows at most 3 buttons -> use a list).
+    btnClearHistory->registerClickAction([](brls::View*) -> bool {
+        struct Opcao {
+            std::string label;
+            int type;  // -1 = tudo
+        };
+        std::vector<Opcao> opcoes = {
+            {"tsvitch/parental/type_live"_i18n, 0},
+            {"tsvitch/parental/type_movies"_i18n, 1},
+            {"tsvitch/parental/type_series"_i18n, 2},
+            {"tsvitch/parental/clear_history_all"_i18n, -1},
+        };
+        auto* box    = new brls::Box(brls::Axis::COLUMN);
+        box->setWidthPercentage(100);
+        auto* dialog = new brls::Dialog(box);
+        for (const auto& op : opcoes) {
+            auto* cell = new brls::RadioCell();
+            cell->title->setText(op.label);
+            cell->registerClickAction([type = op.type, dialog](brls::View*) -> bool {
+                if (type < 0)
+                    HistoryManager::get()->clearAll();
+                else
+                    HistoryManager::get()->clearByType(type);
+                brls::Application::notify("tsvitch/parental/history_cleared"_i18n);
+                dialog->close();
+                return true;
+            });
+            box->addView(cell);
+        }
+        dialog->open();
+        return true;
+    });
+
+    // TTL do cache Xtream (persistente): Nunca / 1h / 6h / 12h / 24h
+    std::vector<std::string> ttlLabels = {
+        "tsvitch/xtream/cache/never"_i18n, "tsvitch/xtream/cache/h1"_i18n, "tsvitch/xtream/cache/h6"_i18n,
+        "tsvitch/xtream/cache/h12"_i18n, "tsvitch/xtream/cache/h24"_i18n};
+    std::vector<int> ttlValues = {0, 60, 360, 720, 1440};
+    selectorCacheTtl->init("tsvitch/xtream/cache/ttl"_i18n, ttlLabels,
+                           static_cast<int>(conf.getIntOptionIndex(SettingItem::XTREAM_CACHE_TTL)),
+                           [ttlValues](int idx) {
+                               if (idx >= 0 && idx < static_cast<int>(ttlValues.size()))
+                                   ProgramConfig::instance().setXtreamCacheTtlMinutes(ttlValues[idx]);
+                           });
 }
 
 void SettingsActivity::willDisappear(bool resetState) {

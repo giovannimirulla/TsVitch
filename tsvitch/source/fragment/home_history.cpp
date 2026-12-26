@@ -12,6 +12,7 @@
 #include "core/HistoryManager.hpp"
 #include "core/FavoriteManager.hpp"
 #include "core/DownloadManager.hpp"
+#include "utils/download_helper.hpp"
 #include "utils/stream_helper.hpp"
 
 using namespace brls::literals;
@@ -53,17 +54,17 @@ HomeHistory::HomeHistory() {
 
     // Carica i canali recenti dalla cronologia
     auto recent = HistoryManager::get()->recent(8);
-    recyclingGrid->setDataSource(new DataSourceRecentChannels(recent));        this->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [this](...) {
+    recyclingGrid->setDataSource(new DataSourceRecentChannels(recent));
+
+    this->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [this](...) {
         this->toggleFavorite();
         return true;
     });
     
-#ifndef __SWITCH__
-    this->registerAction("Scarica video", brls::BUTTON_RT, [this](...) {
+    this->registerAction("tsvitch/download/action"_i18n, brls::BUTTON_RT, [this](...) {
         this->downloadVideo();
         return true;
     });
-#endif
     
 }
 
@@ -102,59 +103,6 @@ void HomeHistory::onError(const std::string& error) {
 }
 
 void HomeHistory::downloadVideo() {
-    // Ottieni l'item attualmente focalizzato
     auto* item = dynamic_cast<RecyclingGridItemLiveVideoCard*>(this->recyclingGrid->getFocusedItem());
-    if (!item) {
-        brls::Logger::warning("HomeHistory::downloadVideo: No focused item");
-        return;
-    }
-
-    // Ottieni il canale
-    tsvitch::LiveM3u8 channel = item->getChannel();
-
-    if (tsvitch::isXtreamSeriesPlaceholder(channel.url)) {
-        brls::Logger::warning("HomeHistory: Cannot download Xtream series placeholder directly");
-        tsvitch::showSeriesDownloadHint();
-        return;
-    }
-    
-    // Controlla se è una live stream in corso
-    if (tsvitch::isLiveStream(channel.url, channel.title)) {
-        brls::Logger::warning("HomeHistory: Cannot download live streams");
-        tsvitch::showLiveStreamDownloadError();
-        return;
-    }
-    
-    // Avvia il download
-    std::string downloadId = DownloadManager::instance().startDownload(
-        channel.title, 
-        channel.url, 
-        channel.logo,  // URL dell'immagine
-        [](const std::string& id, float progress, size_t downloaded, size_t total) {
-            // Callback di progresso
-            brls::Logger::debug("Download {}: {:.1f}% ({}/{} bytes)", id, progress, downloaded, total);
-        },
-        [](const std::string& id, const std::string& filePath) {
-            // Callback di completamento
-            brls::Logger::info("Download {} completed: {}", id, filePath);
-            brls::sync([]() {
-                brls::Application::notify("Download completato!");
-            });
-        },
-        [](const std::string& id, const std::string& error) {
-            // Callback di errore
-            brls::Logger::error("Download {} failed: {}", id, error);
-            brls::sync([error]() {
-                brls::Application::notify("Errore download: " + error);
-            });
-        }
-    );
-    
-    if (!downloadId.empty()) {
-        brls::Application::notify("Download avviato: " + channel.title);
-        brls::Logger::info("HomeHistory: Started download {} for {}", downloadId, channel.title);
-    } else {
-        brls::Application::notify("Errore nell'avvio del download");
-        brls::Logger::error("HomeHistory: Failed to start download for {}", channel.title);
-    }
+    if (item) tsvitch::startChannelDownloadWithUi(item->getChannel());
 }

@@ -2309,7 +2309,7 @@ void DownloadManager::downloadSimplified(const std::string& id, const std::strin
     
 #ifndef __SWITCH__
     // Disabilita lo screen dimming durante il download
-    brls::Application::getPlatform()->disableScreenDimming(true, "Download in corso", "TsVitch");
+    brls::Application::getPlatform()->disableScreenDimming(true, "Downloading", "TsVitch");
     brls::Logger::info("DownloadManager: Screen dimming disabled for download");
 #else
     brls::Logger::info("DownloadManager: Switch simplified path: screen dimming unchanged");

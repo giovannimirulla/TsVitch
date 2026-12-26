@@ -30,6 +30,7 @@ private:
     
     void updateIPTVSectionVisibility();
     void testIptvConnection();
+    void setupParentalControls();
     
     BRLS_BIND(brls::RadioCell, btnTutorialOpenApp, "tools/tutorial_open");
     BRLS_BIND(brls::RadioCell, btnTutorialError, "tools/tutorial_error");
@@ -58,6 +59,13 @@ private:
     BRLS_BIND(brls::InputCell, btnXtreamUsername, "setting/iptv/xtream_username");
     BRLS_BIND(brls::InputCell, btnXtreamPassword, "setting/iptv/xtream_password");
     BRLS_BIND(brls::RadioCell, btnTestIptv, "setting/iptv/test_button");
+
+    // Parental control
+    BRLS_BIND(brls::BooleanCell, btnParentalEnabled, "setting/iptv/parental_enabled");
+    BRLS_BIND(brls::RadioCell, btnParentalPin, "setting/iptv/parental_pin");
+    BRLS_BIND(brls::RadioCell, btnParentalCategories, "setting/iptv/parental_categories");
+    BRLS_BIND(brls::RadioCell, btnClearHistory, "setting/iptv/clear_history");
+    BRLS_BIND(TsVitchSelectorCell, selectorCacheTtl, "setting/iptv/cache_ttl");
     
     BRLS_BIND(TsVitchSelectorCell, selectorLang, "setting/language");
     BRLS_BIND(TsVitchSelectorCell, selectorTheme, "setting/ui/theme");
@@ -86,4 +94,5 @@ private:
     BRLS_BIND(TsVitchSelectorCell, cellOnTopMode, "cell/onTopMode");
     BRLS_BIND(brls::BooleanCell, cellVibration, "cell/gamepadVibration");
     BRLS_BIND(brls::Label, labelAboutVersion, "setting/about/version");
+    BRLS_BIND(brls::RadioCell, btnViewChangelog, "setting/about/changelog");
 };

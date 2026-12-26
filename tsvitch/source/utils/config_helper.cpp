@@ -195,6 +195,16 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::XTREAM_PASSWORD, {"xtream_password", {}, {}, 0}},
     {SettingItem::XTREAM_ENABLED, {"xtream_enabled", {}, {}, 0}}, // 0 = disabled, 1 = enabled
     {SettingItem::XTREAM_CONTENT_TYPE, {"xtream_content_type", {}, {}, 0}},
+    // Parental control
+    {SettingItem::PARENTAL_ENABLED, {"parental_enabled", {}, {}, 1}}, // default enabled
+    {SettingItem::PARENTAL_PIN, {"parental_pin", {}, {}, 0}},
+    {SettingItem::PARENTAL_CONFIGURED, {"parental_configured", {}, {}, 0}},
+    {SettingItem::PARENTAL_LOCKED_CATEGORIES, {"parental_locked_categories", {}, {}, 0}},
+    {SettingItem::KNOWN_CATEGORIES, {"known_categories", {}, {}, 0}},
+    // Xtream list cache TTL (minutes): Never / 1h / 6h / 12h / 24h — default 6h (index 2)
+    {SettingItem::XTREAM_CACHE_TTL,
+     {"xtream_cache_ttl", {"0", "60", "360", "720", "1440"}, {0, 60, 360, 720, 1440}, 2}},
+    {SettingItem::LAST_UPDATE_VERSION_SEEN, {"last_update_version_seen", {}, {}, 0}},
 };
 
 ProgramConfig::ProgramConfig() = default;
@@ -285,6 +295,50 @@ void ProgramConfig::saveHomeWindowState() {
     if (height == 0) height = brls::Application::ORIGINAL_WINDOW_HEIGHT;
     brls::Logger::info("Save window state: {},{}x{},{}x{}", monitor, width, height, xPos, yPos);
     setSettingItem(SettingItem::HOME_WINDOW_STATE, fmt::format("{},{}x{},{}x{}", monitor, width, height, xPos, yPos));
+}
+
+// Detects the system language (desktop) and maps it to the closest available i18n
+// folder. Fallback: en-US (never Italian). On Switch/PSV borealis resolves the locale
+// natively, so this function is only used on desktop.
+static std::string detectSystemLocale() {
+    const char* env = std::getenv("LC_ALL");
+    if (!env || !*env) env = std::getenv("LC_MESSAGES");
+    if (!env || !*env) env = std::getenv("LANG");
+
+    std::string lower;
+    if (env) {
+        for (char c : std::string(env)) {
+            if (c == '.' || c == '@') break;  // remove encoding/modificador (ex.: ".UTF-8")
+            lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+    }
+    if (lower.empty()) return brls::LOCALE_EN_US;
+
+    // "pt_br" -> base "pt", região "br"
+    std::string base = lower, region;
+    if (auto pos = lower.find('_'); pos != std::string::npos) {
+        base   = lower.substr(0, pos);
+        region = lower.substr(pos + 1);
+    }
+
+    // Region-specific cases (folders with a suffix)
+    if (base == "pt") return region == "pt" ? "pt-PT" : "pt-BR";
+    if (base == "es") return "es-ES";
+    if (base == "sv") return "sv-SE";
+    if (base == "zh") {
+        if (region.find("tw") != std::string::npos || region.find("hk") != std::string::npos)
+            return "zh-TW";
+        return "zh-CN";
+    }
+    if (base == "en") return brls::LOCALE_EN_US;
+
+    // Folders whose name is the base code itself
+    static const std::set<std::string> plainFolders{
+        "af", "ar", "ca", "cs", "da", "de", "el", "fi", "fr", "he", "hu",
+        "it", "ja", "ko", "nl", "no", "pl", "ro", "ru", "sr", "tr", "uk", "vi"};
+    if (plainFolders.count(base)) return base;
+
+    return brls::LOCALE_EN_US;
 }
 
 void ProgramConfig::load() {
@@ -411,7 +465,8 @@ void ProgramConfig::load() {
         brls::Platform::APP_LOCALE_DEFAULT = langData;
     } else {
 #if !defined(__SWITCH__) && !defined(__PSV__) && !defined(PS4)
-        brls::Platform::APP_LOCALE_DEFAULT = brls::LOCALE_IT;
+        // AUTO on desktop: follow the system language (fallback en-US, not Italian)
+        brls::Platform::APP_LOCALE_DEFAULT = detectSystemLocale();
 #endif
     }
 #ifdef IOS
@@ -879,6 +934,123 @@ void ProgramConfig::setXtreamEnabled(bool enabled) {
 
 bool ProgramConfig::isTrackingEnabled() {
     return getBoolOption(SettingItem::TRACKING_ENABLED);
+}
+
+int ProgramConfig::getXtreamContentType() {
+    return getSettingItem(SettingItem::XTREAM_CONTENT_TYPE, 0);
+}
+
+void ProgramConfig::setXtreamContentType(int contentType) {
+    setSettingItem(SettingItem::XTREAM_CONTENT_TYPE, contentType);
+}
+
+int ProgramConfig::getXtreamCacheTtlMinutes() {
+    return getSettingItem(SettingItem::XTREAM_CACHE_TTL, 360);
+}
+
+void ProgramConfig::setXtreamCacheTtlMinutes(int minutes) {
+    setSettingItem(SettingItem::XTREAM_CACHE_TTL, minutes);
+}
+
+// ===== Parental control =====
+
+bool ProgramConfig::isParentalEnabled() {
+    return getSettingItem(SettingItem::PARENTAL_ENABLED, 1) == 1;
+}
+
+void ProgramConfig::setParentalEnabled(bool enabled) {
+    setSettingItem(SettingItem::PARENTAL_ENABLED, enabled ? 1 : 0);
+}
+
+std::string ProgramConfig::getParentalPin() {
+    std::string pin = getSettingItem(SettingItem::PARENTAL_PIN, std::string(""));
+    return pin.empty() ? std::string("0000") : pin;  // default PIN
+}
+
+void ProgramConfig::setParentalPin(const std::string& pin) {
+    setSettingItem(SettingItem::PARENTAL_PIN, pin.empty() ? std::string("0000") : pin);
+}
+
+bool ProgramConfig::isAdultCategory(const std::string& name) {
+    if (name.empty()) return false;
+    std::string lower = name;
+    std::transform(lower.begin(), lower.end(), lower.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    static const char* keywords[] = {"adult", "adulto", "xxx", "+18", "18+", "porn",
+                                     "erotic", "erotico", "erótico", " sex", "sexo", "hot "};
+    for (const char* kw : keywords) {
+        if (lower.find(kw) != std::string::npos) return true;
+    }
+    return false;
+}
+
+std::vector<std::string> ProgramConfig::getLockedCategories() {
+    std::vector<std::string> result;
+    std::string raw = getSettingItem(SettingItem::PARENTAL_LOCKED_CATEGORIES, std::string(""));
+    if (raw.empty()) return result;
+    try {
+        auto arr = nlohmann::json::parse(raw, nullptr, false);
+        if (arr.is_array())
+            for (const auto& v : arr)
+                if (v.is_string()) result.push_back(v.get<std::string>());
+    } catch (...) {
+    }
+    return result;
+}
+
+bool ProgramConfig::isCategoryLocked(const std::string& name) {
+    if (!isParentalEnabled()) return false;
+    // If the user configured the list, respect it; otherwise use auto-detection
+    if (getSettingItem(SettingItem::PARENTAL_CONFIGURED, 0) == 1) {
+        auto locked = getLockedCategories();
+        return std::find(locked.begin(), locked.end(), name) != locked.end();
+    }
+    return isAdultCategory(name);
+}
+
+void ProgramConfig::setCategoryLocked(const std::string& name, bool locked) {
+    auto list = getLockedCategories();
+    // If not configured yet, start from the default (known adult categories)
+    if (getSettingItem(SettingItem::PARENTAL_CONFIGURED, 0) != 1) {
+        list.clear();
+        for (const auto& c : getKnownCategories())
+            if (isAdultCategory(c)) list.push_back(c);
+    }
+    auto it = std::find(list.begin(), list.end(), name);
+    if (locked && it == list.end()) {
+        list.push_back(name);
+    } else if (!locked && it != list.end()) {
+        list.erase(it);
+    }
+    nlohmann::json arr = list;
+    setSettingItem(SettingItem::PARENTAL_LOCKED_CATEGORIES, arr.dump());
+    setSettingItem(SettingItem::PARENTAL_CONFIGURED, 1);
+}
+
+std::vector<std::string> ProgramConfig::getKnownCategories() {
+    std::vector<std::string> result;
+    std::string raw = getSettingItem(SettingItem::KNOWN_CATEGORIES, std::string(""));
+    if (raw.empty()) return result;
+    try {
+        auto arr = nlohmann::json::parse(raw, nullptr, false);
+        if (arr.is_array())
+            for (const auto& v : arr)
+                if (v.is_string()) result.push_back(v.get<std::string>());
+    } catch (...) {
+    }
+    return result;
+}
+
+void ProgramConfig::addKnownCategories(const std::vector<std::string>& names) {
+    auto known = getKnownCategories();
+    std::set<std::string> set(known.begin(), known.end());
+    bool changed = false;
+    for (const auto& n : names) {
+        if (!n.empty() && set.insert(n).second) changed = true;
+    }
+    if (!changed) return;
+    nlohmann::json arr = std::vector<std::string>(set.begin(), set.end());
+    setSettingItem(SettingItem::KNOWN_CATEGORIES, arr.dump());
 }
 
 void ProgramConfig::toggleFullscreen() {

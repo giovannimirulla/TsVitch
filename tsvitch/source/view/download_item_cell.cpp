@@ -200,21 +200,21 @@ std::string DownloadItemCell::formatFileSize(size_t bytes) {
 std::string DownloadItemCell::getStatusText(DownloadStatus status) {
     switch (status) {
         case DownloadStatus::PENDING:
-            return "In coda...";
+            return "tsvitch/download/status/queued"_i18n;
         case DownloadStatus::DOWNLOADING:
-            return "Download in corso...";
+            return "tsvitch/download/status/downloading"_i18n;
         case DownloadStatus::PAUSED:
-            return "In pausa";
+            return "tsvitch/download/status/paused"_i18n;
         case DownloadStatus::COMPLETED:
-            return "Completato";
+            return "tsvitch/download/status/completed"_i18n;
         case DownloadStatus::FAILED:
             if (!currentItem.error.empty()) {
-                return fmt::format("Errore: {}", currentItem.error);
+                return fmt::format("{}: {}", "tsvitch/download/status/error"_i18n, currentItem.error);
             }
-            return "Download fallito";
+            return "tsvitch/download/status/failed"_i18n;
         case DownloadStatus::CANCELLED:
-            return "Annullato";
+            return "tsvitch/download/status/cancelled"_i18n;
         default:
-            return "Sconosciuto";
+            return "tsvitch/download/status/unknown"_i18n;
     }
 }

@@ -35,6 +35,21 @@ void MainActivity::onContentAvailable() {
 
     int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
     brls::Logger::info("MainActivity: IPTV_MODE = {}", iptvMode);
+    // Keep the tabs grouped at the top and push only the last item (Settings) to the
+    // bottom, isolated. Movies/Series now live inside the Home hub, not as separate tabs.
+    if (this->tabFrame.getView()) {
+        auto* sidebar = this->tabFrame->getSidebar();
+        if (sidebar) {
+            auto& children = sidebar->getChildren();
+            if (children.size() > 1) {
+                auto* spacer = new brls::Box();
+                spacer->setGrow(1.0f);
+                spacer->setVisibility(brls::Visibility::VISIBLE);
+                sidebar->addView(spacer, children.size() - 1);  // right before Settings (last item)
+                brls::Logger::info("MainActivity: spacer inserted before Settings");
+            }
+        }
+    }
 
     // Controlla la connettività internet
     bool hasInternet = brls::Application::getPlatform()->hasEthernetConnection() || 

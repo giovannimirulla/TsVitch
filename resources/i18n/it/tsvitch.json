@@ -162,7 +162,8 @@
       "sponsor_qr": "Diventa Sponsor",
       "kofi_header": "Sostenitori Ko-fi",
       "kofi_qr": "Sostienici su Ko-fi",
-      "support_header": "Sostieni il progetto"
+      "support_header": "Sostieni il progetto",
+      "changelog": "Novità"
     },
     "opensource": {
       "tab": "Opensource"
@@ -480,5 +481,83 @@
   "dialog": {
     "not_supported": "Non supportato",
     "quit_hint": "Uscita dall'app..."
+  },
+  "parental": {
+    "enter_pin": "Inserisci PIN",
+    "wrong_pin": "PIN errato",
+    "enabled": "Blocco parentale",
+    "change_pin": "Cambia PIN",
+    "categories": "Categorie bloccate",
+    "current_pin": "PIN attuale",
+    "new_pin": "Nuovo PIN",
+    "pin_changed": "PIN cambiato",
+    "no_categories": "Apri prima una lista per caricare le categorie",
+    "choose_type": "Quale tipo?",
+    "loading": "Caricamento...",
+    "clear_history": "Cancella cronologia",
+    "clear_history_all": "Tutto",
+    "history_cleared": "Cronologia cancellata",
+    "type_live": "Live TV",
+    "type_movies": "Film",
+    "type_series": "Serie"
+  },
+  "download": {
+    "started": "Download avviato",
+    "completed": "Download completato!",
+    "already": "File già scaricato!",
+    "error": "Errore download",
+    "start_error": "Errore nell'avvio del download",
+    "action": "Scarica video",
+    "live_error": "Impossibile scaricare una diretta in corso.\nIl download è disponibile solo per i contenuti on-demand.",
+    "error_title": "Errore",
+    "in_progress": "Download in corso...",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "play": "Riproduci",
+    "delete": "Elimina",
+    "exit_warning": "Un download è in corso. Se esci verrà annullato. Uscire comunque?",
+    "status": {
+      "queued": "In coda...",
+      "downloading": "Download in corso...",
+      "paused": "In pausa",
+      "completed": "Completato",
+      "failed": "Download fallito",
+      "cancelled": "Annullato",
+      "unknown": "Sconosciuto",
+      "error": "Errore",
+      "initializing": "Inizializzazione..."
+    },
+    "series_hint": "Apri la serie e scegli un episodio per scaricarlo."
+  },
+  "xtream": {
+    "content": {
+      "live": "Live TV",
+      "movies": "Film",
+      "series": "Serie"
+    },
+    "action": {
+      "search": "Cerca",
+      "refresh": "Aggiorna"
+    },
+    "noun": {
+      "live": "canali",
+      "movies": "film",
+      "series": "serie"
+    },
+    "cache": {
+      "ttl": "Validità cache (Xtream)",
+      "never": "Mai",
+      "h1": "1 ora",
+      "h6": "6 ore",
+      "h12": "12 ore",
+      "h24": "24 ore"
+    },
+    "series": {
+      "not_configured": "Configura il tuo account Xtream nelle Impostazioni per aprire questa serie.",
+      "loading": "Caricamento episodi…",
+      "load_error": "Impossibile caricare gli episodi. Controlla la connessione e riprova.",
+      "empty": "Nessun episodio disponibile per questa serie.",
+      "season": "Stagione"
+    }
   }
 }

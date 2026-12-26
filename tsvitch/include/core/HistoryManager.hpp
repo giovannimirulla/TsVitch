@@ -18,6 +18,11 @@ public:
     void save() const;
     void load();
 
+    // Removes from the history the entries of the given type (0=live, 1=movie, 2=series)
+    void clearByType(int type);
+    // Removes the whole history
+    void clearAll();
+
     //get istantance
      static HistoryManager* get();
 

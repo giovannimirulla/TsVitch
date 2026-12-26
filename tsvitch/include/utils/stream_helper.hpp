@@ -40,14 +40,7 @@ inline bool isXtreamSeriesPlaceholder(const std::string& url) {
 }
 
 inline void showSeriesDownloadHint() {
-#ifdef __SWITCH__
-    brls::Application::notify("Apri la serie e scegli un episodio per scaricare");
-#else
-    brls::Dialog* dialog = new brls::Dialog(
-        "Serie Xtream\n\nApri la serie e scegli un episodio: il download è disponibile sui singoli episodi.");
-    dialog->addButton(brls::getStr("brls/hints/ok"), []() {});
-    dialog->open();
-#endif
+    brls::Application::notify(brls::getStr("tsvitch/download/series_hint"));
 }
 
 /**

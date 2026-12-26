@@ -8,6 +8,9 @@
 #include <set>
 #include "utils/config_helper.hpp"
 #include "utils/image_helper.hpp"
+#ifdef __linux__
+#include <borealis/platforms/desktop/steam_deck.hpp>
+#endif
 
 using nlohmann::json;
 

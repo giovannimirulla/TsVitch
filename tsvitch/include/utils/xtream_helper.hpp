@@ -3,8 +3,10 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <utility>
 #include <nlohmann/json.hpp>
 #include <borealis/core/singleton.hpp>
+#include "api/tsvitch/result/home_live_result.h"
 
 using json = nlohmann::json;
 
@@ -159,6 +161,10 @@ public:
     std::string getSeriesUrl(const std::string& seriesId, const std::string& seasonNumber, const std::string& episodeNumber, const std::string& extension = "mkv") const;
     std::string getSeriesEpisodeUrl(const std::string& episodeId, const std::string& extension = "mkv") const;
     
+    // Turns a series into playable items, one (label, episodes) pair per non-empty season
+    using SeasonEpisodes = std::vector<std::pair<std::string, LiveM3u8ListResult>>;
+    SeasonEpisodes buildEpisodes(const XtreamSeriesInfo& info, const LiveM3u8& series) const;
+
     // Verifica se le credenziali sono configurate
     bool isConfigured() const;
 
