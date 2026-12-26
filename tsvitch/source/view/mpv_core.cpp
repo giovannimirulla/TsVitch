@@ -395,6 +395,9 @@ void MPVCore::init() {
     check_error(mpvObserveProperty(mpv, 22, "partially-seekable", MPV_FORMAT_FLAG));
     check_error(mpvObserveProperty(mpv, 23, "seekable", MPV_FORMAT_FLAG));
     check_error(mpvObserveProperty(mpv, 24, "track-list", MPV_FORMAT_NODE));
+    // The list is not sent again when only the selection changes
+    check_error(mpvObserveProperty(mpv, 25, "aid", MPV_FORMAT_STRING));
+    check_error(mpvObserveProperty(mpv, 26, "sid", MPV_FORMAT_STRING));
 
 #ifdef MPV_SW_RENDER
     mpv_render_param params[]{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_SW)},
@@ -817,13 +820,21 @@ void MPVCore::updateTracks(const mpv_node *list) {
             const std::string key = entry.u.list->keys[k];
             const mpv_node &value = entry.u.list->values[k];
             if (value.format == MPV_FORMAT_INT64 && key == "id") track.id = value.u.int64;
-            if (value.format == MPV_FORMAT_FLAG && key == "selected") track.selected = value.u.flag;
             if (value.format != MPV_FORMAT_STRING) continue;
             if (key == "type") track.type = value.u.string;
             if (key == "title") track.title = value.u.string;
             if (key == "lang") track.lang = value.u.string;
         }
         tracks.push_back(track);
+    }
+    updateSelectedTracks();
+}
+
+void MPVCore::updateSelectedTracks() {
+    for (auto &track : tracks) {
+        const std::string id = std::to_string(track.id);
+        track.selected = (track.type == "audio" && id == selected_audio) ||
+                         (track.type == "sub" && id == selected_subtitle);
     }
 }
 
@@ -1041,6 +1052,14 @@ void MPVCore::eventMainLoop() {
                         break;
                     case 24:
                         updateTracks((mpv_node *)data);
+                        break;
+                    case 25:
+                        selected_audio = data ? *(char **)data : "";
+                        updateSelectedTracks();
+                        break;
+                    case 26:
+                        selected_subtitle = data ? *(char **)data : "";
+                        updateSelectedTracks();
                         break;
                     case 14:
                         if (data) video_seeking = *(int *)data;

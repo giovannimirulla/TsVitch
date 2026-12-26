@@ -599,8 +599,14 @@ void SettingsActivity::hidePassword() {
 
 void SettingsActivity::updateIPTVSectionVisibility() {
     const bool xtream = tsvitch::isXtreamMode();
-    boxM3U8Section->setVisibility(xtream ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
-    boxXtreamSection->setVisibility(xtream ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    // Borealis can still give the focus to the visible children of a hidden box
+    auto show = [](brls::Box* section, bool visible) {
+        const auto visibility = visible ? brls::Visibility::VISIBLE : brls::Visibility::GONE;
+        section->setVisibility(visibility);
+        for (auto* cell : section->getChildren()) cell->setVisibility(visibility);
+    };
+    show(boxM3U8Section, !xtream);
+    show(boxXtreamSection, xtream);
 }
 
 void SettingsActivity::testIptvConnection() {

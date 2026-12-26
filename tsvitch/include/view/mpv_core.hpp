@@ -388,6 +388,9 @@ private:
     void eventMainLoop();
 
     void updateTracks(const mpv_node *list);
+    void updateSelectedTracks();
+
+    std::string selected_audio, selected_subtitle;  // ids of mpv, or "no"
 
     void initializeVideo();
 
