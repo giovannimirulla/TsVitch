@@ -247,7 +247,10 @@ try_mpv_0_41() {
                     return 0
                 fi
                 ensure_prerequisites
-                bash "scripts/build_mpv_0.41.0.sh" "$RENDERER" || true
+                if ! bash "scripts/build_mpv_0.41.0.sh" "$RENDERER"; then
+                    echo "❌ Cannot build mpv 0.41.0 with $RENDERER"
+                    return 1
+                fi
             else
                 echo "ℹ️  Detected system libmpv >= 0.41.0 with deko3d headers; skipping build"
             fi
@@ -270,19 +273,6 @@ try_mpv_0_41() {
         return 1
     fi
     
-    # Ensure build-time deps for deko3d are installed before building mpv
-    if [ "$RENDERER" = "deko3d" ]; then
-        # Install deko3d + libuam required by mpv's deko3d backend
-        for dep in \
-            "deko3d-8939ff80f94d061dbc7d107e08b8e3be53e2938b-1-any.pkg.tar.zst" \
-            "libuam-f8c9eef01ffe06334d530393d636d69e2b52744b-1-any.pkg.tar.zst"; do
-            if [ -f "$dep" ]; then
-                echo "📦 Preinstalling build dependency: $dep"
-                dkp-pacman -U --noconfirm "$dep" >/dev/null || true
-            fi
-        done
-    fi
-
     echo "🔨 Building mpv 0.41.0 with $RENDERER renderer (30-45 min)..."
     if bash "scripts/build_mpv_0.41.0.sh" "$RENDERER"; then
         echo "✅ mpv 0.41.0 built successfully!"
@@ -385,6 +375,14 @@ cpu_cores() {
 
 BASE_URL="https://github.com/xfangfang/wiliwili/releases/download/v0.1.0/"
 
+# mpv is built against these packages (ffmpeg, deko3d, libuam): install them first
+if [ "$RENDERER" = "deko3d" ]; then
+    echo "📦 Installing dependencies..."
+    while IFS= read -r pkg; do
+        install_package "$pkg" || exit 1
+    done < <(select_packages "$RENDERER" "$MPV_VERSION")
+fi
+
 # Attempt to use mpv 0.41.0 if requested (must succeed for deko3d)
 if [ "$MPV_VERSION" = "0.41.0" ]; then
     if ! try_mpv_0_41; then
@@ -430,11 +428,12 @@ UNITY_BUILD_FLAG="-DBRLS_UNITY_BUILD=OFF"
 [ "${ENABLE_UNITY_BUILD}" = "true" ] && UNITY_BUILD_FLAG="-DBRLS_UNITY_BUILD=ON"
 
 # Download and install packages
-# Download and install packages
-echo "📦 Installing dependencies..."
-while IFS= read -r pkg; do
-    install_package "$pkg" || exit 1
-done < <(select_packages "$RENDERER" "$MPV_VERSION")
+if [ "$RENDERER" != "deko3d" ]; then
+    echo "📦 Installing dependencies..."
+    while IFS= read -r pkg; do
+        install_package "$pkg" || exit 1
+    done < <(select_packages "$RENDERER" "$MPV_VERSION")
+fi
 
 # Build TsVitch
 echo ""

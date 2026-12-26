@@ -2,7 +2,7 @@
 # Build mpv 0.41.0 for Nintendo Switch with deko3d support via patch
 # Based on switchfin's PKGBUILD approach: applies deko3d.patch then compiles
 
-set -e
+set -eo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MPVBUILD_DIR="${PROJECT_ROOT}/mpv-build"
@@ -114,7 +114,7 @@ echo "   Next step: Package generation in main build script"
 # Install to system and staging dir, then create package archive for distribution
 echo ""
 echo "📦 Installing to system prefix..."
-meson install -C "$BUILD_DIR" >/dev/null 2>&1 || true
+meson install -C "$BUILD_DIR" >/dev/null
 
 # Ensure deko3d header is present in system prefix if using deko3d
 if [ "$RENDERER" == "deko3d" ]; then
