@@ -71,7 +71,7 @@
 
         <brls:Box
                 positionType="absolute"
-                positionRight="0"
+                positionRight="20"
                 positionTop="0"
                 width="520"
                 height="70"
@@ -86,14 +86,13 @@
                         width="180"
                         height="35"
                         marginRight="10"
-                        backgroundColor="#E3E5E7"
+                        backgroundColor="@theme/color/grey_1"
                         paddingLeft="15"
                         cornerRadius="6"
                         alignItems="center">
                         <brls:Label
                                 id="home/refresh/label"
                                 fontSize="14"
-                                textColor="#18191c"
                                 text="@i18n/tsvitch/xtream/action/refresh" />
                 </CustomButton>
                 <CustomButton
@@ -103,20 +102,18 @@
                         hideHighlightBackground="true"
                         width="300"
                         height="35"
-                        backgroundColor="#E3E5E7"
+                        backgroundColor="@theme/color/grey_1"
                         paddingLeft="15"
                         cornerRadius="6">
                         <brls:Label
                                 id="home/search/label"
                                 fontSize="14"
-                                textColor="#18191c"
                                 text="@i18n/tsvitch/home/common/search" />
                         <HintLabel
                                 height="35"
                                 positionType="absolute"
                                 positionRight="15"
                                 fontSize="14"
-                                textColor="#18191c"
                                 text="y" />
                 </CustomButton>
         </brls:Box>
@@ -134,6 +131,7 @@
                 visibility="gone">
                 <CustomButton
                         id="xtream/hub/live"
+                        axis="column"
                         focusable="true"
                         highlightCornerRadius="10"
                         cornerRadius="10"
@@ -143,6 +141,11 @@
                         justifyContent="center"
                         alignItems="center"
                         backgroundColor="@theme/color/grey_1">
+                        <SVGImage
+                                width="80"
+                                height="80"
+                                marginBottom="24"
+                                SVG="@res/svg/ico-hub-live.svg" />
                         <brls:Label
                                 fontSize="22"
                                 horizontalAlign="center"
@@ -150,6 +153,7 @@
                 </CustomButton>
                 <CustomButton
                         id="xtream/hub/movies"
+                        axis="column"
                         focusable="true"
                         highlightCornerRadius="10"
                         cornerRadius="10"
@@ -159,6 +163,11 @@
                         justifyContent="center"
                         alignItems="center"
                         backgroundColor="@theme/color/grey_1">
+                        <SVGImage
+                                width="80"
+                                height="80"
+                                marginBottom="24"
+                                SVG="@res/svg/ico-hub-movies.svg" />
                         <brls:Label
                                 fontSize="22"
                                 horizontalAlign="center"
@@ -166,6 +175,7 @@
                 </CustomButton>
                 <CustomButton
                         id="xtream/hub/series"
+                        axis="column"
                         focusable="true"
                         highlightCornerRadius="10"
                         cornerRadius="10"
@@ -175,6 +185,11 @@
                         justifyContent="center"
                         alignItems="center"
                         backgroundColor="@theme/color/grey_1">
+                        <SVGImage
+                                width="80"
+                                height="80"
+                                marginBottom="24"
+                                SVG="@res/svg/ico-hub-series.svg" />
                         <brls:Label
                                 fontSize="22"
                                 horizontalAlign="center"

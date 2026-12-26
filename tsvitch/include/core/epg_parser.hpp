@@ -1,0 +1,53 @@
+#pragma once
+
+#include <map>
+#include <string>
+#include <string_view>
+#include <unordered_set>
+#include <vector>
+
+// TV guide parsing without any UI or network dependency, so it can be unit tested (see tests/).
+namespace tsvitch {
+
+struct Programme {
+    long long start = 0;  // unix time
+    long long stop  = 0;
+    std::string title;
+};
+
+struct NowNext {
+    Programme now;  // empty title when unknown
+    Programme next;
+};
+
+// Picks what is on air at the given time and what follows
+NowNext findNowNext(const std::vector<Programme>& programmes, long long time);
+
+// "20260131203000 +0100" -> unix time, 0 when malformed
+long long parseXmltvTime(const std::string& text);
+
+std::string decodeBase64(const std::string& text);
+
+// Response of player_api.php?action=get_short_epg
+std::vector<Programme> parseXtreamShortEpg(const std::string& body);
+
+// Reads an XMLTV document in chunks and keeps only the programmes of the wanted channels that
+// overlap the given period. Guides are often larger than the memory available on a Switch.
+class XmltvReader {
+public:
+    XmltvReader(std::unordered_set<std::string> channels, long long from, long long to)
+        : channels(std::move(channels)), from(from), to(to) {}
+
+    void feed(std::string_view chunk);
+
+    std::map<std::string, std::vector<Programme>> programmes;
+
+private:
+    void readProgramme(std::string_view element);
+
+    std::unordered_set<std::string> channels;
+    long long from, to;
+    std::string buffer;
+};
+
+}  // namespace tsvitch

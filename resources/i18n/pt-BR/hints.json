@@ -20,5 +20,7 @@
   "loading": "Carregando",
   "live_error": "Erro: A transmissão ao vivo não está disponível",
   "video_error": "Erro: O vídeo não está disponível",
-  "network_error": "Erro de rede"
+  "network_error": "Erro de rede",
+  "next_channel": "Próximo canal",
+  "previous_channel": "Canal anterior"
 }

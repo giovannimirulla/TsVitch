@@ -1,59 +1,31 @@
 #pragma once
 
-#include <string>
 #include <algorithm>
-#include <borealis/core/i18n.hpp>
-#include <borealis/core/application.hpp>
-#include <borealis/views/dialog.hpp>
+#include <cctype>
+#include <string>
+
+#include "api/tsvitch/result/home_live_result.h"
 
 namespace tsvitch {
 
-/**
- * Determina se un contenuto è una live stream basandosi su URL e titolo
- * @param url URL del contenuto
- * @param title Titolo del contenuto
- * @return true se è una live stream, false altrimenti
- */
-inline bool isLiveStream(const std::string& url, const std::string& title) {
-    // Converte tutto in minuscolo per confronto case-insensitive
-    std::string urlLower = url;
-    std::string titleLower = title;
-    std::transform(urlLower.begin(), urlLower.end(), urlLower.begin(), ::tolower);
-    std::transform(titleLower.begin(), titleLower.end(), titleLower.begin(), ::tolower);
-    
-    // Indicatori di live stream negli URL e titoli. Keep this conservative:
-    // Xtream VOD URLs may be served from domains containing "stream".
-    if (urlLower.find("/live/") != std::string::npos ||
-        urlLower.find(".m3u8") != std::string::npos ||
-        (urlLower.size() >= 3 && urlLower.rfind(".ts") == urlLower.size() - 3) ||
-        urlLower.find(".ts?") != std::string::npos ||
-        titleLower.find("live") != std::string::npos ||
-        titleLower.find("diretta") != std::string::npos) {
-        return true;
+inline bool isXtreamSeriesPlaceholder(const std::string& url) { return url.rfind("xtream-series://", 0) == 0; }
+
+// Whether a channel is a broadcast, that can be neither downloaded nor resumed, rather than a movie or an episode.
+// The type is set by the playlist parsers; HLS playlists are never a single downloadable file.
+inline bool isLiveStream(const LiveM3u8& channel) {
+    std::string path = channel.url.substr(0, channel.url.find_first_of("?#"));
+    std::transform(path.begin(), path.end(), path.begin(), [](unsigned char c) { return std::tolower(c); });
+    if (path.size() >= 5 && path.compare(path.size() - 5, 5, ".m3u8") == 0) return true;
+    if (channel.type != 0) return false;
+    // Favorites and history saved before the type was detected
+    for (const char* marker : {"/movie/", "/series/"})
+        if (path.find(marker) != std::string::npos) return false;
+    for (const char* extension : {".mp4", ".mkv", ".avi", ".mov", ".webm", ".m4v"}) {
+        const std::string suffix(extension);
+        if (path.size() >= suffix.size() && path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0)
+            return false;
     }
-    
-    return false;
+    return true;
 }
 
-inline bool isXtreamSeriesPlaceholder(const std::string& url) {
-    return url.rfind("xtream-series://", 0) == 0;
-}
-
-inline void showSeriesDownloadHint() {
-    brls::Application::notify(brls::getStr("tsvitch/download/series_hint"));
-}
-
-/**
- * Mostra un dialog di errore per il download di live stream
- */
-inline void showLiveStreamDownloadError() {
-    // Dialog accetta solo una stringa, quindi concateniamo titolo e descrizione
-    std::string message = brls::getStr("tsvitch/cast/live_download_error") + "\n\n" +
-                          brls::getStr("tsvitch/cast/live_download_error_desc");
-    
-    brls::Dialog* dialog = new brls::Dialog(message);
-    dialog->addButton(brls::getStr("brls/hints/ok"), []() {});
-    dialog->open();
-}
-
-} // namespace tsvitch
+}  // namespace tsvitch

@@ -38,7 +38,7 @@
 
             <Tab label=""
                  fontSize="18"
-                 focusDown="main/setting"
+                 focusDown="main/support"
                  icon="@res/svg/ico-history.svg"
                  iconActivate="@res/svg/ico-history-activate.svg">
                 <HomeHistory/>
@@ -47,11 +47,25 @@
         <brls:Box
                 wireframe="false"
                 width="100"
+                paddingLeft="12"
                 axis="column"
                 justifyContent="center"
                 alignItems="center"
                 positionType="absolute"
                 positionBottom="20">
+
+            <CustomButton
+                    id="main/support"
+                    focusable="true"
+                    highlightCornerRadius="50"
+                    cornerRadius="50"
+                    marginBottom="10"
+                    wireframe="false">
+                <SVGImage
+                        width="48"
+                        height="48"
+                        SVG="@res/svg/ico-support.svg"/>
+            </CustomButton>
 
             <CustomButton
                     id="main/setting"

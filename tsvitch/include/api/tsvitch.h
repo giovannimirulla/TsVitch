@@ -1,48 +1,24 @@
 #pragma once
 
+#include <functional>
 #include <string>
-#include <map>
-#include <vector>
-#include <future>
 
 namespace tsvitch {
-
-class LiveM3u8;
-typedef std::vector<LiveM3u8> LiveM3u8ListResult;
 
 using ErrorCallback = std::function<void(const std::string&, int code)>;
 
 #define CLIENT tsvitch::TsVitchClient
-#define CLIENT_ERR const std::string &error, int code
 
+// Optional TsVitch backend, available in builds made with a SERVER_URL. It only receives the anonymous
+// user id, language, platform and app version: never the playlist or the IPTV account.
 class TsVitchClient {
 public:
-    static void get_file_m3u8(const std::function<void(LiveM3u8ListResult)>& callback = nullptr,
-                              const ErrorCallback& error                              = nullptr);
+    static bool isConfigured();
 
-    static void get_xtream_channels(const std::function<void(LiveM3u8ListResult)>& callback = nullptr,
-                                   const ErrorCallback& error                               = nullptr,
-                                   int contentType                                          = 0);
+    // Registers this installation, or checks in when it is already registered
+    static void check_in();
 
-    static void get_xtream_channels_with_retry(const std::function<void(LiveM3u8ListResult)>& callback = nullptr,
-                                              const ErrorCallback& error                               = nullptr,
-                                              int maxRetries                                           = 3,
-                                              int contentType                                          = 0);
-
-    static void get_live_channels(const std::function<void(LiveM3u8ListResult)>& callback = nullptr,
-                                 const ErrorCallback& error                               = nullptr,
-                                 int contentType                                          = 0);
-
-    static void register_user(
-                              const std::function<void(const std::string&, int)>& callback = nullptr,
-                              const ErrorCallback& error                                   = nullptr);
-
-    static void check_user_id(
-                              const std::function<void(const std::string&, int)>& callback = nullptr,
-                              const ErrorCallback& error                                   = nullptr);
-
-    static void get_ad(
-                       const std::function<void(const std::string&, int)>& callback = nullptr,
-                       const ErrorCallback& error                                   = nullptr);
+    // The callback runs on the UI thread, with an empty URL when there is nothing to show
+    static void get_ad(std::function<void(const std::string& url)> callback);
 };
 }  // namespace tsvitch

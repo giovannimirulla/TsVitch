@@ -1,8 +1,7 @@
-
-
 #include <pystring.h>
 #include <regex>
 #include <borealis/core/application.hpp>
+#include <borealis/core/i18n.hpp>
 #include <borealis/views/rectangle.hpp>
 #include <borealis/views/image.hpp>
 
@@ -72,7 +71,13 @@ LatestUpdate::LatestUpdate(const ReleaseNote& info) {
     brls::Logger::debug("Fragment LatestUpdate: create");
 
     header->setText(info.name);
-    subtitle->setText(fmt::format("A new version has been released, your current version is: {}", APPVersion::instance().git_tag));  author->setUserInfo(info.author.avatar_url, info.author.login, info.published_at);
+    if (APPVersion::instance().needUpdate(info.tag_name)) {
+        subtitle->setText(
+            brls::getStr("tsvitch/setting/tools/others/new_version", APPVersion::instance().getVersionStr()));
+    } else {
+        subtitle->setVisibility(brls::Visibility::GONE);
+    }
+    author->setUserInfo(info.author.avatar_url, info.author.login, info.published_at);
 
     SHOW_REACTION("👍", info.reactions.plus_one);
     SHOW_REACTION("😀", info.reactions.laugh);

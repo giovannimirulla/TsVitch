@@ -195,6 +195,14 @@ public:
 
     void setOnEndCallback(std::function<void()> callback);
 
+    // The callback returns true when it handled the error, so that no message is shown
+    void setOnErrorCallback(std::function<bool()> callback);
+
+    bool isLive() const { return isLiveMode; }
+
+    // Text shown next to the controls in live mode (what is on air)
+    void setLiveInfo(const std::string& text);
+
     void setOnLiveBehindChanged(std::function<void(bool)> cb);
     void goLive();
     bool isLiveBehind() const;
@@ -253,6 +261,8 @@ private:
     std::function<void()> customToggleAction = nullptr;
     brls::InputManager* input;
     std::function<void()> onEndCallback = nullptr;
+    std::function<bool()> onErrorCallback = nullptr;
+    std::string liveInfo;
     NVGcolor bottomBarColor             = brls::Application::getTheme().getColor("color/tsvitch");
 
     BRLS_BIND(brls::Label, videoTitleLabel, "video/osd/title");
@@ -269,6 +279,7 @@ private:
 
     BRLS_BIND(VideoProgressSlider, osdSlider, "video/osd/bottom/progress");
     BRLS_BIND(brls::Label, leftStatusLabel, "video/left/status");
+    BRLS_BIND(brls::Label, liveInfoLabel, "video/live/info");
     BRLS_BIND(brls::Label, centerStatusLabel, "video/center/status");
     BRLS_BIND(brls::Label, rightStatusLabel, "video/right/status");
 

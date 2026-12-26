@@ -47,6 +47,9 @@ private:
 
     BRLS_BIND(brls::DetailCell, btnSleep, "setting/sleep");
 
+    BRLS_BIND(brls::DetailCell, btnAudioTrack, "setting/track/audio");
+    BRLS_BIND(brls::DetailCell, btnSubtitleTrack, "setting/track/subtitle");
+
     BRLS_BIND(brls::RadioCell, btnEqualizerReset, "setting/equalizer/reset");
     BRLS_BIND(brls::SliderCell, btnEqualizerBrightness, "setting/equalizer/brightness");
     BRLS_BIND(brls::SliderCell, btnEqualizerContrast, "setting/equalizer/contrast");
@@ -62,6 +65,9 @@ private:
     BRLS_BIND(brls::InputNumericCell, btnClipEnd, "setting/video/custom/clip/end");
 
     void updateCountdown(size_t now);
+
+    // Audio and subtitle tracks of the current video
+    void setupTrackSetting();
 
     void setupEqualizerSetting(brls::SliderCell* cell, const std::string& title, SettingItem item, int initValue);
 

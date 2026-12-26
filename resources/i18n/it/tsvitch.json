@@ -92,7 +92,8 @@
           "ps": "PlayStation",
           "keyboard": "Tastiera",
           "swap": "Scambia i pulsanti"
-        }
+        },
+        "always_on_top_hint": "Con \"Auto\" la finestra resta in primo piano solo quando è piccola"
       }
     },
     "tools": {
@@ -133,7 +134,8 @@
         "iptv_failed": "✗ Connessione fallita",
         "iptv_auth_failed": "✗ Autenticazione fallita (credenziali non valide)",
         "iptv_parse_error": "✗ Impossibile analizzare la risposta del server",
-        "iptv_empty": "L'URL è vuoto"
+        "iptv_empty": "L'URL è vuoto",
+        "success": "Connessione riuscita"
       },
       "others": {
         "header": "Altri",
@@ -144,7 +146,8 @@
         "checking_update": "Controllo aggiornamenti...",
         "release": "Controlla aggiornamenti",
         "config": "Apri cartella di configurazione",
-        "config_dir": "Mostra la cartella di configurazione"
+        "config_dir": "Mostra la cartella di configurazione",
+        "new_version": "È disponibile una nuova versione. La tua è la {}"
       }
     },
     "about": {
@@ -195,6 +198,23 @@
         "ip": "Indirizzo IP",
         "dns": "Indirizzo DNS"
       }
+    },
+    "title": "Impostazioni",
+    "iptv": {
+      "tab": "IPTV",
+      "header": "Sorgente dei canali",
+      "mode": "Tipo di sorgente",
+      "mode_m3u8": "Playlist M3U8",
+      "mode_xtream": "Xtream Codes",
+      "m3u8_url": "URL della playlist",
+      "m3u8_hint": "Inserisci l'URL della playlist M3U8",
+      "timeout": "Tempo massimo di download (secondi)",
+      "server": "Server",
+      "server_hint": "Inserisci l'indirizzo del server",
+      "username": "Nome utente",
+      "username_hint": "Inserisci il nome utente",
+      "password": "Password",
+      "password_hint": "Inserisci la password"
     }
   },
   "hints": {
@@ -238,7 +258,10 @@
     "live": {
       "tab": "Canali",
       "dialog": "Canali",
-      "default": "Canale: Esplora"
+      "default": "Canale: Esplora",
+      "empty": "Nessun canale trovato. Controlla la playlist o l'account nelle Impostazioni.",
+      "no_group": "Senza categoria",
+      "not_found": "Nessun risultato"
     },
     "rcmd": {
       "tab": "Esplora"
@@ -411,6 +434,10 @@
       },
       "shader": {
         "header": "Shader"
+      },
+      "track": {
+        "audio": "Traccia audio",
+        "subtitle": "Sottotitoli"
       }
     },
     "cast": {
@@ -476,6 +503,9 @@
       "related": "{} risposte totali",
       "end": "Non ci sono altri commenti.",
       "delete": "Dopo aver eliminato il commento, tutte le risposte sotto il commento verranno eliminate\n\nVuoi continuare?"
+    },
+    "guide": {
+      "next": "A seguire:"
     }
   },
   "dialog": {
@@ -499,7 +529,8 @@
     "history_cleared": "Cronologia cancellata",
     "type_live": "Live TV",
     "type_movies": "Film",
-    "type_series": "Serie"
+    "type_series": "Serie",
+    "locked": "Categoria bloccata: selezionala per inserire il PIN"
   },
   "download": {
     "started": "Download avviato",
@@ -527,7 +558,8 @@
       "error": "Errore",
       "initializing": "Inizializzazione..."
     },
-    "series_hint": "Apri la serie e scegli un episodio per scaricarlo."
+    "series_hint": "Apri la serie e scegli un episodio per scaricarlo.",
+    "file_missing": "Il file scaricato non esiste più"
   },
   "xtream": {
     "content": {
@@ -542,7 +574,8 @@
     "noun": {
       "live": "canali",
       "movies": "film",
-      "series": "serie"
+      "series": "serie",
+      "episodes": "episodi"
     },
     "cache": {
       "ttl": "Validità cache (Xtream)",
@@ -558,6 +591,25 @@
       "load_error": "Impossibile caricare gli episodi. Controlla la connessione e riprova.",
       "empty": "Nessun episodio disponibile per questa serie.",
       "season": "Stagione"
+    },
+    "account": {
+      "missing": "Inserisci server, nome utente e password in Impostazioni > IPTV"
     }
+  },
+  "support": {
+    "title": "Tieni vivo TsVitch",
+    "message": "TsVitch è gratuito e open source, e sono le donazioni a tenerlo in vita.\nSe ti piace, sostienine lo sviluppo: anche una piccola somma aiuta.\nInquadra uno dei codici con il telefono.",
+    "donate": "Dona",
+    "later": "Più tardi",
+    "never": "Non chiedere più",
+    "no_sponsors": "Ancora nessun sostenitore: puoi essere il primo!"
+  },
+  "tabs": {
+    "downloads": "Download",
+    "favorites": "Preferiti",
+    "history": "Cronologia",
+    "no_downloads": "Nessun download. Premi RT su un film o un episodio per scaricarlo.",
+    "no_favorites": "Nessun preferito. Premi X su un canale per aggiungerlo.",
+    "no_history": "Non hai ancora guardato nulla"
   }
 }

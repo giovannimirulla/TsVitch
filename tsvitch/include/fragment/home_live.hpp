@@ -1,99 +1,81 @@
-
-
 #pragma once
 
-#include "view/auto_tab_frame.hpp"
-#include "presenter/home_live.hpp"
-
+#include <borealis/views/label.hpp>
 #include <map>
-#include <mutex>
+#include <memory>
 #include <set>
 
-typedef brls::Event<std::string> UpdateSearchEvent;
+#include "core/playlist_parser.hpp"
+#include "utils/activity_helper.hpp"
+#include "view/auto_tab_frame.hpp"
 
-namespace brls {
-class Label;
-class Box;
-};
 class RecyclingGrid;
 class CustomButton;
 
-class HomeLive : public AttachedView, public HomeLiveRequest {
+// Main tab. With a M3U playlist it shows its channels; with an Xtream account it starts from three
+// cards (Live TV / Movies / Series), and a series opens the list of its episodes.
+class HomeLive : public AttachedView {
 public:
     HomeLive();
-
-    void onLiveList(tsvitch::LiveM3u8ListResult result, bool firstLoad) override;
-
     ~HomeLive() override;
-
-    void onCreate() override;
-
-    void onError(const std::string &error) override;
 
     void onShow() override;
 
-    void search();
-
-    void cancelSearch();
-
-    void toggleFavorite();
-
-    void downloadVideo();
-
-    void selectGroupIndex(size_t index);
-
-    // Shows the initial hub with the 3 cards (Live TV / Movies / Series)
-    void showContentHub();
-
-    // Enters an Xtream content type (0 = Live TV, 1 = Movies/VOD, 2 = Series),
-    // hides the hub, shows the category sidebar + grid and loads the content
-    void enterContentType(int contentType, bool resetGroupIndex = true);
-
-    // Opens the episodes of a series (seasons in the sidebar, episodes in the grid)
-    void openSeriesEpisodes(const tsvitch::LiveM3u8& series);
-
-    // Updates the search/refresh button labels according to the active content type
-    void updateActionLabels();
-
-    // Clears the cache of the current view and reloads it from the server
-    void refreshCurrent();
-
-    // Shows a category's channels, asking for the parental PIN first if it is locked
-    void selectGroupContent(const std::string& group);
-
-    // Opens the PIN prompt; calls onUnlock on the correct PIN
-    void promptCategoryPin(const std::string& category, std::function<void()> onUnlock);
-
-    void filter(const std::string &key);
-
-    void setSearchCallback(UpdateSearchEvent *event);
-
-    static View *create();
+    static View* create();
 
 private:
-    int selectedGroupIndex = 0;
-    bool isSearchActive    = false;
-    bool isInitialLoadInProgress = false;
-    bool isXtreamMode      = false;  // true when IPTV_MODE == Xtream
-    bool inHubMode         = false;  // true when the 3-card hub is visible
-    bool inSeriesEpisodes  = false;  // true when showing a series' episodes
-    int  currentLoadType   = 0;      // content type being shown (0=Live, 1=Movies, 2=Series)
-    std::string currentSeriesId;     // series_id of the episodes currently shown (for the cache)
-    std::string currentSeriesTitle;  // title of the series currently shown
-    int savedSeriesGroupIndex = 0;   // series-list category, to restore when going back from episodes
+    enum class Page { HUB, CHANNELS, EPISODES };
 
-    // In-memory caches so going back does not refetch from the server
-    std::map<int, tsvitch::LiveM3u8ListResult> contentCache;          // per content type
-    std::map<std::string, tsvitch::LiveM3u8ListResult> episodesCache; // per series_id
-    std::set<std::string> unlockedCategories;                        // categories unlocked this session
-    tsvitch::LiveM3u8ListResult channelsList;
-    std::map<std::string, tsvitch::LiveM3u8ListResult> groupCache;
-    std::mutex groupCacheMutex;
-    std::shared_ptr<std::atomic<bool>> validityFlag;
-    brls::Event<>::Subscription exitEventSubscription;
-    bool hasExitSubscription = false;
+    void onSourceChanged();
+    void showHub();
+    void showChannels(int contentType);
+    void load(bool forceRefresh);
+    void openSeries(const tsvitch::LiveM3u8& series, bool forceRefresh);
+    void showError(const std::string& message);
+
+    // Starts a request: results of the previous ones are ignored from now on
+    int beginRequest();
+    static bool isCurrent(const std::weak_ptr<int>& request, int id);
+
+    const tsvitch::LiveM3u8ListResult& items() const;
+    // Builds the category list and selects one of them
+    void showItems();
+    void selectGroup(size_t index);
+    void showGroup(const std::string& group);
+    void showCards(tsvitch::LiveM3u8ListResult channels);
+    bool isLocked(const std::string& group) const;
+    void askPin(const std::string& group);
+
+    void search();
+    void filter(const std::string& key);
+    void cancelSearch();
+    void refresh();
+    void goBack();
+    void confirmExit();
+    void toggleFavorite();
+    void updateLabels();
+
+    Page page       = Page::CHANNELS;
+    int contentType = 0;
+    bool searching  = false;
+    bool loading    = false;
+    bool ready      = false;  // actions registered and first load started
+
+    std::map<int, tsvitch::LiveM3u8ListResult> channels;  // by content type
+    std::map<int, size_t> selectedGroup;
+    long long loadedAt = 0;
+    tsvitch::LiveM3u8 series;  // the one shown in the episodes page
+    tsvitch::LiveM3u8ListResult episodes;
+    std::set<std::string> unlockedGroups;  // until the app is closed
+
+    std::shared_ptr<int> requestId = std::make_shared<int>(0);
+
+    brls::Event<>::Subscription m3u8Subscription;
+    brls::Event<>::Subscription modeSubscription;
+    brls::Event<XtreamData>::Subscription xtreamSubscription;
+
     BRLS_BIND(RecyclingGrid, recyclingGrid, "home/live/recyclingGrid");
-    BRLS_BIND(RecyclingGrid, upRecyclingGrid, "dynamic/up/recyclingGrid");
+    BRLS_BIND(RecyclingGrid, groupGrid, "dynamic/up/recyclingGrid");
     BRLS_BIND(CustomButton, searchField, "home/search");
     BRLS_BIND(brls::Label, searchLabel, "home/search/label");
     BRLS_BIND(CustomButton, refreshButton, "home/refresh");

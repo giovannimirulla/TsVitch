@@ -1,12 +1,10 @@
-
-
 #include <borealis/core/i18n.hpp>
 #include <borealis/core/application.hpp>
 #include <borealis/core/thread.hpp>
 #include <borealis/views/header.hpp>
 
 #include "fragment/setting_network.hpp"
-#include "tsvitch.h"
+#include "api/playlist_client.hpp"
 
 #include "tsvitch/result/setting.h"
 #include "utils/number_helper.hpp"
@@ -38,15 +36,12 @@ SettingNetwork::SettingNetwork() {
 }
 
 void SettingNetwork::networkTest() {
-    CLIENT::get_file_m3u8(
-        [this](const auto& result) {
-            this->labelTest1->setTextColor(nvgRGB(72, 154, 83));
-            this->labelTest1->setText("hints/success"_i18n);
-        },
-        [this](CLIENT_ERR) {
-            this->labelTest1->setTextColor(nvgRGB(199, 84, 80));
-            this->labelTest1->setText("hints/failed"_i18n);
-        });
+    std::weak_ptr<bool> alive = this->alive;
+    tsvitch::testSource([this, alive](bool ok, const std::string&) {
+        if (alive.expired()) return;
+        labelTest1->setTextColor(ok ? nvgRGB(72, 154, 83) : nvgRGB(199, 84, 80));
+        labelTest1->setText(ok ? "hints/success"_i18n : "hints/failed"_i18n);
+    });
 }
 
 SettingNetwork::~SettingNetwork() { brls::Logger::debug("Fragment SettingNetwork: delete"); }

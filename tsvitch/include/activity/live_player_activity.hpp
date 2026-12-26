@@ -1,77 +1,63 @@
 #pragma once
 
-#include <atomic>
-#include <functional>
-
 #include <borealis/core/activity.hpp>
-#include <borealis/core/bind.hpp>
-#include <borealis/views/slider.hpp>
+#include <borealis/core/timer.hpp>
+#include <functional>
+#include <memory>
+#include <vector>
 
+#include "core/epg_parser.hpp"
+#include "tsvitch/result/home_live_result.h"
 #include "utils/event_helper.hpp"
-#include "presenter/live_data.hpp"
 
 class VideoView;
 
-class LiveActivity : public brls::Activity, public LiveDataRequest {
+// Fullscreen player for live channels, movies, episodes and downloaded files
+class LiveActivity : public brls::Activity {
 public:
     CONTENT_FROM_XML_RES("activity/video_activity.xml");
 
     explicit LiveActivity(const std::vector<tsvitch::LiveM3u8>& channels, size_t startIndex,
                           std::function<void()> onClose = nullptr);
 
-    void setCommonData();
-
     void onContentAvailable() override;
-
-    void onLiveData(std::string url) override;
-
-    void onError(const std::string& error) override;
-
-    std::vector<std::string> getQualityDescriptionList();
-    int getCurrentQualityIndex();
-
-    void retryRequestData();
-
-    void startLive();
-
-    void startAd(std::string adUrl);
-
-    void detectContentType();
-
-    void startDownload();
-
-    std::string formatFileSize(size_t bytes);
 
     ~LiveActivity() override;
 
-protected:
-    VideoView* video = nullptr;
+private:
+    void registerActions();
+    void goBack();
+    // Moves to the previous (-1) or next (+1) channel; closes the player past the ends of the list
+    void switchChannel(int step);
+    void showChannel();
 
+    // Plays an ad first, when the backend has one
+    void play();
+    void startAd(const std::string& url);
+    void startLive();
+    void onMpvEvent(MpvEventEnum event);
+    void updateMode(bool live);
+    void savePosition();
+
+    void loadGuide();
+    void showGuide();
+
+    VideoView* video = nullptr;
     std::function<void()> onCloseCallback;
 
     std::vector<tsvitch::LiveM3u8> channelList;
     size_t currentChannelIndex = 0;
-
-    size_t toggleDelayIter = 0;
-
-    size_t errorDelayIter = 0;
-
-    bool isAd = false;
-
     tsvitch::LiveM3u8 liveData;
 
-    MPVEvent::Subscription tl_event_id;
-    bool mpvEventRegistered = false;
+    bool isAd                = false;
+    bool restorePosition     = false;
+    size_t toggleDelayIter   = 0;
+    // Changes at every channel and expires with the activity: late answers of an older request are ignored
+    std::shared_ptr<int> requestToken = std::make_shared<int>(0);
 
-    CustomEvent::Subscription event_id;
-    bool customEventRegistered = false;
+    tsvitch::NowNext guide;
+    brls::RepeatingTimer guideTimer;
 
-    // Download state
-    std::string currentDownloadId;
-    bool hasActiveDownload = false;
-
-    std::atomic<bool> destroyed{false};
-
-private:
-   void getAdUrlFromServer(std::function<void(const std::string&)> callback = nullptr);
+    MPVEvent::Subscription mpvSubscription;
+    bool mpvSubscribed = false;
 };

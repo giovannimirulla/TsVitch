@@ -20,5 +20,7 @@
   "loading": "Loading",
   "live_error": "Error: Live is not available",
   "video_error": "Error: Video is not available",
-  "network_error": "Network Error"
+  "network_error": "Network Error",
+  "next_channel": "Next channel",
+  "previous_channel": "Previous channel"
 }

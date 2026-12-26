@@ -56,6 +56,12 @@
                         marginBottom="30px">
 
                     <brls:DetailCell
+                            id="setting/track/audio"/>
+
+                    <brls:DetailCell
+                            id="setting/track/subtitle"/>
+
+                    <brls:DetailCell
                             id="setting/sleep"/>
 
                     <brls:BooleanCell

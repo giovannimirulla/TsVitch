@@ -62,7 +62,6 @@
                                                                 id="setting/tools/proxy/input"
                                                         />
 
-
                                                 </brls:Box>
                                                 <brls:Header
                                                         width="auto"
@@ -132,7 +131,7 @@
                                 </brls:ScrollingFrame>
                         </Tab>
 
-                        <Tab label="IPTV Settings"
+                        <Tab label="@i18n/tsvitch/setting/iptv/tab"
                                 style="inline"
                                 icon="@res/svg/setting_tools.svg"
                                 iconActivate="@res/svg/setting_tools_active.svg"
@@ -156,7 +155,7 @@
                                                 <brls:Header
                                                         width="auto"
                                                         height="auto"
-                                                        title="IPTV Configuration"
+                                                        title="@i18n/tsvitch/setting/iptv/header"
                                                         marginBottom="0px" />
                                                 <brls:Box
                                                         width="100%"
@@ -166,7 +165,7 @@
 
                                                         <SelectorCell
                                                                 id="setting/iptv/mode_selector"
-                                                                title="IPTV Mode" />
+                                                                title="@i18n/tsvitch/setting/iptv/mode" />
 
                                                         <!-- M3U8 Section -->
                                                         <brls:Box
@@ -178,7 +177,6 @@
 
                                                                 <brls:InputCell
                                                                         id="setting/tools/m3u8/input"
-                                                                        title="M3U8 URL"
                                                                 />
 
                                                                 <SelectorCell
@@ -195,26 +193,39 @@
                                                                 marginTop="20px">
 
                                                                 <brls:InputCell
-                                                                        id="setting/iptv/xtream_server"
-                                                                        title="Server URL" />
+                                                                        id="setting/iptv/xtream_server" />
 
                                                                 <brls:InputCell
-                                                                        id="setting/iptv/xtream_username"
-                                                                        title="Username" />
+                                                                        id="setting/iptv/xtream_username" />
 
                                                                 <brls:InputCell
-                                                                        id="setting/iptv/xtream_password"
-                                                                        title="Password" />
+                                                                        id="setting/iptv/xtream_password" />
+
+                                                        <SelectorCell
+                                                                id="setting/iptv/cache_ttl"
+                                                                title="@i18n/tsvitch/xtream/cache/ttl" />
+
+                                                        </brls:Box>
 
                                                                 <brls:RadioCell
                                                                         id="setting/iptv/test_button"
-                                                                        title="@i18n/tsvitch/setting/tools/test/iptv"
-                                                                        marginTop="20px" />
+                                                                        title="@i18n/tsvitch/setting/tools/test/iptv" />
+
+                                                </brls:Box>
+                                                <brls:Header
+                                                        width="auto"
+                                                        height="auto"
+                                                        title="@i18n/tsvitch/parental/enabled"
+                                                        marginBottom="0px" />
+                                                <brls:Box
+                                                        width="100%"
+                                                        height="auto"
+                                                        axis="column"
+                                                        marginBottom="30px">
 
                                                         <brls:BooleanCell
                                                                 id="setting/iptv/parental_enabled"
-                                                                title="@i18n/tsvitch/parental/enabled"
-                                                                marginTop="20px" />
+                                                                title="@i18n/tsvitch/parental/enabled" />
 
                                                         <brls:RadioCell
                                                                 id="setting/iptv/parental_pin"
@@ -227,12 +238,6 @@
                                                         <brls:RadioCell
                                                                 id="setting/iptv/clear_history"
                                                                 title="@i18n/tsvitch/parental/clear_history" />
-
-                                                        <SelectorCell
-                                                                id="setting/iptv/cache_ttl"
-                                                                title="@i18n/tsvitch/xtream/cache/ttl" />
-
-                                                        </brls:Box>
 
                                                 </brls:Box>
 

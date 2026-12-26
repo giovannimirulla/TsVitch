@@ -879,6 +879,8 @@ void VideoView::hideStatusLabel() {
 void VideoView::setLiveMode() {
     isLiveMode = true;
     leftStatusLabel->setVisibility(brls::Visibility::GONE);
+    liveInfoLabel->setText(liveInfo);
+    liveInfoLabel->setVisibility(liveInfo.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
     centerStatusLabel->setVisibility(brls::Visibility::GONE);
     rightStatusLabel->setVisibility(brls::Visibility::GONE);
 #ifndef __ANDROID__
@@ -887,8 +889,14 @@ void VideoView::setLiveMode() {
     _setTvControlMode(false);
 }
 
+void VideoView::setLiveInfo(const std::string& text) {
+    liveInfo = text;
+    if (isLiveMode) setLiveMode();
+}
+
 void VideoView::setVideoMode() {
     isLiveMode = false;
+    liveInfoLabel->setVisibility(brls::Visibility::GONE);
     leftStatusLabel->setVisibility(brls::Visibility::VISIBLE);
     centerStatusLabel->setVisibility(brls::Visibility::VISIBLE);
     rightStatusLabel->setVisibility(brls::Visibility::VISIBLE);
@@ -900,6 +908,7 @@ void VideoView::setVideoMode() {
 
 void VideoView::setAdMode() {
     isLiveMode = false;
+    liveInfoLabel->setVisibility(brls::Visibility::GONE);
     leftStatusLabel->setVisibility(brls::Visibility::VISIBLE);
     centerStatusLabel->setVisibility(brls::Visibility::VISIBLE);
     rightStatusLabel->setVisibility(brls::Visibility::VISIBLE);
@@ -1168,8 +1177,8 @@ void VideoView::registerMpvEvent() {
 
             case MpvEventEnum::MPV_FILE_ERROR: {
                 this->hideLoading();
+                if (onErrorCallback && onErrorCallback()) break;
                 this->showOSD(false);
-                // Mostra messaggio di errore diverso per live e video
                 std::string errorKey = this->isLiveMode ? "hints/live_error"_i18n : "hints/video_error"_i18n;
                 auto dialog = new brls::Dialog(errorKey);
                 dialog->addButton("hints/back"_i18n,
@@ -1267,3 +1276,5 @@ void VideoView::onChildFocusGained(View* directChild, View* focusedView) {
 float VideoView::getRealDuration() { return real_duration > 0 ? (float)real_duration : (float)mpvCore->duration; }
 
 void VideoView::setOnEndCallback(std::function<void()> callback) { this->onEndCallback = callback; }
+
+void VideoView::setOnErrorCallback(std::function<bool()> callback) { this->onErrorCallback = callback; }

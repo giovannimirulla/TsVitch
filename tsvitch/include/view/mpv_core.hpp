@@ -138,6 +138,14 @@ extern mpvClientApiVersionFunc mpvClientApiVersion;
 #define mpvClientApiVersion mpv_client_api_version
 #endif
 
+struct MpvTrack {
+    int64_t id = 0;
+    std::string type;  // "video", "audio" or "sub"
+    std::string title;
+    std::string lang;
+    bool selected = false;
+};
+
 class MPVCore : public brls::Singleton<MPVCore> {
 public:
     MPVCore();
@@ -160,6 +168,8 @@ public:
 
     bool isValid();
 
+    // These getters wait for the player, which in turn waits for the thread that draws while it opens
+    // a file: from the UI use them only when video_ready is set, or observe the property instead.
     std::string getString(const std::string &key);
     double getDouble(const std::string &key);
     int64_t getInt(const std::string &key);
@@ -243,6 +253,10 @@ public:
     void _command_async(const std::vector<std::string> &commands);
 
     int64_t duration       = 0;
+    bool video_ready       = false;  // the first frame of the current file is available
+    bool seekable          = false;
+    bool partially_seekable = false;  // only inside the cache, as for broadcasts
+    std::vector<MpvTrack> tracks;
     int64_t cache_speed    = 0;
     int64_t volume         = 100;
     double video_speed     = 0;
@@ -370,10 +384,10 @@ private:
     brls::Event<bool>::Subscription focusSubscription;
     brls::Event<>::Subscription exitEventSubscription;
     bool hasExitSubscription = false;
-    brls::Event<>::Subscription exitDoneEventSubscription;
-    bool hasExitDoneSubscription = false;
 
     void eventMainLoop();
+
+    void updateTracks(const mpv_node *list);
 
     void initializeVideo();
 

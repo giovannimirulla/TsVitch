@@ -1,193 +1,94 @@
 #pragma once
 
-#include <string>
-#include <vector>
-#include <functional>
-#include <memory>
 #include <atomic>
-#include <thread>
-#include <mutex>
-#include <unordered_map>
-#include <set>
 #include <chrono>
-#include <borealis/core/singleton.hpp>
-#include <borealis/core/event.hpp>
+#include <condition_variable>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
 
-enum class DownloadStatus {
-    PENDING,
-    DOWNLOADING,
-    PAUSED,
-    COMPLETED,
-    FAILED,
-    CANCELLED
-};
+namespace cpr {
+class Session;
+}
 
-// Struttura per tracciare i chunk dei download (specifico per Switch)
-struct DownloadChunk {
-    size_t start;
-    size_t end;
-    bool completed;
-    std::string tempFilePath;
-    
-    DownloadChunk(size_t s, size_t e) : start(s), end(e), completed(false) {}
-};
+// The numeric values are stored in downloads.json
+enum class DownloadStatus { PENDING, DOWNLOADING, PAUSED, COMPLETED, FAILED, CANCELLED };
 
 struct DownloadItem {
     std::string id;
     std::string title;
     std::string url;
-    std::string localPath;
-    std::string imageUrl;  // URL dell'immagine del film
-    std::string imagePath; // Path locale dell'immagine scaricata
-    DownloadStatus status;
-    float progress;
-    size_t totalSize;
-    size_t downloadedSize;
+    std::string localPath;  // final file; data is kept in localPath + ".part" until it is complete
+    std::string imageUrl;
     std::string error;
-    std::chrono::steady_clock::time_point startTime; // Timestamp di inizio download
-    
-    // Supporto per download a chunk (Switch)
-    bool useChunkedDownload;
-    std::vector<DownloadChunk> chunks;
-    size_t chunkSize;
-    
-    DownloadItem() : status(DownloadStatus::PENDING), progress(0.0f),
-                     totalSize(0), downloadedSize(0), error(),
-                     startTime(std::chrono::steady_clock::now()),
-                     useChunkedDownload(false), chunkSize(0) {}
+    DownloadStatus status  = DownloadStatus::PENDING;
+    uint64_t totalSize      = 0;  // 0 when the server does not tell
+    uint64_t downloadedSize = 0;
+
+    float progress() const {
+        if (status == DownloadStatus::COMPLETED) return 100.0f;
+        return totalSize ? static_cast<float>(100.0 * downloadedSize / totalSize) : 0.0f;
+    }
 };
 
-class DownloadManager : public brls::Singleton<DownloadManager> {
+// Queue of resumable downloads. Every method can be called from any thread.
+class DownloadManager {
 public:
-    using DownloadProgressCallback = std::function<void(const std::string& id, float progress, size_t downloaded, size_t total)>;
-    using DownloadCompleteCallback = std::function<void(const std::string& id, const std::string& filePath)>;
-    using DownloadErrorCallback = std::function<void(const std::string& id, const std::string& error)>;
-    using GlobalProgressCallback = std::function<void(const std::string& id, float progress, size_t downloaded, size_t total)>;
-    using GlobalCompleteCallback = std::function<void(const std::string& id, bool success)>;
-    
-    // Costruttore e distruttore
-    DownloadManager();
+    enum class StartResult { STARTED, ALREADY_QUEUED, ALREADY_DOWNLOADED, INVALID_URL };
+
+    DownloadManager(std::string directory, std::string stateFile, size_t maxActive);
+    // Stops the transfers; unfinished downloads stay in the queue for the next launch
     ~DownloadManager();
-    
-    // Avvia un download (versione semplice senza callback)
-    std::string startDownload(const std::string& title, const std::string& url);
-    
-    // Avvia un download con immagine
-    std::string startDownload(const std::string& title, const std::string& url, const std::string& imageUrl);
-    
-    // Avvia un download con callback
-    std::string startDownload(const std::string& title, const std::string& url,
-                             DownloadProgressCallback progressCallback,
-                             DownloadCompleteCallback completeCallback,
-                             DownloadErrorCallback errorCallback);
-                             
-    // Avvia un download con callback e immagine
-    std::string startDownload(const std::string& title, const std::string& url, const std::string& imageUrl,
-                             DownloadProgressCallback progressCallback,
-                             DownloadCompleteCallback completeCallback,
-                             DownloadErrorCallback errorCallback);
-    
-    // Pausa un download
+
+    static DownloadManager& instance();
+
+    StartResult startDownload(const std::string& title, const std::string& url, const std::string& imageUrl = "");
     void pauseDownload(const std::string& id);
-    
-    // Riprende un download
     void resumeDownload(const std::string& id);
-    
-    // Cancella un download
-    void cancelDownload(const std::string& id);
-    
-    // Elimina un download completato
+    // Removes a download, finished or not, together with its files
     void deleteDownload(const std::string& id);
-    
-    // Pulisce i download problematici (bloccati, errori, ecc.)
-    void cleanupStaleDownloads();
-    
-    // Forza il riavvio di un download bloccato
-    void forceRestartDownload(const std::string& id);
-    
-    // Ottiene tutti i download
+
     std::vector<DownloadItem> getAllDownloads() const;
-    
-    // Ottiene un download specifico
-    DownloadItem getDownload(const std::string& id) const;
-    
-    // Salva/carica lo stato dei download
-    void saveDownloads();
-    void loadDownloads();
-    
-    // Ottiene la directory dei download
-    std::string getDownloadDirectory() const;
-    
-    // Callback globali per tutti i download
-    void setGlobalProgressCallback(GlobalProgressCallback callback);
-    void setGlobalCompleteCallback(GlobalCompleteCallback callback);
-    bool hasGlobalProgressCallback() const;
+    bool hasActiveDownloads() const;
 
-    // Membri pubblici per il callback di progresso
-    std::vector<DownloadItem> downloads;
-    mutable std::mutex downloadsMutex;
-    
-    // Trova un download per ID (versione pubblica per il callback)
-    std::vector<DownloadItem>::iterator findDownload(const std::string& id);
+    // Resumes what was interrupted by closing the app
+    void start();
+    // Interrupts every transfer and waits for them to end
+    void shutdown();
 
-public:
-    // Callback per-download
-    std::unordered_map<std::string, DownloadProgressCallback> downloadProgressCallbacks;
-    std::unordered_map<std::string, DownloadCompleteCallback> downloadCompleteCallbacks;
-    std::unordered_map<std::string, DownloadErrorCallback> downloadErrorCallbacks;
-    
-    // Callback globali (devono essere pubblici per il callback statico)
-    GlobalProgressCallback globalProgressCallback;
-    GlobalCompleteCallback globalCompleteCallback;
-    
-    // Flag di shutdown accessibile dai callback
-    std::atomic<bool> shouldStop{false};
-    
-    // Set per tracciare i download completati ed evitare callback duplicati
-    std::set<std::string> completedDownloads;
-    mutable std::mutex completedDownloadsMutex;
-    
-    // Exit event subscription management
-    brls::Event<>::Subscription exitEventSubscription;
-    bool hasExitSubscription = false;
-    
+    // Called from a worker thread when a download completes or fails
+    std::function<void(const DownloadItem&)> onFinished;
+    // Applies proxy and TLS options to each transfer
+    std::function<void(cpr::Session&)> configureSession;
+
 private:
-    
-    std::vector<std::thread> downloadThreads;
-    
-    // Avvia il worker preservando la gestione thread desktop e usando detach su Switch
-    void startDownloadWorkerThread(const std::string& id);
-    
-    // Thread worker per il download
-    void downloadWorker(const std::string& id);
-    
-    // Metodo per scaricare l'immagine/copertina
-    void downloadCoverImage(const std::string& id, const std::string& imageUrl, const std::string& imagePath);
-    
-#ifdef __SWITCH__
-    // Metodi per download a chunk (Switch)
-    bool shouldUseChunkedDownload(const std::string& url, size_t fileSize);
-    void setupChunkedDownload(DownloadItem& item, size_t totalSize);
-    void downloadChunkedFile(const std::string& id);
-    void downloadSingleChunk(const std::string& id, size_t chunkIndex);
-    bool assembleChunkedFile(const std::string& id);
-    void cleanupChunkFiles(const std::string& id);
-    
-    // Metodo di download semplificato in stile Tinfoil (fallback)
-    void downloadSimplified(const std::string& id, const std::string& url, const std::string& localPath, size_t downloadedSize);
-#endif
-    
-    // Genera un ID unico per il download
-    std::string generateDownloadId() const;
-    
-    // Trova un download per ID (versione const)
-    std::vector<DownloadItem>::const_iterator findDownload(const std::string& id) const;
-    
-    // Ottiene il path del file di stato
-    std::string getDownloadsStatePath() const;
-    
-#ifdef __SWITCH__
-    // Auto-riprende i download su Switch dopo il riavvio
-    void autoResumeDownloadsOnSwitch();
-#endif
+    struct Job {
+        std::shared_ptr<std::atomic<bool>> stop;
+        std::thread thread;
+    };
+
+    void load();
+    void save();
+    void schedule();
+    void run(std::string id, std::shared_ptr<std::atomic<bool>> stop);
+    std::string transfer(const DownloadItem& item, const std::atomic<bool>& stop);
+    DownloadItem* find(const std::string& id);
+    std::string uniquePath(const std::string& title, const std::string& url) const;
+    uint64_t freeSpace() const;
+
+    std::string directory;
+    std::string stateFile;
+    size_t maxActive;
+
+    mutable std::mutex mutex;
+    std::condition_variable wakeUp;  // interrupts the pause between two attempts
+    std::vector<DownloadItem> items;
+    std::map<std::string, Job> jobs;
+    std::vector<std::thread> endedThreads;
+    bool closing = false;
 };

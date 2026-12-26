@@ -130,6 +130,8 @@ public:
     RecyclingGridItem* getFocusedItem();
 
 private:
+    void releaseDataSource();
+
     RecyclingGridDataSource* dataSource = nullptr;
     bool layouted                       = false;
     float oldWidth                      = -1;

@@ -1,5 +1,3 @@
-
-
 #pragma once
 
 #include <borealis/core/activity.hpp>
@@ -10,19 +8,16 @@ class AutoTabFrame;
 
 class MainActivity : public brls::Activity {
 public:
-    MainActivity();
-
     CONTENT_FROM_XML_RES("activity/main.xml");
 
     void onContentAvailable() override;
 
-    void resetSettingIcon();
-
     ~MainActivity() override;
-    
 
 private:
-    BRLS_BIND(CustomButton, settingBtn, "main/setting");
+    void setupButton(CustomButton* button, const std::string& icon, std::function<void()> onClick);
 
+    BRLS_BIND(CustomButton, settingBtn, "main/setting");
+    BRLS_BIND(CustomButton, supportBtn, "main/support");
     BRLS_BIND(AutoTabFrame, tabFrame, "main/tabFrame");
 };

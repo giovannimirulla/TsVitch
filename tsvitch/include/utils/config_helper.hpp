@@ -100,7 +100,9 @@ enum class SettingItem {
 
     XTREAM_CACHE_TTL,             // cache TTL for Xtream lists, in minutes (0 = never expire)
 
-    LAST_UPDATE_VERSION_SEEN,     // tag_name of the last changelog shown at startup (show once per version)
+    LAST_UPDATE_VERSION_SEEN,
+    SUPPORT_LAUNCHES,   // launches since the last invitation to donate
+    SUPPORT_LAST_SHOWN,  // unix time of the last invitation, -1 = do not show again     // tag_name of the last changelog shown at startup (show once per version)
 };
 
 class APPVersion : public brls::Singleton<APPVersion> {
@@ -118,7 +120,7 @@ public:
 
     static std::string getPackageName();
 
-    bool needUpdate(std::string latestVersion);
+    bool needUpdate(const std::string& latestVersion);
 
     void checkUpdate(int delay = 2000, bool showUpToDateDialog = false);
     // Fetches the latest release notes and always opens the changelog ("View what's new")
@@ -214,8 +216,6 @@ public:
 
     std::string getConfigDir();
 
-    std::string getHomePath();
-
     void exit(char* argv[]);
 
     void loadCustomThemes();
@@ -237,11 +237,7 @@ public:
     void setXtreamUsername(const std::string& username);
     std::string getXtreamPassword();
     void setXtreamPassword(const std::string& password);
-    bool getXtreamEnabled();
-    void setXtreamEnabled(bool enabled);
     bool isTrackingEnabled();
-    int getXtreamContentType();
-    void setXtreamContentType(int contentType);
     int getXtreamCacheTtlMinutes();
     void setXtreamCacheTtlMinutes(int minutes);
 

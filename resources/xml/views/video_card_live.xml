@@ -20,18 +20,17 @@
                         cornerRadius="4" />
 
                 <brls:Box
-                        positionBottom="0"
+                        id="video/card/chno_box"
                         positionType="absolute"
-                        paddingLeft="10"
-                        paddingRight="10"
-                        width="100%"
-                        height="20%"
-                        alignItems="center">
-
+                        positionBottom="8"
+                        positionRight="8"
+                        paddingLeft="6"
+                        paddingRight="6"
+                        cornerRadius="4"
+                        backgroundColor="#000000A0">
                         <brls:Label
                                 id="video/card/label/chno"
-                                positionType="absolute"
-                                positionRight="10"
+                                textColor="#FFFFFF"
                                 fontSize="16" />
                 </brls:Box>
 
@@ -48,13 +47,10 @@
         <brls:Box
                 margin="10"
                 axis="column">
-                <TextBox
-                        marginBottom="0"
-                        wireframe="false"
+                <brls:Label
                         id="video/card/label/title"
                         fontSize="20"
-                        lineHeight="1.5"
-                        maxRows="1"
+                        singleLine="true"
                         width="100%"
                         height="30" />
 

@@ -1,28 +1,22 @@
 #pragma once
-#include <deque>
-#include <unordered_set>
-#include <filesystem>
+
 #include <string>
-#include <nlohmann/json.hpp>
-#include "api/tsvitch/result/home_live_result.h"  
+#include <unordered_set>
+
+#include "api/tsvitch/result/home_live_result.h"
 
 class FavoriteManager {
 public:
-    explicit FavoriteManager(const std::filesystem::path& dataDir);
+    explicit FavoriteManager(std::string file);
 
-    void toggle(const tsvitch::LiveM3u8& channel);
-    bool isFavorite(const std::string& url ) const;
-
-    std::vector<tsvitch::LiveM3u8> getFavorites() const;
-
-    void save() const;
-    void load();
-
-    //get istantance
     static FavoriteManager* get();
 
+    void toggle(const tsvitch::LiveM3u8& channel);
+    bool isFavorite(const std::string& url) const { return urls.count(url) > 0; }
+    const tsvitch::LiveM3u8ListResult& getFavorites() const { return channels; }
+
 private:
-    std::filesystem::path file_;
-    std::deque<tsvitch::LiveM3u8> set_;
-    std::unordered_set<std::string> urlCache_; // Cache O(1) per isFavorite
+    std::string file;
+    tsvitch::LiveM3u8ListResult channels;
+    std::unordered_set<std::string> urls;
 };

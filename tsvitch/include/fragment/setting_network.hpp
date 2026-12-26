@@ -4,6 +4,7 @@
 
 #include <borealis/core/box.hpp>
 #include <borealis/core/bind.hpp>
+#include <memory>
 
 namespace brls {
 class Label;
@@ -23,6 +24,8 @@ public:
     static View* create();
 
 private:
+    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
+
     BRLS_BIND(brls::Label, labelTest1, "setting/net/test1");
     BRLS_BIND(brls::Label, labelNetTime, "setting/net/netTime");
     BRLS_BIND(brls::Label, labelSysTime, "setting/net/sysTime");

@@ -1,0 +1,53 @@
+<brls:Box
+        width="auto"
+        height="auto"
+        axis="column"
+        alignItems="center">
+
+    <brls:Label
+            id="support/title"
+            fontSize="26"
+            horizontalAlign="center"
+            marginBottom="14"
+            textColor="@theme/color/tsvitch"
+            text="@i18n/tsvitch/support/title"/>
+
+    <brls:Label
+            fontSize="18"
+            horizontalAlign="center"
+            marginBottom="24"
+            text="@i18n/tsvitch/support/message"/>
+
+    <brls:Box
+            axis="row"
+            justifyContent="center">
+        <brls:Box
+                axis="column"
+                alignItems="center"
+                marginRight="35">
+            <QRImage
+                    width="170"
+                    height="170"
+                    cornerRadius="6"
+                    QRContent="https://ko-fi.com/giovannimirulla"/>
+            <brls:Label
+                    marginTop="10"
+                    fontSize="17"
+                    text="ko-fi.com/giovannimirulla"/>
+        </brls:Box>
+        <brls:Box
+                axis="column"
+                alignItems="center"
+                marginLeft="35">
+            <QRImage
+                    width="170"
+                    height="170"
+                    cornerRadius="6"
+                    QRContent="https://github.com/sponsors/giovannimirulla"/>
+            <brls:Label
+                    marginTop="10"
+                    fontSize="17"
+                    text="GitHub Sponsors"/>
+        </brls:Box>
+    </brls:Box>
+</brls:Box>

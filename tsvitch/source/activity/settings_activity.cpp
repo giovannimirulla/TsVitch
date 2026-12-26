@@ -11,16 +11,14 @@
 #include <borealis/views/scrolling_frame.hpp>
 #include <borealis/core/box.hpp>
 #include <algorithm>
-#include <cpr/cpr.h>
-#include <nlohmann/json.hpp>
 
-#include "tsvitch.h"
+#include "analytics.h"
+#include "api/playlist_client.hpp"
 #include "activity/settings_activity.hpp"
 #include "fragment/setting_network.hpp"
 #include "fragment/test_rumble.hpp"
 #include "utils/config_helper.hpp"
 #include "core/HistoryManager.hpp"
-#include "utils/xtream_helper.hpp"
 #include "utils/vibration_helper.hpp"
 #include "utils/dialog_helper.hpp"
 #include "utils/activity_helper.hpp"
@@ -37,6 +35,13 @@
 #endif
 
 using namespace brls::literals;
+
+// Links to playlists often carry long tokens, but the keyboard of the Switch is limited to 255 bytes
+#ifdef __SWITCH__
+static constexpr int MAX_URL_LENGTH = 255;
+#else
+static constexpr int MAX_URL_LENGTH = 1024;
+#endif
 
 const std::map<std::string, std::map<std::string, std::string>> OPENSOURCE = {
     {"FFmpeg",
@@ -164,33 +169,15 @@ void SettingsActivity::onContentAvailable() {
     });
 
     btnProxyTest->registerClickAction([](...) -> bool {
-        // Testa o proxy fazendo uma requisição simples
-        std::string proxyUrl = ProgramConfig::instance().getProxyUrl();
-        
-        if (proxyUrl.empty()) {
+        if (ProgramConfig::instance().getProxyUrl().empty()) {
             brls::Application::notify("tsvitch/setting/tools/test/proxy_none"_i18n);
             return true;
         }
-        
-        brls::Application::notify("tsvitch/setting/tools/test/proxy_testing"_i18n + ": " + proxyUrl);
-        
-        // Faz o teste usando a configuração atual do sistema
-        try {
-            // Usa a configuração de proxy atual que já foi aplicada ao sistema
-            auto response = cpr::Get(cpr::Url{"http://httpbin.org/ip"}, 
-                                   cpr::Timeout{5000});
-            
-            if (response.status_code == 200) {
-                brls::Application::notify("tsvitch/setting/tools/test/proxy_success"_i18n);
-            } else if (response.status_code == 0) {
-                brls::Application::notify("tsvitch/setting/tools/test/proxy_error"_i18n + ": " + response.error.message);
-            } else {
-                brls::Application::notify("tsvitch/setting/tools/test/proxy_failed"_i18n + ": " + std::to_string(response.status_code));
-            }
-        } catch (const std::exception& e) {
-            brls::Application::notify("tsvitch/setting/tools/test/proxy_error"_i18n + ": " + std::string(e.what()));
-        }
-        
+        brls::Application::notify("tsvitch/setting/tools/test/proxy_testing"_i18n);
+        tsvitch::testProxy([](bool ok, const std::string& message) {
+            brls::Application::notify(ok ? "tsvitch/setting/tools/test/proxy_success"_i18n
+                                         : "tsvitch/setting/tools/test/proxy_error"_i18n + ": " + message);
+        });
         return true;
     });
 
@@ -239,25 +226,6 @@ void SettingsActivity::onContentAvailable() {
 #endif
     );
 
-    //for every key in OPENSOURCE add this:
-    //  <brls:Header
-    //             title="@i18n/tsvitch/setting/about/brief_header"
-    //             marginBottom="@style/tsvitch/margin/20"/>
-
-    //     <brls:Label
-    //             marginLeft="20"
-    //             marginBottom="@style/tsvitch/margin/20"
-    //             text="@i18n/tsvitch/setting/about/brief"/>
-    //     <brls:Header
-    //             title="@i18n/tsvitch/setting/about/repo_header"
-    //             marginBottom="@style/tsvitch/margin/20"/>
-    //     <brls:Label
-    //             textColor="#6693B6"
-    //             marginLeft="20"
-    //             marginBottom="@style/tsvitch/margin/20"
-    //             text="@i18n/tsvitch/github"/>
-    // in box
-
     for (const auto& [name, data] : OPENSOURCE) {
         auto* header = new brls::Header();
         header->setTitle(name);
@@ -270,8 +238,7 @@ void SettingsActivity::onContentAvailable() {
             label->setText(text);
             label->setMarginLeft(20);
             label->setMarginBottom(20);
-             this->boxOpensource->addView(label);
-            
+            this->boxOpensource->addView(label);
         }
     }
 
@@ -334,9 +301,7 @@ void SettingsActivity::onContentAvailable() {
     cellFullscreen->init("tsvitch/setting/app/others/fullscreen"_i18n, conf.getBoolOption(SettingItem::FULLSCREEN),
                          [](bool value) {
                              ProgramConfig::instance().setSettingItem(SettingItem::FULLSCREEN, value);
-                             // 更新设置
                              VideoContext::FULLSCREEN = value;
-                             // 设置当前状态
                              brls::Application::getPlatform()->getVideoContext()->fullScreen(value);
                          });
 
@@ -467,9 +432,7 @@ void SettingsActivity::onContentAvailable() {
     selectorLang->init(
         "tsvitch/setting/app/others/language/header"_i18n,
         {
-#if defined(__SWITCH__) || defined(__PSV__) || defined(PS4)
             "tsvitch/setting/app/others/language/auto"_i18n,
-#endif
             "tsvitch/setting/app/others/language/english"_i18n, "tsvitch/setting/app/others/language/japanese"_i18n,
             "tsvitch/setting/app/others/language/ryukyuan"_i18n, "tsvitch/setting/app/others/language/chinese_t"_i18n,
             "tsvitch/setting/app/others/language/chinese_s"_i18n, "tsvitch/setting/app/others/language/korean"_i18n,
@@ -535,33 +498,29 @@ void SettingsActivity::onContentAvailable() {
                                MPVCore::instance().restart();
                            });
 
-    // Inizializza il selettore modalità IPTV
     auto iptvModeOption = conf.getOptionData(SettingItem::IPTV_MODE);
-    selectorIPTVMode->init("IPTV Mode", iptvModeOption.optionList,
-                          conf.getIntOptionIndex(SettingItem::IPTV_MODE), [this, iptvModeOption](int data) {
-                              ProgramConfig::instance().setSettingItem(SettingItem::IPTV_MODE,
-                                                                       iptvModeOption.rawOptionList[data]);
-                              this->updateIPTVSectionVisibility();
-                              OnIPTVModeChanged.fire(); // Notifica il cambio modalità IPTV
-                          });
+    selectorIPTVMode->init("tsvitch/setting/iptv/mode"_i18n,
+                           {"tsvitch/setting/iptv/mode_m3u8"_i18n, "tsvitch/setting/iptv/mode_xtream"_i18n},
+                           conf.getIntOptionIndex(SettingItem::IPTV_MODE), [this, iptvModeOption](int data) {
+                               ProgramConfig::instance().setSettingItem(SettingItem::IPTV_MODE,
+                                                                        iptvModeOption.rawOptionList[data]);
+                               this->updateIPTVSectionVisibility();
+                               OnIPTVModeChanged.fire();
+                           });
 
-    // Inizializza i controlli M3U8
-    auto m3u8Url = conf.getSettingItem(SettingItem::M3U8_URL_ITEM, std::string{""});
     btnM3U8Input->init(
-        "M3U8 URL", m3u8Url,
+        "tsvitch/setting/iptv/m3u8_url"_i18n, conf.getSettingItem(SettingItem::M3U8_URL_ITEM, std::string{""}),
         [](const std::string& data) {
-            std::string m3u8Url = pystring::strip(data);
-            ProgramConfig::instance().setM3U8Url(m3u8Url);
-            OnM3U8UrlChanged.fire(); // Notifica tutte le view interessate
+            ProgramConfig::instance().setM3U8Url(pystring::strip(data));
+            OnM3U8UrlChanged.fire();
         },
-        "Enter M3U8 playlist URL", "http://example.com/playlist.m3u8", 255);
-    
-    // Soluzione definitiva per l'overflow del testo nell'InputCell
-    btnM3U8Input->detail->setMaxWidth(140);      // Riduciamo a 140px per essere sicuri
-    btnM3U8Input->detail->setSingleLine(true);   // Forza una sola linea
+        "tsvitch/setting/iptv/m3u8_hint"_i18n, "http://example.com/playlist.m3u8", MAX_URL_LENGTH);
+    // Long addresses would push the title out of the cell
+    btnM3U8Input->detail->setMaxWidth(300);
+    btnM3U8Input->detail->setSingleLine(true);
 
     auto m3u8TimeoutOption = conf.getOptionData(SettingItem::M3U8_TIMEOUT);
-    selectorM3U8Timeout->init("M3U8 Timeout", m3u8TimeoutOption.optionList,
+    selectorM3U8Timeout->init("tsvitch/setting/iptv/timeout"_i18n, m3u8TimeoutOption.optionList,
                               conf.getIntOptionIndex(SettingItem::M3U8_TIMEOUT), [m3u8TimeoutOption](int data) {
                                   ProgramConfig::instance().setSettingItem(SettingItem::M3U8_TIMEOUT,
                                                                            m3u8TimeoutOption.rawOptionList[data]);
@@ -594,27 +553,34 @@ void SettingsActivity::onContentAvailable() {
                          MPVCore::LOW_QUALITY = value;
                          MPVCore::instance().restart();
                      });
-    // Inizializza i controlli Xtream Codes IPTV
-    btnXtreamServer->init("Server URL", conf.getXtreamServerUrl(), 
+    btnXtreamServer->init(
+        "tsvitch/setting/iptv/server"_i18n, conf.getXtreamServerUrl(),
         [this](const std::string& data) {
-            ProgramConfig::instance().setXtreamServerUrl(data);
+            ProgramConfig::instance().setXtreamServerUrl(pystring::strip(data));
             this->xtreamParamsChanged = true;
-        }, 
-        "Enter Xtream Codes server URL", "http://server.com:8080", 255);
-    
-    btnXtreamUsername->init("Username", conf.getXtreamUsername(), 
+        },
+        "tsvitch/setting/iptv/server_hint"_i18n, "http://example.com:8080", MAX_URL_LENGTH);
+    btnXtreamServer->detail->setMaxWidth(300);
+    btnXtreamServer->detail->setSingleLine(true);
+
+    btnXtreamUsername->init(
+        "tsvitch/setting/iptv/username"_i18n, conf.getXtreamUsername(),
         [this](const std::string& data) {
-            ProgramConfig::instance().setXtreamUsername(data);
+            ProgramConfig::instance().setXtreamUsername(pystring::strip(data));
             this->xtreamParamsChanged = true;
-        }, 
-        "Enter your username", "username", 255);
-    
-    btnXtreamPassword->init("Password", conf.getXtreamPassword(), 
+        },
+        "tsvitch/setting/iptv/username_hint"_i18n, "", 255);
+
+    btnXtreamPassword->init(
+        "tsvitch/setting/iptv/password"_i18n, conf.getXtreamPassword(),
         [this](const std::string& data) {
-            ProgramConfig::instance().setXtreamPassword(data);
+            ProgramConfig::instance().setXtreamPassword(pystring::strip(data));
             this->xtreamParamsChanged = true;
-        }, 
-        "Enter your password", "password", 255);
+            // After the cell has updated itself
+            brls::sync([this]() { this->hidePassword(); });
+        },
+        "tsvitch/setting/iptv/password_hint"_i18n, "", 255);
+    hidePassword();
 
     btnTestIptv->registerClickAction([this](brls::View* view) -> bool {
         this->testIptvConnection();
@@ -623,155 +589,27 @@ void SettingsActivity::onContentAvailable() {
 
     this->setupParentalControls();
 
-    // Imposta la visibilità iniziale delle sezioni
     this->updateIPTVSectionVisibility();
+}
 
-    // Inizializza tutti gli altri selettori...
-    // (Il resto del codice esistente)
-    
-    brls::Logger::debug("SettingsActivity: onContentAvailable completed");
+// The screen may be shared: the password is not shown next to its title
+void SettingsActivity::hidePassword() {
+    if (!ProgramConfig::instance().getXtreamPassword().empty()) btnXtreamPassword->detail->setText("••••••••");
 }
 
 void SettingsActivity::updateIPTVSectionVisibility() {
-    auto& conf = ProgramConfig::instance();
-    int currentMode = conf.getIntOption(SettingItem::IPTV_MODE);
-    
-    // 0 = M3U8, 1 = Xtream
-    bool showM3U8 = (currentMode == 0);
-    bool showXtream = (currentMode == 1);
-    
-    // Mostra/nascondi le sezioni
-    if (boxM3U8Section) {
-        boxM3U8Section->setVisibility(showM3U8 ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
-    }
-    
-    if (boxXtreamSection) {
-        boxXtreamSection->setVisibility(showXtream ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
-    }
-    
-    brls::Logger::debug("IPTV Section Visibility updated: M3U8={}, Xtream={}", showM3U8, showXtream);
+    const bool xtream = tsvitch::isXtreamMode();
+    boxM3U8Section->setVisibility(xtream ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    boxXtreamSection->setVisibility(xtream ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
 }
 
 void SettingsActivity::testIptvConnection() {
-    auto& conf = ProgramConfig::instance();
-    int currentMode = conf.getIntOption(SettingItem::IPTV_MODE);
-    
-    // Create and open loading dialog
-    auto loadingDialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_testing"_i18n);
-    loadingDialog->open();
-    
-    if (currentMode == 0) { // M3U8 mode
-        std::string m3u8Url = conf.getM3U8Url();
-        if (m3u8Url.empty()) {
-            loadingDialog->close();
-            auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_empty"_i18n);
-            dialog->addButton("hints/ok"_i18n, []() {});
-            dialog->open();
-            return;
-        }
-        
-        auto timeoutMs = conf.getIntOption(SettingItem::M3U8_TIMEOUT);
-        if (timeoutMs < 10000) timeoutMs = 10000;
-        
-        cpr::GetCallback([this, loadingDialog](const cpr::Response& r) {
-            brls::sync([loadingDialog]() {
-                loadingDialog->close();
-            });
-            
-            if (r.status_code == 200) {
-                brls::sync([]() {
-                    auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_success"_i18n);
-                    dialog->addButton("hints/ok"_i18n, []() {});
-                    dialog->open();
-                });
-            } else {
-                int status = r.status_code;
-                brls::sync([status]() {
-                    std::string msg = "tsvitch/setting/tools/test/iptv_failed"_i18n;
-                    if (status > 0) {
-                        msg += " (Status: " + std::to_string(status) + ")";
-                    }
-                    auto dialog = new brls::Dialog(msg);
-                    dialog->addButton("hints/ok"_i18n, []() {});
-                    dialog->open();
-                });
-            }
-        }, cpr::Url{m3u8Url}, cpr::Timeout{timeoutMs});
-        
-    } else { // Xtream Codes mode
-        std::string serverUrl = conf.getXtreamServerUrl();
-        std::string username = conf.getXtreamUsername();
-        std::string password = conf.getXtreamPassword();
-        
-        if (serverUrl.empty()) {
-            loadingDialog->close();
-            auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_empty"_i18n);
-            dialog->addButton("hints/ok"_i18n, []() {});
-            dialog->open();
-            return;
-        }
-        
-        if (serverUrl.back() != '/') serverUrl += "/";
-        std::string authUrl = serverUrl + "player_api.php?username=" + username + "&password=" + password;
-        
-        auto timeoutMs = conf.getIntOption(SettingItem::M3U8_TIMEOUT);
-        if (timeoutMs < 15000) timeoutMs = 15000;
-        
-        cpr::GetCallback([this, loadingDialog](const cpr::Response& r) {
-            brls::sync([loadingDialog]() {
-                loadingDialog->close();
-            });
-            
-            if (r.status_code == 200) {
-                try {
-                    auto jsonResult = nlohmann::json::parse(r.text);
-                    bool success = false;
-                    if (jsonResult.contains("user_info")) {
-                        const auto& userInfo = jsonResult["user_info"];
-                        if (userInfo.contains("auth")) {
-                            auto authVal = userInfo["auth"];
-                            if (authVal.is_number() && authVal.get<int>() == 1) {
-                                success = true;
-                            } else if (authVal.is_string() && authVal.get<std::string>() == "1") {
-                                success = true;
-                            }
-                        }
-                    }
-                    
-                    if (success) {
-                        brls::sync([]() {
-                            auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_success"_i18n);
-                            dialog->addButton("hints/ok"_i18n, []() {});
-                            dialog->open();
-                        });
-                    } else {
-                        brls::sync([]() {
-                            auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_auth_failed"_i18n);
-                            dialog->addButton("hints/ok"_i18n, []() {});
-                            dialog->open();
-                        });
-                    }
-                } catch (...) {
-                    brls::sync([]() {
-                        auto dialog = new brls::Dialog("tsvitch/setting/tools/test/iptv_parse_error"_i18n);
-                        dialog->addButton("hints/ok"_i18n, []() {});
-                        dialog->open();
-                    });
-                }
-            } else {
-                int status = r.status_code;
-                brls::sync([status]() {
-                    std::string msg = "tsvitch/setting/tools/test/iptv_failed"_i18n;
-                    if (status > 0) {
-                        msg += " (Status: " + std::to_string(status) + ")";
-                    }
-                    auto dialog = new brls::Dialog(msg);
-                    dialog->addButton("hints/ok"_i18n, []() {});
-                    dialog->open();
-                });
-            }
-        }, cpr::Url{authUrl}, cpr::Timeout{timeoutMs});
-    }
+    brls::Application::notify("tsvitch/setting/tools/test/iptv_testing"_i18n);
+    tsvitch::testSource([](bool, const std::string& message) {
+        auto dialog = new brls::Dialog(message);
+        dialog->addButton("hints/ok"_i18n, []() {});
+        dialog->open();
+    });
 }
 
 void SettingsActivity::setupParentalControls() {
@@ -799,7 +637,7 @@ void SettingsActivity::setupParentalControls() {
                 ime->openForText(
                     [cell](const std::string& newPin) {
                         if (newPin.empty()) {
-                            cell->setOn(false, false);  // cancelou -> não ativa
+                            cell->setOn(false, false);  // cancelled
                             return;
                         }
                         ProgramConfig::instance().setParentalPin(newPin);
@@ -812,7 +650,7 @@ void SettingsActivity::setupParentalControls() {
                     [cell](const std::string& current) {
                         if (current != ProgramConfig::instance().getParentalPin()) {
                             brls::Application::notify("tsvitch/parental/wrong_pin"_i18n);
-                            cell->setOn(true, false);  // PIN errado -> mantém ligado
+                            cell->setOn(true, false);
                             return;
                         }
                         ProgramConfig::instance().setParentalEnabled(false);
@@ -844,7 +682,7 @@ void SettingsActivity::setupParentalControls() {
         std::stable_sort(names.begin(), names.end(), [](const std::string& a, const std::string& b) {
             bool la = ProgramConfig::instance().isCategoryLocked(a);
             bool lb = ProgramConfig::instance().isCategoryLocked(b);
-            return la != lb ? la : a < b;  // bloqueadas no topo, depois alfabético
+            return la != lb ? la : a < b;
         });
         const float popupWidth = 720;
         auto* box              = new brls::Box(brls::Axis::COLUMN);
@@ -868,42 +706,20 @@ void SettingsActivity::setupParentalControls() {
         dialog->open();
     };
 
-    // Fetches the category names for a content type (0=live, 1=movies, 2=series) via XtreamAPI.
     auto openType = [showCategoryList](int type) {
-        auto& c = ProgramConfig::instance();
-        tsvitch::XtreamAPI::instance().setCredentials(c.getXtreamServerUrl(), c.getXtreamUsername(),
-                                                      c.getXtreamPassword());
         brls::Application::notify("tsvitch/parental/loading"_i18n);
-        auto onErr   = [](const std::string& e) { brls::Application::notify(e); };
-        auto toNames = [showCategoryList](auto& cats) {
-            std::vector<std::string> names;
-            for (const auto& x : cats) names.push_back(x.category_name);
-            showCategoryList(names);
-        };
-        if (type == 0) {
-            tsvitch::XtreamAPI::instance().getLiveTVCategories(
-                [toNames, onErr](const std::vector<tsvitch::XtreamCategory>& cats, bool ok, const std::string& err) {
-                    if (!ok) { onErr(err); return; }
-                    toNames(cats);
-                });
-        } else if (type == 1) {
-            tsvitch::XtreamAPI::instance().getVODCategories(
-                [toNames, onErr](const std::vector<tsvitch::XtreamVODCategory>& cats, bool ok, const std::string& err) {
-                    if (!ok) { onErr(err); return; }
-                    toNames(cats);
-                });
-        } else {
-            tsvitch::XtreamAPI::instance().getSeriesCategories(
-                [toNames, onErr](const std::vector<tsvitch::XtreamSeriesCategory>& cats, bool ok, const std::string& err) {
-                    if (!ok) { onErr(err); return; }
-                    toNames(cats);
-                });
-        }
+        tsvitch::fetchCategories(type, showCategoryList,
+                                 [](const std::string& message) { brls::Application::notify(message); });
     };
 
     // Locked categories: require the PIN, pick the type, fetch and open the list.
-    btnParentalCategories->registerClickAction([promptCurrentPin, openType](brls::View*) -> bool {
-        promptCurrentPin([openType]() {
+    btnParentalCategories->registerClickAction([promptCurrentPin, openType, showCategoryList](brls::View*) -> bool {
+        promptCurrentPin([openType, showCategoryList]() {
+            // The groups of a M3U playlist are known only after loading it
+            if (!tsvitch::isXtreamMode()) {
+                showCategoryList(ProgramConfig::instance().getKnownCategories());
+                return;
+            }
             auto* pick = new brls::Dialog("tsvitch/parental/choose_type"_i18n);
             pick->addButton("tsvitch/parental/type_live"_i18n, [openType]() { openType(0); });
             pick->addButton("tsvitch/parental/type_movies"_i18n, [openType]() { openType(1); });
@@ -915,11 +731,11 @@ void SettingsActivity::setupParentalControls() {
 
     // Clear history by type (Dialog allows at most 3 buttons -> use a list).
     btnClearHistory->registerClickAction([](brls::View*) -> bool {
-        struct Opcao {
+        struct Option {
             std::string label;
-            int type;  // -1 = tudo
+            int type;  // -1 = everything
         };
-        std::vector<Opcao> opcoes = {
+        std::vector<Option> options = {
             {"tsvitch/parental/type_live"_i18n, 0},
             {"tsvitch/parental/type_movies"_i18n, 1},
             {"tsvitch/parental/type_series"_i18n, 2},
@@ -928,7 +744,7 @@ void SettingsActivity::setupParentalControls() {
         auto* box    = new brls::Box(brls::Axis::COLUMN);
         box->setWidthPercentage(100);
         auto* dialog = new brls::Dialog(box);
-        for (const auto& op : opcoes) {
+        for (const auto& op : options) {
             auto* cell = new brls::RadioCell();
             cell->title->setText(op.label);
             cell->registerClickAction([type = op.type, dialog](brls::View*) -> bool {
@@ -946,7 +762,6 @@ void SettingsActivity::setupParentalControls() {
         return true;
     });
 
-    // TTL do cache Xtream (persistente): Nunca / 1h / 6h / 12h / 24h
     std::vector<std::string> ttlLabels = {
         "tsvitch/xtream/cache/never"_i18n, "tsvitch/xtream/cache/h1"_i18n, "tsvitch/xtream/cache/h6"_i18n,
         "tsvitch/xtream/cache/h12"_i18n, "tsvitch/xtream/cache/h24"_i18n};
@@ -962,11 +777,9 @@ void SettingsActivity::setupParentalControls() {
 void SettingsActivity::willDisappear(bool resetState) {
     brls::Logger::debug("SettingsActivity: willDisappear");
     if (xtreamParamsChanged) {
-        XtreamData xtreamData;
-        xtreamData.url = ProgramConfig::instance().getXtreamServerUrl();
-        xtreamData.username = ProgramConfig::instance().getXtreamUsername();
-        xtreamData.password = ProgramConfig::instance().getXtreamPassword();
-        OnXtreamChanged.fire(xtreamData);
+        xtreamParamsChanged = false;
+        auto& conf          = ProgramConfig::instance();
+        OnXtreamChanged.fire({conf.getXtreamServerUrl(), conf.getXtreamUsername(), conf.getXtreamPassword()});
     }
     if (onCloseCallback) {
         onCloseCallback();

@@ -24,6 +24,7 @@
 #include "utils/image_helper.hpp"
 #include "utils/config_helper.hpp"
 #include "utils/crash_helper.hpp"
+#include "utils/file_helper.hpp"
 #include "utils/vibration_helper.hpp"
 #include "utils/activity_helper.hpp"
 #include "activity/live_player_activity.hpp"
@@ -62,17 +63,11 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::APP_LANG,
      {"app_lang",
       {
-#if defined(__SWITCH__) || defined(__PSV__) || defined(PS4)
           brls::LOCALE_AUTO,
-#endif
           brls::LOCALE_EN_US, brls::LOCALE_JA, brls::LOCALE_RYU, brls::LOCALE_ZH_HANT, brls::LOCALE_ZH_HANS,
           brls::LOCALE_Ko, brls::LOCALE_IT, brls::LOCALE_PT_BR},
       {},
-#if defined(__SWITCH__) || defined(__PSV__) || defined(PS4)
       0}},
-#else
-      4}},
-#endif
     {SettingItem::APP_THEME, {"app_theme", {"auto", "light", "dark"}, {}, 0}},
     {SettingItem::APP_RESOURCES, {"app_resources", {}, {}, 0}},
     {SettingItem::APP_UI_SCALE,
@@ -205,6 +200,8 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::XTREAM_CACHE_TTL,
      {"xtream_cache_ttl", {"0", "60", "360", "720", "1440"}, {0, 60, 360, 720, 1440}, 2}},
     {SettingItem::LAST_UPDATE_VERSION_SEEN, {"last_update_version_seen", {}, {}, 0}},
+    {SettingItem::SUPPORT_LAUNCHES, {"support_launches", {}, {}, 0}},
+    {SettingItem::SUPPORT_LAST_SHOWN, {"support_last_shown", {}, {}, 0}},
 };
 
 ProgramConfig::ProgramConfig() = default;
@@ -263,7 +260,7 @@ void ProgramConfig::loadHomeWindowState() {
     int hXPos, hYPos;
     int monitor;
 
-    sscanf(homeWindowStateData.c_str(), "%d,%ux%u,%dx%d", &monitor, &hWidth, &hHeight, &hXPos, &hYPos);
+    if (sscanf(homeWindowStateData.c_str(), "%d,%ux%u,%dx%d", &monitor, &hWidth, &hHeight, &hXPos, &hYPos) != 5) return;
 
     if (hWidth == 0 || hHeight == 0) return;
 
@@ -344,23 +341,20 @@ static std::string detectSystemLocale() {
 void ProgramConfig::load() {
     const std::string path = this->getConfigDir() + "/tsvitch_config.json";
 
-    std::ifstream readFile(path);
-    if (readFile) {
+    std::string stored;
+    if (tsvitch::readFile(path, stored)) {
         try {
-            nlohmann::json content;
-            readFile >> content;
-            readFile.close();
-            this->setProgramConfig(content.get<ProgramConfig>());
+            this->setProgramConfig(nlohmann::json::parse(stored).get<ProgramConfig>());
+            brls::Logger::info("Load config from: {}", path);
         } catch (const std::exception& e) {
             brls::Logger::error("ProgramConfig::load: {}", e.what());
         }
-        brls::Logger::info("Load config from: {}", path);
     }
+    if (!this->setting.is_object()) this->setting = nlohmann::json::object();
 
-    this->m3u8Url = getSettingItem(SettingItem::M3U8_URL_ITEM, this->getM3U8Url());
-    this->proxyUrl = getSettingItem(SettingItem::PROXY_URL_ITEM, this->getProxyUrl());
+    this->m3u8Url = getSettingItem(SettingItem::M3U8_URL_ITEM, std::string{""});
+    this->proxyUrl = getSettingItem(SettingItem::PROXY_URL_ITEM, std::string{""});
     
-    // Configura o proxy se estiver definido
     if (!this->proxyUrl.empty()) {
         tsvitch::HTTP::setProxy(this->proxyUrl);
     }
@@ -458,6 +452,7 @@ void ProgramConfig::load() {
     std::set<std::string> i18nData{
         brls::LOCALE_AUTO,    brls::LOCALE_EN_US,   brls::LOCALE_JA, brls::LOCALE_RYU,
         brls::LOCALE_ZH_HANS, brls::LOCALE_ZH_HANT, brls::LOCALE_Ko, brls::LOCALE_IT,
+        brls::LOCALE_PT_BR,
     };
     std::string langData = getSettingItem(SettingItem::APP_LANG, brls::LOCALE_AUTO);
 
@@ -578,7 +573,6 @@ int ProgramConfig::getIntOption(SettingItem item) {
             return this->setting.at(optionData.key).get<int>();
         } catch (const std::exception& e) {
             brls::Logger::error("Damaged config found: {}/{}", optionData.key, e.what());
-            return optionData.rawOptionList[optionData.defaultOption];
         }
     }
     return optionData.rawOptionList[optionData.defaultOption];
@@ -615,18 +609,9 @@ int ProgramConfig::getStringOptionIndex(SettingItem item) {
 void ProgramConfig::save() {
     const std::string path = this->getConfigDir() + "/tsvitch_config.json";
 
-#ifndef IOS
-    cpr::fs::create_directories(this->getConfigDir());
-#endif
-    nlohmann::json content(*this);
-    std::ofstream writeFile(path);
-    if (!writeFile) {
-        brls::Logger::error("Cannot write config to: {}", path);
-        return;
-    }
-    writeFile << content.dump(2);
-    writeFile.close();
-    brls::Logger::info("Write config to: {}", path);
+    // Text typed by the user or coming from playlists may not be valid UTF-8
+    const std::string content = nlohmann::json(*this).dump(2, ' ', false, nlohmann::json::error_handler_t::replace);
+    if (!tsvitch::writeFileSafely(path, content)) brls::Logger::error("Cannot write config to: {}", path);
 }
 
 void ProgramConfig::checkOnTop() {
@@ -721,16 +706,6 @@ void ProgramConfig::init() {
     if (access(brls::FontLoader::USER_EMOJI_PATH.c_str(), F_OK) == -1) {
         brls::FontLoader::USER_EMOJI_PATH = BRLS_ASSET("font/emoji.ttf");
     }
-}
-
-std::string ProgramConfig::getHomePath() {
-#if defined(__SWITCH__)
-    return "/";
-#elif defined(_WIN32)
-    return std::string(getenv("HOMEPATH"));
-#else
-    return std::string(getenv("HOME"));
-#endif
 }
 
 std::string ProgramConfig::getConfigDir() {
@@ -867,15 +842,9 @@ std::string ProgramConfig::getM3U8Url() {
     else
         return this->m3u8Url;
 }
-//https://raw.githubusercontent.com/Free-TV/IPTV/refs/heads/master/playlists/playlist_italy.m3u8
 void ProgramConfig::setM3U8Url(const std::string& url) {
     this->m3u8Url = url;
-    brls::Logger::info("setM3U8Url: {}", m3u8Url);
     setSettingItem(SettingItem::M3U8_URL_ITEM, m3u8Url);
-    if (m3u8Url.empty()) {
-        m3u8Url = M3U8_URL_VALUE;
-    }
-    GA("m3u8_url", {{"url", m3u8Url}});
 }
 
 std::string ProgramConfig::getProxyUrl() {
@@ -884,17 +853,10 @@ std::string ProgramConfig::getProxyUrl() {
 
 void ProgramConfig::setProxyUrl(const std::string& url) {
     this->proxyUrl = url;
-    brls::Logger::info("setProxyUrl: {}", proxyUrl);
     setSettingItem(SettingItem::PROXY_URL_ITEM, proxyUrl);
-    
-    // Configura o proxy para todas as requisições HTTP
     tsvitch::HTTP::setProxy(proxyUrl);
-    
-    // Dispara evento para notificar mudança no proxy
-    OnProxyUrlChanged.fire();
-    
-    GA("proxy_url", {{"url", proxyUrl}});
 }
+
 // Xtream Codes IPTV getters and setters
 std::string ProgramConfig::getXtreamServerUrl() {
     return getSettingItem(SettingItem::XTREAM_SERVER_URL, std::string(""));
@@ -902,7 +864,6 @@ std::string ProgramConfig::getXtreamServerUrl() {
 
 void ProgramConfig::setXtreamServerUrl(const std::string& url) {
     setSettingItem(SettingItem::XTREAM_SERVER_URL, url);
-    brls::Logger::info("setXtreamServerUrl: {}", url);
 }
 
 std::string ProgramConfig::getXtreamUsername() {
@@ -911,7 +872,6 @@ std::string ProgramConfig::getXtreamUsername() {
 
 void ProgramConfig::setXtreamUsername(const std::string& username) {
     setSettingItem(SettingItem::XTREAM_USERNAME, username);
-    brls::Logger::info("setXtreamUsername: {}", username);
 }
 
 std::string ProgramConfig::getXtreamPassword() {
@@ -920,28 +880,10 @@ std::string ProgramConfig::getXtreamPassword() {
 
 void ProgramConfig::setXtreamPassword(const std::string& password) {
     setSettingItem(SettingItem::XTREAM_PASSWORD, password);
-    brls::Logger::info("setXtreamPassword: [hidden]");
-}
-
-bool ProgramConfig::getXtreamEnabled() {
-    return getSettingItem(SettingItem::XTREAM_ENABLED, 0) == 1;
-}
-
-void ProgramConfig::setXtreamEnabled(bool enabled) {
-    setSettingItem(SettingItem::XTREAM_ENABLED, enabled ? 1 : 0);
-    brls::Logger::info("setXtreamEnabled: {}", enabled);
 }
 
 bool ProgramConfig::isTrackingEnabled() {
     return getBoolOption(SettingItem::TRACKING_ENABLED);
-}
-
-int ProgramConfig::getXtreamContentType() {
-    return getSettingItem(SettingItem::XTREAM_CONTENT_TYPE, 0);
-}
-
-void ProgramConfig::setXtreamContentType(int contentType) {
-    setSettingItem(SettingItem::XTREAM_CONTENT_TYPE, contentType);
 }
 
 int ProgramConfig::getXtreamCacheTtlMinutes() {

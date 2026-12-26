@@ -1,7 +1,3 @@
-
-
-
-
 #include <borealis/core/application.hpp>
 #include <borealis/views/label.hpp>
 
@@ -16,8 +12,8 @@ VideoProfile::VideoProfile() {
 void VideoProfile::update() {
     auto mpvCore = &MPVCore::instance();
     if (!mpvCore->isValid()) return;  // Android: mpv not initialized
+    if (!mpvCore->video_ready) return;  // the getters could block
 
-    
     if (mpvCore->filepath != labelUrl->getFullText()) labelUrl->setText(mpvCore->filepath);
     labelSize->setText(fmt::format("{:.2f}MB", mpvCore->getInt("file-size") / 1048576.0));
     labelFormat->setText(mpvCore->getString("file-format"));

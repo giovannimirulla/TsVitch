@@ -1,50 +1,29 @@
 #pragma once
 
-#include <borealis/core/bind.hpp>
-#include <borealis/core/box.hpp>
-#include "view/recycling_grid.hpp"
+#include <borealis/core/timer.hpp>
+#include <vector>
 
 #include "core/DownloadManager.hpp"
-#include <atomic>
-#include <thread>
-#include <chrono>
-#include <mutex>
-#include <condition_variable>
+#include "view/auto_tab_frame.hpp"
 
-class DownloadDataSource;
+class RecyclingGrid;
 
-class HomeDownloads : public brls::Box {
+class HomeDownloads : public AttachedView {
 public:
     HomeDownloads();
     ~HomeDownloads() override;
 
-    void draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style, brls::FrameContext* ctx) override;
-    void onFocusGained() override;
-    void onFocusLost() override;
-
-    void refresh();
-    void forceRefresh(); // Forza un refresh immediato
-    void onDownloadItemSelected(const DownloadItem& item);
-    void notifyNewDownloadStarted(); // Notifica il thread di refresh che è iniziato un nuovo download
+    void onCreate() override;
+    void onShow() override;
 
     static brls::View* create();
 
 private:
-    BRLS_BIND(RecyclingGrid, recyclingGrid, "home/downloads/recyclingGrid");
+    void refresh();
+    void showMenu(const DownloadItem& item);
+    void play(const DownloadItem& item);
 
-    DownloadDataSource* dataSource = nullptr;
-    std::atomic<bool> shouldAutoRefresh{true};
-    std::thread refreshThread;
-    std::atomic<bool> refreshThreadRunning{false};
-    std::mutex refreshMutex;
-    std::condition_variable refreshCondition;
-    brls::Event<>::Subscription exitEventSubscription;
-    bool hasExitSubscription = false;
-    
-    void setupRecyclingGrid();
-    void startAutoRefresh();
-    void stopAutoRefresh();
-    void refreshWorker();
-    void onDownloadProgress(const std::string& id, float progress);
-    void onDownloadComplete(const std::string& id, bool success);
+    BRLS_BIND(RecyclingGrid, recyclingGrid, "home/downloads/recyclingGrid");
+    std::vector<std::string> shownIds;
+    brls::RepeatingTimer refreshTimer;
 };

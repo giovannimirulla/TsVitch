@@ -7,6 +7,7 @@ typedef enum MpvEventEnum {
 
     
     MPV_LOADED,
+    SEEKABLE_CHANGE,
     MPV_PAUSE,
     MPV_RESUME,
     MPV_IDLE,

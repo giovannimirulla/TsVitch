@@ -26,6 +26,7 @@ PlayerSetting::PlayerSetting() {
     this->inflateFromXMLRes("xml/fragment/player_setting.xml");
     brls::Logger::debug("Fragment PlayerSetting: create");
 
+    setupTrackSetting();
     setupCommonSetting();
 
     this->registerAction("hints/cancel"_i18n, brls::BUTTON_B, [](...) {
@@ -52,6 +53,68 @@ brls::View* PlayerSetting::create() { return new PlayerSetting(); }
 bool PlayerSetting::isTranslucent() { return true; }
 
 brls::View* PlayerSetting::getDefaultFocus() { return this->settings->getDefaultFocus(); }
+
+namespace {
+
+struct Track {
+    std::string id;  // mpv's own id, "no" disables the kind of track
+    std::string label;
+    bool selected = false;
+};
+
+std::vector<Track> getTracks(const std::string& type) {
+    std::vector<Track> tracks;
+    for (const auto& entry : MPVCore::instance().tracks) {
+        if (entry.type != type) continue;
+        Track track{std::to_string(entry.id), entry.title, entry.selected};
+        if (track.label.empty()) track.label = std::to_string(tracks.size() + 1);
+        if (!entry.lang.empty()) track.label += " (" + entry.lang + ")";
+        tracks.push_back(track);
+    }
+    return tracks;
+}
+
+}  // namespace
+
+// Idea from NX Media, the fork by YusufGuntekin95
+void PlayerSetting::setupTrackSetting() {
+    auto setup = [](brls::DetailCell* cell, const std::string& title, const std::string& type,
+                    const std::string& property, bool canDisable) {
+        auto tracks = getTracks(type);
+        if (canDisable && !tracks.empty()) {
+            bool none = std::none_of(tracks.begin(), tracks.end(), [](const Track& t) { return t.selected; });
+            tracks.insert(tracks.begin(), Track{"no", "hints/off"_i18n, none});
+        }
+        cell->setText(title);
+        // Nothing to choose from
+        if (tracks.size() < 2) {
+            cell->setVisibility(brls::Visibility::GONE);
+            return;
+        }
+        for (const auto& track : tracks)
+            if (track.selected) cell->setDetailText(track.label);
+
+        cell->registerClickAction([cell, title, property, tracks](brls::View*) {
+            std::vector<std::string> labels;
+            int selected = -1;
+            for (size_t i = 0; i < tracks.size(); i++) {
+                labels.push_back(tracks[i].label);
+                if (tracks[i].label == cell->detail->getFullText()) selected = (int)i;
+            }
+            BaseDropdown::text(
+                title, labels,
+                [cell, property, tracks](int index) {
+                    if (index < 0 || index >= (int)tracks.size()) return;
+                    MPVCore::instance().command_async("set", property, tracks[index].id);
+                    cell->setDetailText(tracks[index].label);
+                },
+                selected);
+            return true;
+        });
+    };
+    setup(btnAudioTrack, "tsvitch/player/setting/track/audio"_i18n, "audio", "aid", false);
+    setup(btnSubtitleTrack, "tsvitch/player/setting/track/subtitle"_i18n, "sub", "sid", true);
+}
 
 void PlayerSetting::setupCommonSetting() {
     auto locale = brls::Application::getLocale();

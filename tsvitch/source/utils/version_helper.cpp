@@ -9,7 +9,7 @@
 #include <borealis/platforms/desktop/steam_deck.hpp>
 
 #include "utils/config_helper.hpp"
-#include "utils/dialog_helper.hpp"
+#include "utils/version_compare.hpp"
 #include "api/tsvitch/util/http.hpp"
 #include "fragment/latest_update.hpp"
 
@@ -59,19 +59,8 @@ std::string APPVersion::getPlatform() {
 
 std::string APPVersion::getPackageName() { return std::string{STR(BUILD_PACKAGE_NAME)}; }
 
-bool APPVersion::needUpdate(std::string latestVersion) {
-    if (latestVersion.length() < 5) brls::Application::quit();
-    if (latestVersion[0] == 'v') latestVersion = latestVersion.substr(1, latestVersion.length() - 1);
-    std::vector<std::string> v;
-    pystring::split(latestVersion, v, ".");
-    if (v.size() < 3) {
-        brls::Logger::error("Cannot parse version info: {}", latestVersion);
-        return false;
-    }
-    if (atoi(v[0].c_str()) > major) return true;
-    if (atoi(v[1].c_str()) > minor) return true;
-    if (atoi(v[2].c_str()) > revision) return true;
-    return false;
+bool APPVersion::needUpdate(const std::string& latestVersion) {
+    return tsvitch::isNewerVersion(latestVersion, major, minor, revision);
 }
 
 void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
@@ -162,5 +151,5 @@ void APPVersion::showChangelog() {
                 brls::Logger::error("showChangelog failed: {} {}", r.status_code, e.what());
             }
         },
-        tsvitch::HTTP::VERIFY, tsvitch::HTTP::PROXIES, cpr::Url{url}, cpr::Timeout{10000});
+        CPR_SSL, tsvitch::HTTP::PROXIES, cpr::Url{url}, cpr::Timeout{10000});
 }

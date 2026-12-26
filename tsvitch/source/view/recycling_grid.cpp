@@ -1,4 +1,5 @@
 #include <utility>
+#include <borealis/core/thread.hpp>
 #include "view/recycling_grid.hpp"
 #include "view/button_refresh.hpp"
 
@@ -6,21 +7,7 @@ RecyclingGridItem::RecyclingGridItem() {
     this->setFocusable(true);
     this->registerClickAction([this](View* view) {
         auto* recycler = dynamic_cast<RecyclingGrid*>(getParent()->getParent());
-        if (!recycler) {
-            brls::Logger::warning("RecyclingGridItem: click index={} without parent recycler", index);
-            return true;
-        }
-
-        auto* dataSource = recycler->getDataSource();
-        brls::Logger::info("RecyclingGridItem: click index={} itemCount={} dataSource={}",
-                           index, recycler->getItemCount(), static_cast<void*>(dataSource));
-
-        if (!dataSource) {
-            brls::Logger::warning("RecyclingGridItem: click ignored because dataSource is null");
-            return true;
-        }
-
-        dataSource->onItemSelected(recycler, index);
+        if (recycler && recycler->getDataSource()) recycler->getDataSource()->onItemSelected(recycler, index);
         return true;
     });
     this->addGestureRecognizer(new brls::TapGestureRecognizer(this));
@@ -127,103 +114,19 @@ RecyclingGrid::RecyclingGrid() {
 }
 
 RecyclingGrid::~RecyclingGrid() {
-    try {
-        brls::Logger::info("RecyclingGrid: destructor starting");
-        
-        // Clear any callbacks that might reference this object
-        this->nextPageCallback = nullptr;
-        this->refreshAction = nullptr;
-        
-        // Clean up queueMap - this is critical as it contains dynamically allocated vectors
-        try {
-            brls::Logger::info("RecyclingGrid: cleaning up queueMap with {} entries", queueMap.size());
-            for (auto& pair : queueMap) {
-                if (pair.second) {
-                    brls::Logger::info("RecyclingGrid: cleaning queue '{}' with {} items", pair.first, pair.second->size());
-                    // Clean up any remaining items in the queue
-                    for (RecyclingGridItem* item : *(pair.second)) {
-                        if (item) {
-                            try {
-                                item->freeView();
-                            } catch (...) {
-                                brls::Logger::error("RecyclingGrid destructor: exception freeing queued item");
-                            }
-                        }
-                    }
-                    // Clear the vector and delete it
-                    pair.second->clear();
-                    delete pair.second;
-                    pair.second = nullptr;
-                }
-            }
-            queueMap.clear();
-            allocationMap.clear();
-            brls::Logger::info("RecyclingGrid: queueMap cleanup completed");
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid destructor: exception cleaning queueMap");
-        }
-        
-        // Safely handle hintImage
-        try {
-            brls::Logger::info("RecyclingGrid: freeing hintImage");
-            if (this->hintImage) {
-                this->hintImage->freeView();
-                this->hintImage = nullptr;
-            }
-            brls::Logger::info("RecyclingGrid: hintImage freed");
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid destructor: exception freeing hintImage");
-        }
-        
-        // Safely handle hintLabel
-        try {
-            brls::Logger::info("RecyclingGrid: freeing hintLabel");
-            if (this->hintLabel) {
-                this->hintLabel->freeView();
-                this->hintLabel = nullptr;
-            }
-            brls::Logger::info("RecyclingGrid: hintLabel freed");
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid destructor: exception freeing hintLabel");
-        }
-        
-        // Safely delete dataSource
-        try {
-            brls::Logger::info("RecyclingGrid: checking dataSource for deletion (ptr={})", static_cast<void*>(this->dataSource));
-            if (this->dataSource) {
-                // Simply try to delete - if it fails, catch the exception
-                try {
-                    // First set it to null to prevent double deletion
-                    this->dataSource = nullptr;
-                    brls::Logger::info("RecyclingGrid: dataSource nullified, proceeding with delete");
-                    
-                    // Skip deletion to avoid bus error during app shutdown
-                    // The OS will clean up the memory anyway
-                    brls::Logger::info("RecyclingGrid: skipping dataSource deletion to prevent bus error");
-                    
-                    // delete ds;
-                    // brls::Logger::info("RecyclingGrid: dataSource deleted successfully");
-                } catch (const std::exception& e) {
-                    brls::Logger::error("RecyclingGrid destructor: std exception deleting dataSource: {}", e.what());
-                } catch (...) {
-                    brls::Logger::error("RecyclingGrid destructor: unknown exception deleting dataSource");
-                }
-            } else {
-                brls::Logger::info("RecyclingGrid: dataSource was null, no deletion needed");
-            }
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid destructor: exception accessing dataSource");
-        }
-        
-        // Clear the content box reference to avoid dangling pointer
-        this->contentBox = nullptr;
-        
-        brls::Logger::info("RecyclingGrid: destructor completed successfully");
-        
-    } catch (...) {
-        // Emergency catch-all to prevent crashes during destruction
-        brls::Logger::error("RecyclingGrid destructor: caught unexpected exception during destruction");
+    for (const auto& queue : queueMap) {
+        for (auto* item : *queue.second) item->freeView();
+        delete queue.second;
     }
+    this->hintImage->freeView();
+    this->hintLabel->freeView();
+    releaseDataSource();
+}
+
+// A data source is often replaced from one of its own callbacks, so it is deleted later
+void RecyclingGrid::releaseDataSource() {
+    if (auto* source = this->dataSource) brls::sync([source]() { delete source; });
+    this->dataSource = nullptr;
 }
 
 void RecyclingGrid::draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
@@ -311,13 +214,10 @@ void RecyclingGrid::addCellAt(size_t index, bool downSide) {
 }
 
 void RecyclingGrid::setDataSource(RecyclingGridDataSource* source) {
-    brls::Logger::info("RecyclingGrid::setDataSource: old={}, new={}", 
-                       static_cast<void*>(this->dataSource), static_cast<void*>(source));
-
+    if (source != this->dataSource) releaseDataSource();
     this->requestNextPage = false;
     this->dataSource      = source;
     if (layouted) reloadData();
-    brls::Logger::info("RecyclingGrid::setDataSource: new dataSource set");
 }
 
 void RecyclingGrid::reloadData() {

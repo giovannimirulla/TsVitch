@@ -33,6 +33,13 @@
         </brls:Box>
 
 
+        <brls:Header
+                title="@i18n/tsvitch/setting/about/support_header"
+                marginBottom="@style/tsvitch/margin/20"/>
+
+        <SupportView
+                marginBottom="@style/tsvitch/margin/20"/>
+
         <brls:RadioCell
                 id="setting/about/changelog"
                 title="@i18n/tsvitch/setting/about/changelog"
@@ -107,58 +114,20 @@
                 marginTop="@style/tsvitch/margin/20"
                 marginBottom="@style/tsvitch/margin/20"/>
 
-        <ContributorsView
-                repo="giovannimirulla/TsVitch"
-                limit="30"/>
+        <PeopleView
+                url="https://api.github.com/repos/giovannimirulla/TsVitch/contributors?per_page=30"
+                cache="contributors_cache"
+                emptyText="@i18n/hints/network_error"/>
 
         <brls:Header
                 title="@i18n/tsvitch/setting/about/sponsors_header"
                 marginTop="@style/tsvitch/margin/20"
                 marginBottom="@style/tsvitch/margin/20"/>
 
-        <SponsorsView owner="giovannimirulla"/>
-
-        <brls:Header
-                title="@i18n/tsvitch/setting/about/support_header"
-                marginTop="@style/tsvitch/margin/20"
-                marginBottom="@style/tsvitch/margin/20"/>
-
-        <brls:Box
-                axis="row"
-                justifyContent="center"
-                marginTop="@style/tsvitch/margin/20">
-            <brls:Box
-                    axis="column"
-                    alignItems="center"
-                    marginRight="@style/tsvitch/margin/20">
-                <QRImage
-                        width="@style/tsvitch/about/qr"
-                        height="@style/tsvitch/about/qr"
-                        cornerRadius="6"
-                        QRContent="https://github.com/sponsors/giovannimirulla"/>
-                <brls:Label
-                        marginTop="10"
-                        textColor="@theme/font/grey"
-                        fontSize="18"
-                        text="@i18n/tsvitch/setting/about/sponsor_qr"/>
-            </brls:Box>
-
-            <brls:Box
-                    axis="column"
-                    alignItems="center"
-                    marginLeft="@style/tsvitch/margin/20">
-                <QRImage
-                        width="@style/tsvitch/about/qr"
-                        height="@style/tsvitch/about/qr"
-                        cornerRadius="6"
-                        QRContent="https://ko-fi.com/giovannimirulla"/>
-                <brls:Label
-                        marginTop="10"
-                        textColor="@theme/font/grey"
-                        fontSize="18"
-                        text="@i18n/tsvitch/setting/about/kofi_qr"/>
-            </brls:Box>
-        </brls:Box>
+        <PeopleView
+                url="https://giovannimirulla.github.io/TsVitch/kofi_sponsors.json"
+                cache="sponsors_cache"
+                emptyText="@i18n/tsvitch/support/no_sponsors"/>
 
     </brls:Box>
 

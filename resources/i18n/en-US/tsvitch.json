@@ -92,7 +92,8 @@
           "ps": "PlayStation",
           "keyboard": "Keyboard",
           "swap": "Swap buttons"
-        }
+        },
+        "always_on_top_hint": "With \"Auto\" the window stays on top only when it is small"
       }
     },
     "tools": {
@@ -133,7 +134,8 @@
         "iptv_failed": "✗ Connection Failed",
         "iptv_auth_failed": "✗ Authentication Failed (Invalid Credentials)",
         "iptv_parse_error": "✗ Failed to parse server response",
-        "iptv_empty": "URL is empty"
+        "iptv_empty": "URL is empty",
+        "success": "Connection successful"
       },
       "others": {
         "header": "Others",
@@ -144,7 +146,8 @@
         "checking_update": "Checking for updates...",
         "release": "Check for updates",
         "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "config_dir": "Show configuration folder",
+        "new_version": "A new version is available. Yours is {}"
       }
     },
     "about": {
@@ -195,6 +198,23 @@
         "ip": "IP address",
         "dns": "DNS address"
       }
+    },
+    "title": "Settings",
+    "iptv": {
+      "tab": "IPTV",
+      "header": "Channel source",
+      "mode": "Source type",
+      "mode_m3u8": "M3U8 playlist",
+      "mode_xtream": "Xtream Codes",
+      "m3u8_url": "Playlist URL",
+      "m3u8_hint": "Enter the M3U8 playlist URL",
+      "timeout": "Download timeout (seconds)",
+      "server": "Server",
+      "server_hint": "Enter the server address",
+      "username": "Username",
+      "username_hint": "Enter your username",
+      "password": "Password",
+      "password_hint": "Enter your password"
     }
   },
   "hints": {
@@ -226,7 +246,10 @@
     "live": {
       "tab": "Channels",
       "dialog": "Channels",
-      "default": "Channel: Explore"
+      "default": "Channel: Explore",
+      "empty": "No channels found. Check the playlist or the account in Settings.",
+      "no_group": "Uncategorized",
+      "not_found": "No results"
     },
     "rcmd": {
       "tab": "Explore"
@@ -399,6 +422,10 @@
       },
       "shader": {
         "header": "Shader"
+      },
+      "track": {
+        "audio": "Audio track",
+        "subtitle": "Subtitles"
       }
     },
     "cast": {
@@ -464,6 +491,9 @@
       "related": "{} total replies",
       "end": "No more comments.",
       "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    },
+    "guide": {
+      "next": "Next:"
     }
   },
   "dialog": {
@@ -487,7 +517,8 @@
     "history_cleared": "History cleared",
     "type_live": "Live TV",
     "type_movies": "Movies",
-    "type_series": "Series"
+    "type_series": "Series",
+    "locked": "Locked category: select it to enter the PIN"
   },
   "download": {
     "started": "Download started",
@@ -515,7 +546,8 @@
       "error": "Error",
       "initializing": "Initializing..."
     },
-    "series_hint": "Open the series and choose an episode to download it."
+    "series_hint": "Open the series and choose an episode to download it.",
+    "file_missing": "The downloaded file is missing"
   },
   "xtream": {
     "content": {
@@ -530,7 +562,8 @@
     "noun": {
       "live": "channels",
       "movies": "movies",
-      "series": "series"
+      "series": "series",
+      "episodes": "episodes"
     },
     "cache": {
       "ttl": "Cache validity (Xtream)",
@@ -546,6 +579,25 @@
       "load_error": "Could not load the episodes. Check your connection and try again.",
       "empty": "This series has no episodes available.",
       "season": "Season"
+    },
+    "account": {
+      "missing": "Enter server, username and password in Settings > IPTV"
     }
+  },
+  "support": {
+    "title": "Keep TsVitch alive",
+    "message": "TsVitch is free and open source, and donations are what keep it going.\nIf you enjoy it, please support its development: even a small amount helps.\nScan one of the codes with your phone.",
+    "donate": "Donate",
+    "later": "Maybe later",
+    "never": "Don't ask again",
+    "no_sponsors": "No supporters yet: be the first!"
+  },
+  "tabs": {
+    "downloads": "Downloads",
+    "favorites": "Favorites",
+    "history": "History",
+    "no_downloads": "No downloads. Press RT on a movie or an episode to download it.",
+    "no_favorites": "No favorites. Press X on a channel to add it.",
+    "no_history": "Nothing watched yet"
   }
 }

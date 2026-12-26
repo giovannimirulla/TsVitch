@@ -266,7 +266,7 @@ MPVCore::MPVCore() {
 #endif
     this->init();
 
-    exitDoneEventSubscription = brls::Application::getExitDoneEvent()->subscribe([this]() {
+    brls::Application::getExitDoneEvent()->subscribe([this]() {
         this->clean();
 #ifdef MPV_SW_RENDER
         if (pixels) {
@@ -276,7 +276,6 @@ MPVCore::MPVCore() {
         }
 #endif
     });
-    hasExitDoneSubscription = true;
 }
 
 void MPVCore::init() {
@@ -393,6 +392,9 @@ void MPVCore::init() {
     check_error(mpvObserveProperty(mpv, 19, "saturation", MPV_FORMAT_DOUBLE));
     check_error(mpvObserveProperty(mpv, 20, "gamma", MPV_FORMAT_DOUBLE));
     check_error(mpvObserveProperty(mpv, 21, "hue", MPV_FORMAT_DOUBLE));
+    check_error(mpvObserveProperty(mpv, 22, "partially-seekable", MPV_FORMAT_FLAG));
+    check_error(mpvObserveProperty(mpv, 23, "seekable", MPV_FORMAT_FLAG));
+    check_error(mpvObserveProperty(mpv, 24, "track-list", MPV_FORMAT_NODE));
 
 #ifdef MPV_SW_RENDER
     mpv_render_param params[]{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_SW)},
@@ -485,9 +487,8 @@ void MPVCore::clean() {
         brls::Application::getExitEvent()->unsubscribe(exitEventSubscription);
     }
     
-    if (hasExitDoneSubscription) {
-        brls::Application::getExitDoneEvent()->unsubscribe(exitDoneEventSubscription);
-    }
+    // The subscription to getExitDoneEvent stays: this runs inside that very event, and the player lives as
+    // long as the app
 
     brls::Logger::info("uninitialize Video");
     this->uninitializeVideo();
@@ -805,6 +806,27 @@ std::string MPVCore::getCacheSpeed() const {
     }
 }
 
+void MPVCore::updateTracks(const mpv_node *list) {
+    tracks.clear();
+    if (!list || list->format != MPV_FORMAT_NODE_ARRAY) return;
+    for (int i = 0; i < list->u.list->num; i++) {
+        const mpv_node &entry = list->u.list->values[i];
+        if (entry.format != MPV_FORMAT_NODE_MAP) continue;
+        MpvTrack track;
+        for (int k = 0; k < entry.u.list->num; k++) {
+            const std::string key = entry.u.list->keys[k];
+            const mpv_node &value = entry.u.list->values[k];
+            if (value.format == MPV_FORMAT_INT64 && key == "id") track.id = value.u.int64;
+            if (value.format == MPV_FORMAT_FLAG && key == "selected") track.selected = value.u.flag;
+            if (value.format != MPV_FORMAT_STRING) continue;
+            if (key == "type") track.type = value.u.string;
+            if (key == "title") track.title = value.u.string;
+            if (key == "lang") track.lang = value.u.string;
+        }
+        tracks.push_back(track);
+    }
+}
+
 void MPVCore::eventMainLoop() {
     if (!this->mpv) return;  // Android: mpv not initialized
     while (true) {
@@ -847,6 +869,8 @@ void MPVCore::eventMainLoop() {
             case MPV_EVENT_START_FILE:
 
                 brls::Logger::info("========> MPV_EVENT_START_FILE");
+                duration    = 0;
+                video_ready = false;
 
                 mpvCoreEvent.fire(MpvEventEnum::START_FILE);
 
@@ -856,12 +880,14 @@ void MPVCore::eventMainLoop() {
 
                 brls::Logger::info("========> MPV_EVENT_PLAYBACK_RESTART");
                 video_stopped = false;
+                video_ready   = true;
                 mpvCoreEvent.fire(MpvEventEnum::LOADING_END);
                 break;
             case MPV_EVENT_END_FILE: {
                 brls::Logger::info("========> MPV_STOP");
                 mpvCoreEvent.fire(MpvEventEnum::MPV_STOP);
                 video_stopped = true;
+                video_ready   = false;
                 auto node     = (mpv_event_end_file *)event->data;
                 if (node->reason == MPV_END_FILE_REASON_ERROR) {
                     mpv_error_code = node->error;
@@ -1004,6 +1030,17 @@ void MPVCore::eventMainLoop() {
                     case 13:
                         if (data) video_stopped = *(int *)data;
 
+                        break;
+                    case 22:
+                        partially_seekable = data && *(int *)data;
+                        mpvCoreEvent.fire(MpvEventEnum::SEEKABLE_CHANGE);
+                        break;
+                    case 23:
+                        seekable = data && *(int *)data;
+                        mpvCoreEvent.fire(MpvEventEnum::SEEKABLE_CHANGE);
+                        break;
+                    case 24:
+                        updateTracks((mpv_node *)data);
                         break;
                     case 14:
                         if (data) video_seeking = *(int *)data;

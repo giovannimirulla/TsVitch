@@ -31,6 +31,7 @@ private:
     void updateIPTVSectionVisibility();
     void testIptvConnection();
     void setupParentalControls();
+    void hidePassword();
     
     BRLS_BIND(brls::RadioCell, btnTutorialOpenApp, "tools/tutorial_open");
     BRLS_BIND(brls::RadioCell, btnTutorialError, "tools/tutorial_error");

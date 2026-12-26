@@ -1,0 +1,239 @@
+// Unit tests for the parts of TsVitch that need neither a UI nor a network connection.
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+
+#include "core/channel_cache.hpp"
+#include "core/epg_parser.hpp"
+#include "core/playlist_parser.hpp"
+#include "utils/file_helper.hpp"
+#include "utils/version_compare.hpp"
+
+using namespace tsvitch;
+
+static int failures = 0;
+
+template <typename A, typename B>
+static void equal(const A& actual, const B& expected, int line) {
+    if (actual == expected) return;
+    std::cerr << "tests.cpp:" << line << ": got '" << actual << "', expected '" << expected << "'\n";
+    failures++;
+}
+#define EQUAL(actual, expected) equal(actual, expected, __LINE__)
+
+static void testM3u() {
+    auto list = parseM3u(
+        "\xEF\xBB\xBF#EXTM3U x-tvg-url=\"http://epg/guide.xml.gz,http://epg/b.xml\"\r\n"
+        "#EXTINF:-1 tvg-id=\"rai1\" tvg-chno=\"1\" tvg-logo=\"http://l/1.png\" group-title=\"News;Italy\",Rai 1\r\n"
+        "http://s/live/1.m3u8\r\n"
+        "\r\n"
+        "#EXTINF:-1 tvg-name=\"a, b\" group-title=\"Kids, Family\",Hello, World\n"
+        "#EXTVLCOPT:http-user-agent=x\n"
+        "http://s/2.ts\n"
+        "#EXTINF:0,Film   \t one\n"
+        "#EXTGRP:Cinema\n"
+        "http://s/movie/u/p/3.mkv?token=1\n"
+        "#EXTINF:-1 tvg-id=last,No quotes\n"
+        "http://s/4");
+    EQUAL(list.epgUrl, "http://epg/guide.xml.gz");
+    EQUAL(list.channels.size(), 4u);
+    if (list.channels.size() != 4) return;
+    EQUAL(list.channels[0].id, "rai1");
+    EQUAL(list.channels[0].chno, "1");
+    EQUAL(list.channels[0].logo, "http://l/1.png");
+    EQUAL(list.channels[0].groupTitle, "News Italy");
+    EQUAL(list.channels[0].title, "Rai 1");
+    EQUAL(list.channels[0].url, "http://s/live/1.m3u8");
+    EQUAL(list.channels[1].title, "Hello, World");
+    EQUAL(list.channels[1].groupTitle, "Kids, Family");
+    EQUAL(list.channels[1].type, int(CONTENT_LIVE));
+    EQUAL(list.channels[2].title, "Film one");
+    EQUAL(list.channels[2].groupTitle, "Cinema");
+    EQUAL(list.channels[2].type, int(CONTENT_MOVIE));
+    EQUAL(list.channels[3].id, "last");
+    EQUAL(list.channels[3].title, "No quotes");
+
+    EQUAL(parseM3u("").channels.size(), 0u);
+    EQUAL(parseM3u("<html>\n<body>404</body>").channels.size(), 0u);
+    EQUAL(parseM3u("#EXTINF:-1 tvg-id=\"broken,Title\nhttp://a").channels.size(), 1u);
+    EQUAL(parseM3u("#EXTINF:").channels.size(), 0u);
+    EQUAL(parseM3u("#EXTINF:-1 a=\nhttp://a").channels.size(), 1u);
+}
+
+static void testXtream() {
+    XtreamAccount account{"http://host:80/", "us er", "p&ss"};
+    EQUAL(account.apiUrl("get_series"), "http://host:80/player_api.php?username=us%20er&password=p%26ss&action=get_series");
+
+    auto categories = parseXtreamCategories(
+        R"([{"category_id":"1","category_name":"News"},{"category_id":2,"category_name":"Films"},{"category_id":null,"category_name":"x"},3])");
+    EQUAL(categories.size(), 2u);
+    EQUAL(categories["2"], "Films");
+    EQUAL(parseXtreamCategories("<html>").size(), 0u);
+
+    LiveM3u8ListResult items;
+    EQUAL(parseXtreamItems(R"([
+        {"num":1,"name":"A","stream_id":10,"stream_icon":"i","category_id":"1","category_ids":[1,2]},
+        {"num":"2","name":"B","stream_id":"11","stream_icon":null,"category_id":null,"nested":{"name":"no","stream_id":9}},
+        {"name":"no id"}, 5, {"stream_id":12,"name":""}])",
+                           CONTENT_LIVE, account, categories, items),
+          true);
+    EQUAL(items.size(), 2u);
+    if (items.size() == 2) {
+        EQUAL(items[0].groupTitle, "News");
+        EQUAL(items[0].chno, "1");
+        EQUAL(items[0].url, "http://host:80/live/us%20er/p%26ss/10.ts");
+        EQUAL(items[1].title, "B");
+        EQUAL(items[1].id, "11");
+        EQUAL(items[1].groupTitle, "");
+    }
+
+    items.clear();
+    parseXtreamItems(R"([{"name":"M","stream_id":1,"category_id":2,"container_extension":"mkv"},{"name":"N","stream_id":2}])",
+                     CONTENT_MOVIE, account, categories, items);
+    EQUAL(items[0].url, "http://host:80/movie/us%20er/p%26ss/1.mkv");
+    EQUAL(items[0].type, int(CONTENT_MOVIE));
+    EQUAL(items[1].url, "http://host:80/movie/us%20er/p%26ss/2.mp4");
+
+    items.clear();
+    parseXtreamItems(R"({"1":{"name":"S","series_id":7,"cover":"c"}})", CONTENT_SERIES, account, categories, items);
+    EQUAL(items.size(), 1u);
+    EQUAL(items[0].url, "xtream-series://7");
+    EQUAL(items[0].logo, "c");
+
+    items.clear();
+    EQUAL(parseXtreamItems("[{\"name\":", CONTENT_LIVE, account, categories, items), false);
+    EQUAL(parseXtreamItems("{\"user_info\":{\"auth\":0}}", CONTENT_LIVE, account, categories, items), true);
+    EQUAL(items.size(), 0u);
+}
+
+static void testEpisodes() {
+    XtreamAccount account{"http://h", "u", "p"};
+    LiveM3u8 series;
+    series.logo = "logo";
+    SeasonList seasons;
+    EQUAL(parseXtreamEpisodes(R"({"info":{"cover":""},"seasons":[{"season_number":3}],"episodes":{
+        "10":[{"id":"5","title":"Ten","season":10,"container_extension":"mp4"}],
+        "2":[{"id":6,"episode_num":1,"title":""},{"title":"no id"}], "3":[]}})",
+                              account, series, "Season", seasons),
+          true);
+    EQUAL(seasons.size(), 2u);
+    if (seasons.size() == 2) {
+        EQUAL(seasons[0].first, "Season 2");
+        EQUAL(seasons[0].second.size(), 1u);
+        EQUAL(seasons[0].second[0].title, "Season 2 - 1");
+        EQUAL(seasons[0].second[0].logo, "logo");
+        EQUAL(seasons[0].second[0].url, "http://h/series/u/p/6.mkv");
+        EQUAL(seasons[1].first, "Season 10");
+        EQUAL(seasons[1].second[0].url, "http://h/series/u/p/5.mp4");
+    }
+    seasons.clear();
+    EQUAL(parseXtreamEpisodes(R"({"episodes":[[{"id":"1"}],[{"id":"2"}]]})", account, series, "S", seasons), true);
+    EQUAL(seasons.size(), 2u);
+    seasons.clear();
+    EQUAL(parseXtreamEpisodes(R"({"episodes":null})", account, series, "S", seasons), true);
+    EQUAL(parseXtreamEpisodes("[]", account, series, "S", seasons), false);
+    EQUAL(seasons.size(), 0u);
+}
+
+static void testRedact() {
+    EQUAL(redactUrl("http://h:80/get.php?username=a&password=b"), "http://h:80/***");
+    EQUAL(redactUrl("http://a:b@h/live/a/b/1.ts"), "http://***@h/***");
+    EQUAL(redactUrl("https://h"), "https://h");
+    EQUAL(redactUrl("secret"), "***");
+}
+
+static void testEpg() {
+    EQUAL(parseXmltvTime("19700102000000 +0000"), 86400);
+    EQUAL(parseXmltvTime("20240229120000 +0100"), 1709204400);
+    EQUAL(parseXmltvTime("20240229120000"), 1709208000);
+    EQUAL(parseXmltvTime("202402291200 -0130"), 1709213400);
+    EQUAL(parseXmltvTime("bad"), 0);
+    EQUAL(decodeBase64("Q2lhbyE="), "Ciao!");
+
+    std::string xml =
+        "<?xml version=\"1.0\"?><tv><channel id=\"a\"><display-name>A</display-name></channel>"
+        "<programme start=\"20240229110000 +0000\" stop=\"20240229120000 +0000\" channel=\"a\"><title lang=\"it\">TG &amp; Meteo &#232;</title></programme>"
+        "<programme start=\"20240229120000 +0000\" stop=\"20240229130000 +0000\" channel=\"a\"><title><![CDATA[Film <1>]]></title></programme>"
+        "<programme start=\"20240229120000 +0000\" stop=\"20240229130000 +0000\" channel=\"b\"><title>Other</title></programme>"
+        "<programme start=\"20200101120000 +0000\" stop=\"20200101130000 +0000\" channel=\"a\"><title>Old</title></programme></tv>";
+    long long now = 1709206200;  // 11:30
+    for (size_t chunk : {size_t(1), size_t(7), xml.size()}) {
+        XmltvReader reader({"a"}, now - 3600, now + 86400);
+        for (size_t i = 0; i < xml.size(); i += chunk) reader.feed(std::string_view(xml).substr(i, chunk));
+        EQUAL(reader.programmes.size(), 1u);
+        EQUAL(reader.programmes["a"].size(), 2u);
+        auto result = findNowNext(reader.programmes["a"], now);
+        EQUAL(result.now.title, "TG & Meteo \xC3\xA8");
+        EQUAL(result.next.title, "Film <1>");
+    }
+
+    auto listings = parseXtreamShortEpg(
+        R"({"epg_listings":[{"title":"Q2lhbyE=","start_timestamp":"100","stop_timestamp":200},{"title":null}]})");
+    EQUAL(listings.size(), 1u);
+    EQUAL(listings[0].title, "Ciao!");
+    EQUAL(parseXtreamShortEpg("[]").size(), 0u);
+}
+
+static void testCache() {
+    auto folder = std::filesystem::temp_directory_path() / "tsvitch-tests";
+    std::filesystem::remove_all(folder);
+    std::string path = (folder / "sub" / "channels.bin").string();
+    ChannelCache cache(path);
+
+    Playlist saved, loaded;
+    long long age  = -1;
+    saved.epgUrl   = "http://epg";
+    saved.channels = parseM3u("#EXTINF:-1 tvg-id=\"x\" group-title=\"G\",One\nhttp://a/1.mp4\n#EXTINF:-1,Two\nhttp://a/2").channels;
+    EQUAL(cache.load("src", 100, loaded, age), false);
+    EQUAL(cache.save("src", saved, 100), true);
+    EQUAL(cache.save("src", saved, 100), true);  // replaces an existing file
+    EQUAL(cache.load("src", 160, loaded, age), true);
+    EQUAL(age, 60);
+    EQUAL(loaded.epgUrl, "http://epg");
+    EQUAL(loaded.channels.size(), 2u);
+    EQUAL(loaded.channels[0].type, int(CONTENT_MOVIE));
+    EQUAL(loaded.channels[1].title, "Two");
+    EQUAL(cache.load("other", 160, loaded, age), false);
+
+    std::string data;
+    EQUAL(readFile(path, data), true);
+    for (size_t size = 0; size < data.size(); size++) {  // every possible truncation
+        writeFileSafely(path, data.substr(0, size));
+        EQUAL(cache.load("src", 160, loaded, age), false);
+    }
+    writeFileSafely(path, data);
+    std::filesystem::rename(path, path + ".tmp");  // interrupted replacement
+    EQUAL(cache.load("src", 160, loaded, age), true);
+    cache.remove();
+    EQUAL(cache.load("src", 160, loaded, age), false);
+    std::filesystem::remove_all(folder);
+}
+
+static void testVersions() {
+    EQUAL(isNewerVersion("v1.0.1", 1, 0, 0), true);
+    EQUAL(isNewerVersion("1.1.0", 1, 0, 5), true);
+    EQUAL(isNewerVersion("v2.0", 1, 9, 9), true);
+    EQUAL(isNewerVersion("v1.0.0", 1, 0, 0), false);
+    EQUAL(isNewerVersion("v0.3.2", 1, 0, 0), false);
+    EQUAL(isNewerVersion("v0.9.9", 1, 0, 0), false);
+    EQUAL(isNewerVersion("v1.0.0-beta", 1, 0, 0), false);
+    EQUAL(isNewerVersion("nightly", 1, 0, 0), false);
+    EQUAL(isNewerVersion("", 1, 0, 0), false);
+}
+
+int main() {
+    testM3u();
+    testXtream();
+    testEpisodes();
+    testRedact();
+    testEpg();
+    testCache();
+    testVersions();
+    if (failures) {
+        std::cerr << failures << " checks failed\n";
+        return EXIT_FAILURE;
+    }
+    std::cout << "All tests passed\n";
+}

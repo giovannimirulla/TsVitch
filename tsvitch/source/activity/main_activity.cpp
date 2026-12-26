@@ -1,171 +1,55 @@
-/*
-    Copyright 2020-2021 natinusala
+#include "activity/main_activity.hpp"
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
-*/
-
+#include <borealis/core/application.hpp>
+#include <borealis/core/i18n.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
 
-#include "activity/main_activity.hpp"
 #include "utils/activity_helper.hpp"
-#include "utils/dialog_helper.hpp"
-#include "utils/config_helper.hpp"
-#include "view/custom_button.hpp"
 #include "view/auto_tab_frame.hpp"
+#include "view/custom_button.hpp"
+#include "view/support_view.hpp"
 #include "view/svg_image.hpp"
 
-MainActivity::MainActivity() {
-    brls::Logger::info("MainActivity constructor called");
-}
+using namespace brls::literals;
+
+static constexpr int DOWNLOADS_TAB = 2;
 
 MainActivity::~MainActivity() { brls::Logger::debug("del MainActivity"); }
 
-void MainActivity::onContentAvailable() {
-    brls::Logger::info("MainActivity::onContentAvailable() called");
-
-    int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
-    brls::Logger::info("MainActivity: IPTV_MODE = {}", iptvMode);
-    // Keep the tabs grouped at the top and push only the last item (Settings) to the
-    // bottom, isolated. Movies/Series now live inside the Home hub, not as separate tabs.
-    if (this->tabFrame.getView()) {
-        auto* sidebar = this->tabFrame->getSidebar();
-        if (sidebar) {
-            auto& children = sidebar->getChildren();
-            if (children.size() > 1) {
-                auto* spacer = new brls::Box();
-                spacer->setGrow(1.0f);
-                spacer->setVisibility(brls::Visibility::VISIBLE);
-                sidebar->addView(spacer, children.size() - 1);  // right before Settings (last item)
-                brls::Logger::info("MainActivity: spacer inserted before Settings");
-            }
-        }
-    }
-
-    // Controlla la connettività internet
-    bool hasInternet = brls::Application::getPlatform()->hasEthernetConnection() || 
-                      brls::Application::getPlatform()->hasWirelessConnection();
-    
-    if (!hasInternet) {
-        brls::Logger::info("No internet connection detected, navigating to Downloads tab");
-        // Se non c'è internet, vai direttamente al tab Downloads (indice 2)
-        if (this->tabFrame) {
-            this->tabFrame->focusTab(2); // Assumendo che Downloads sia il 3° tab (indice 2)
-        }
-    }
-    this->registerAction(
-        "Settings", brls::ControllerButton::BUTTON_BACK,
-        [this](brls::View* view) -> bool {
-            Intent::openSettings([this]() {
-                // Check if settingBtn is still bound and valid
-                try {
-                    if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                        this->resetSettingIcon();
-                    }
-                } catch (...) {
-                    // Ignore any exceptions from accessing destroyed objects
-                }
-            });
-            return true;
-        },
-        true);
-
-    this->registerAction(
-        "Settings", brls::ControllerButton::BUTTON_START,
-        [this](brls::View* view) -> bool {
-            Intent::openSettings([this]() {
-                // Check if settingBtn is still bound and valid
-                try {
-                    if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                        this->resetSettingIcon();
-                    }
-                } catch (...) {
-                    // Ignore any exceptions from accessing destroyed objects
-                }
-            });
-            return true;
-        },
-        true);
-
-    this->settingBtn->registerClickAction([this](brls::View* view) -> bool {
-        Intent::openSettings([this]() {
-            // Check if settingBtn is still bound and valid
-            try {
-                if (this->settingBtn.getView() && !this->settingBtn->isFocused()) {
-                    this->resetSettingIcon();
-                }
-            } catch (...) {
-                // Ignore any exceptions from accessing destroyed objects
-            }
-        });
+void MainActivity::setupButton(CustomButton* button, const std::string& icon, std::function<void()> onClick) {
+    button->registerClickAction([onClick](brls::View*) {
+        onClick();
         return true;
     });
-
-    this->settingBtn->getFocusEvent()->subscribe([this](bool value) {
-        // Safety check: ensure settingBtn still exists and has children
-        try {
-            if (!this->settingBtn.getView() || this->settingBtn->getChildren().empty()) {
-                return;
-            }
-            
-            SVGImage* image = dynamic_cast<SVGImage*>(this->settingBtn->getChildren()[0]);
-            if (!image) return;
-            if (value) {
-                image->setImageFromSVGRes("svg/ico-setting-activate.svg");
-                //wait
-            } else {
-                image->setImageFromSVGRes("svg/ico-setting.svg");
-            }
-        } catch (...) {
-            // Ignore any exceptions from accessing destroyed objects
-        }
+    button->addGestureRecognizer(new brls::TapGestureRecognizer(button));
+    auto* image = dynamic_cast<SVGImage*>(button->getChildren()[0]);
+    button->getFocusEvent()->subscribe([image, icon](bool focused) {
+        image->setImageFromSVGRes("svg/" + icon + (focused ? "-activate.svg" : ".svg"));
     });
-
-    this->settingBtn->setCustomNavigation([this](brls::FocusDirection direction) {
-        // Safety check: ensure tabFrame still exists
-        try {
-            if (!this->tabFrame.getView()) {
-                return (brls::View*)nullptr;
-            }
-            
-            if (tabFrame->getSideBarPosition() == AutoTabBarPosition::LEFT) {
-                if (direction == brls::FocusDirection::RIGHT) {
-                    return (brls::View*)this->tabFrame->getActiveTab();
-                }
-            } else if (tabFrame->getSideBarPosition() == AutoTabBarPosition::TOP) {
-                if (direction == brls::FocusDirection::DOWN) {
-                    return (brls::View*)this->tabFrame->getActiveTab();
-                }
-            }
-            return (brls::View*)nullptr;
-        } catch (...) {
-            return (brls::View*)nullptr;
-        }
+    button->setCustomNavigation([this](brls::FocusDirection direction) -> brls::View* {
+        const bool left = tabFrame->getSideBarPosition() == AutoTabBarPosition::LEFT;
+        if (direction == (left ? brls::FocusDirection::RIGHT : brls::FocusDirection::DOWN))
+            return tabFrame->getActiveTab();
+        return nullptr;
     });
-    this->settingBtn->addGestureRecognizer(new brls::TapGestureRecognizer(this->settingBtn));
 }
 
-void MainActivity::resetSettingIcon() {
-    // Safety check: ensure settingBtn still exists and has children
-    try {
-        if (!this->settingBtn.getView() || this->settingBtn->getChildren().empty()) {
-            return;
-        }
-        
-        SVGImage* image = dynamic_cast<SVGImage*>(this->settingBtn->getChildren()[0]);
-        if (!image) return;
+void MainActivity::onContentAvailable() {
+    setupButton(settingBtn, "ico-setting", []() { Intent::openSettings(); });
+    setupButton(supportBtn, "ico-support", []() { SupportView::openDialog(); });
 
-        image->setImageFromSVGRes("svg/ico-setting.svg");
-    } catch (...) {
-        // Ignore any exceptions from accessing destroyed objects
-    }
+    for (auto button : {brls::BUTTON_START, brls::BUTTON_BACK})
+        this->registerAction(
+            "tsvitch/setting/title"_i18n, button,
+            [](brls::View*) {
+                Intent::openSettings();
+                return true;
+            },
+            true);
+
+    // Without a connection only the downloaded videos can be watched
+    auto* platform = brls::Application::getPlatform();
+    if (!platform->hasEthernetConnection() && !platform->hasWirelessConnection()) tabFrame->focusTab(DOWNLOADS_TAB);
+
+    SupportView::remind();
 }

@@ -92,7 +92,8 @@
           "ps": "PlayStation",
           "keyboard": "Teclado",
           "swap": "Trocar botões"
-        }
+        },
+        "always_on_top_hint": "Com \"Auto\" a janela fica no topo apenas quando é pequena"
       }
     },
     "tools": {
@@ -132,7 +133,8 @@
         "iptv_failed": "✗ Conexão falhou",
         "iptv_auth_failed": "✗ Falha na autenticação (credenciais inválidas)",
         "iptv_parse_error": "✗ Falha ao analisar resposta do servidor",
-        "iptv_empty": "A URL está vazia"
+        "iptv_empty": "A URL está vazia",
+        "success": "Conexão bem-sucedida"
       },
       "others": {
         "header": "Outros",
@@ -143,7 +145,8 @@
         "checking_update": "Verificando atualizações...",
         "release": "Verificar atualizações",
         "config": "Abrir pasta de configuração",
-        "config_dir": "Mostrar pasta de configuração"
+        "config_dir": "Mostrar pasta de configuração",
+        "new_version": "Há uma nova versão disponível. A sua é a {}"
       }
     },
     "about": {
@@ -159,7 +162,8 @@
       "contributors_header": "Contribuidores",
       "sponsors_header": "Patrocinadores",
       "sponsor_qr": "Torne-se um Patrocinador",
-      "changelog": "Ver novidades"
+      "changelog": "Ver novidades",
+      "support_header": "Apoie o projeto"
     },
     "opensource": {
       "tab": "Opensource"
@@ -191,6 +195,23 @@
         "ip": "Endereço IP",
         "dns": "Endereço DNS"
       }
+    },
+    "title": "Configurações",
+    "iptv": {
+      "tab": "IPTV",
+      "header": "Fonte dos canais",
+      "mode": "Tipo de fonte",
+      "mode_m3u8": "Playlist M3U8",
+      "mode_xtream": "Xtream Codes",
+      "m3u8_url": "URL da playlist",
+      "m3u8_hint": "Digite a URL da playlist M3U8",
+      "timeout": "Tempo limite de download (segundos)",
+      "server": "Servidor",
+      "server_hint": "Digite o endereço do servidor",
+      "username": "Usuário",
+      "username_hint": "Digite o usuário",
+      "password": "Senha",
+      "password_hint": "Digite a senha"
     }
   },
   "hints": {
@@ -222,7 +243,10 @@
     "live": {
       "tab": "Canais",
       "dialog": "Canais",
-      "default": "Canal: Explorar"
+      "default": "Canal: Explorar",
+      "empty": "Nenhum canal encontrado. Verifique a playlist ou a conta nas Configurações.",
+      "no_group": "Sem categoria",
+      "not_found": "Nenhum resultado"
     },
     "rcmd": {
       "tab": "Explorar"
@@ -395,6 +419,10 @@
       },
       "shader": {
         "header": "Shader"
+      },
+      "track": {
+        "audio": "Faixa de áudio",
+        "subtitle": "Legendas"
       }
     },
     "cast": {
@@ -460,6 +488,9 @@
       "related": "{} respostas no total",
       "end": "Não há mais comentários.",
       "delete": "Após excluir o comentário, todas as respostas abaixo dele serão excluídas\n\nDeseja continuar?"
+    },
+    "guide": {
+      "next": "A seguir:"
     }
   },
   "dialog": {
@@ -483,7 +514,8 @@
     "history_cleared": "Histórico limpo",
     "type_live": "TV ao vivo",
     "type_movies": "Filmes",
-    "type_series": "Séries"
+    "type_series": "Séries",
+    "locked": "Categoria bloqueada: selecione-a para digitar o PIN"
   },
   "download": {
     "started": "Download iniciado",
@@ -511,7 +543,8 @@
       "error": "Erro",
       "initializing": "Inicializando..."
     },
-    "series_hint": "Abra a série e escolha um episódio para baixá-lo."
+    "series_hint": "Abra a série e escolha um episódio para baixá-lo.",
+    "file_missing": "O arquivo baixado não existe mais"
   },
   "xtream": {
     "content": {
@@ -526,7 +559,8 @@
     "noun": {
       "live": "canais",
       "movies": "filmes",
-      "series": "séries"
+      "series": "séries",
+      "episodes": "episódios"
     },
     "cache": {
       "ttl": "Validade do cache (Xtream)",
@@ -542,6 +576,25 @@
       "load_error": "Não foi possível carregar os episódios. Verifique a conexão e tente novamente.",
       "empty": "Nenhum episódio disponível para esta série.",
       "season": "Temporada"
+    },
+    "account": {
+      "missing": "Digite servidor, usuário e senha em Configurações > IPTV"
     }
+  },
+  "support": {
+    "title": "Mantenha o TsVitch vivo",
+    "message": "O TsVitch é gratuito e de código aberto, e são as doações que o mantêm vivo.\nSe você gosta dele, apoie o desenvolvimento: qualquer valor ajuda.\nEscaneie um dos códigos com o celular.",
+    "donate": "Doar",
+    "later": "Mais tarde",
+    "never": "Não perguntar de novo",
+    "no_sponsors": "Ainda não há apoiadores: seja o primeiro!"
+  },
+  "tabs": {
+    "downloads": "Downloads",
+    "favorites": "Favoritos",
+    "history": "Histórico",
+    "no_downloads": "Nenhum download. Pressione RT em um filme ou episódio para baixá-lo.",
+    "no_favorites": "Nenhum favorito. Pressione X em um canal para adicioná-lo.",
+    "no_history": "Nada assistido ainda"
   }
 }

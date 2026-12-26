@@ -4,13 +4,19 @@
         marginBottom="8"
         width="auto"
         height="auto">
+        <brls:Label
+                id="home/channels/title"
+                fontSize="24"
+                marginLeft="30"
+                marginBottom="10" />
         <RecyclingGrid
-                paddingLeft="20"
+                paddingLeft="30"
+                paddingTop="8"
                 paddingRight="20"
                 grow="1"
                 spanCount="@style/tsvitch/grid/span/4"
                 itemHeight="200"
                 wireframe="false"
                 preFetchLine="2"
-                id="home/history/recyclingGrid" />
+                id="home/channels/recyclingGrid" />
 </brls:Box>
