@@ -6,7 +6,21 @@ RecyclingGridItem::RecyclingGridItem() {
     this->setFocusable(true);
     this->registerClickAction([this](View* view) {
         auto* recycler = dynamic_cast<RecyclingGrid*>(getParent()->getParent());
-        if (recycler) recycler->getDataSource()->onItemSelected(recycler, index);
+        if (!recycler) {
+            brls::Logger::warning("RecyclingGridItem: click index={} without parent recycler", index);
+            return true;
+        }
+
+        auto* dataSource = recycler->getDataSource();
+        brls::Logger::info("RecyclingGridItem: click index={} itemCount={} dataSource={}",
+                           index, recycler->getItemCount(), static_cast<void*>(dataSource));
+
+        if (!dataSource) {
+            brls::Logger::warning("RecyclingGridItem: click ignored because dataSource is null");
+            return true;
+        }
+
+        dataSource->onItemSelected(recycler, index);
         return true;
     });
     this->addGestureRecognizer(new brls::TapGestureRecognizer(this));
@@ -299,18 +313,6 @@ void RecyclingGrid::addCellAt(size_t index, bool downSide) {
 void RecyclingGrid::setDataSource(RecyclingGridDataSource* source) {
     brls::Logger::info("RecyclingGrid::setDataSource: old={}, new={}", 
                        static_cast<void*>(this->dataSource), static_cast<void*>(source));
-    
-    // Safely delete old dataSource
-    if (this->dataSource) {
-        try {
-            auto* oldSource = this->dataSource;
-            this->dataSource = nullptr; // Set to null first to prevent double deletion
-            delete oldSource;
-            brls::Logger::info("RecyclingGrid::setDataSource: old dataSource deleted");
-        } catch (...) {
-            brls::Logger::error("RecyclingGrid::setDataSource: exception deleting old dataSource");
-        }
-    }
 
     this->requestNextPage = false;
     this->dataSource      = source;
@@ -820,4 +822,3 @@ RecyclingGridItem* RecyclingGrid::getFocusedItem() {
     }
     return nullptr;
 }
-

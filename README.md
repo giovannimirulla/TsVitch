@@ -16,6 +16,7 @@
 
 <div align="center"><img src="https://img.shields.io/badge/-Nintendo%20Switch-e4000f?style=flat&logo=Nintendo%20Switch"/>
 <img src="https://img.shields.io/badge/-macOS%2010.11+-black?style=flat&logo=Apple">
+<img src="https://img.shields.io/badge/-Android%205.0+-3DDC84?style=flat&logo=Android&logoColor=white">
 </div>
 <br>
 <p align="center">
@@ -30,9 +31,34 @@
 
 This app turns your Nintendo Switch into a powerful multimedia streaming device. With a user-friendly interface and extensive customization options, you can easily access and enjoy your favorite IPTV channels.
 
-- Access to Your Favorite Content: Supports IPTV playlists in M3U format, enabling streaming of live TV, movies, and on-demand series.
-- Optimized Interface: A clean, intuitive design tailored for Nintendo Switch's touchscreen and Joy-Con controls.
-- Multilanguage Support: Offers subtitles, multiple audio tracks, and language options for a global audience.
+- **Flexible Playlists & Sources**: Supports both standard M3U/M3U8 playlists and full integration with the **Xtream Codes API**, enabling streaming of live TV, movies, and on-demand series.
+- **Optimized Interface**: A clean, intuitive design tailored for Nintendo Switch's touchscreen and Joy-Con controls.
+- **Multilanguage Support**: Offers subtitles, multiple audio tracks, and language options for a global audience.
+- **Privacy control**: Anonymous usage analytics can be enabled or disabled from the app settings.
+
+<br>
+
+## IPTV Configuration Modes
+
+TsVitch supports two IPTV configuration modes, which can be selected and configured under **Settings**:
+
+### 1. M3U / M3U8 Mode
+* **Overview**: Stream from a static or dynamic remote M3U playlist file.
+* **How to set up**:
+  1. Navigate to **Settings** > **IPTV Mode** and select `M3U8`.
+  2. Under **M3U8 URL**, enter the link to your playlist (e.g., `http://example.com/playlist.m3u8`).
+  3. Go back to the main screen to automatically parse and load your channels.
+
+### 2. Xtream Codes API Mode
+* **Overview**: Full integration with your Xtream Codes IPTV provider. This mode dynamically fetches and organizes live TV, VOD (Movies), and TV Series content in the main channel experience.
+* **How to set up**:
+  1. Navigate to **Settings** > **IPTV Mode** and select `Xtream`.
+  2. Configure the connection settings:
+     * **Server URL**: The base URL of your provider (e.g., `http://server.com:8080`).
+     * **Username**
+     * **Password**
+  3. *(Optional but recommended)* Click **Test IPTV Connection** to check if your credentials are valid.
+  4. Go back to the main screen; all content categories and streams will load dynamically.
 
 <br>
 
@@ -58,7 +84,7 @@ cd TsVitch
 
 ### PC
 
-Currently TsVitch is supported on macOS.
+Currently TsVitch is supported on macOS and Android.
 
 <details>
 
@@ -77,6 +103,62 @@ cmake -B build -DCPR_USE_SYSTEM_CURL=ON \
   -DPLATFORM_DESKTOP=ON
 make -C build TsVitch -j$(sysctl -n hw.ncpu)
 ```
+
+</details>
+
+### Android
+
+<details>
+
+#### Prerequisites
+
+- [Android Studio](https://developer.android.com/studio) (latest stable)
+- NDK r22+ (install via Android Studio → SDK Manager → SDK Tools → NDK)
+- CMake 3.16+ (install via Android Studio → SDK Manager → SDK Tools → CMake)
+- Java 11+
+- Precompiled `libmpv` `.so` files (see below)
+
+#### 1. Get precompiled libmpv libraries
+
+Download the precompiled `.so` files from [mpv-android releases](https://github.com/mpv-android/mpv-android/releases) and place them in:
+
+```
+android-project/app/libs/arm64-v8a/    ← libmpv.so, libavcodec.so, libavformat.so, libavutil.so, libswresample.so, libswscale.so, libavfilter.so
+android-project/app/libs/armeabi-v7a/  ← same files for 32-bit ARM
+```
+
+See `android-project/app/libs/README.md` for detailed instructions.
+
+#### 2. Build
+
+```shell
+export SERVER_URL="https://your-server.com"
+export SERVER_TOKEN="your-token"
+bash scripts/build_android.sh
+```
+
+The APK will be generated at `android-project/app/build/outputs/apk/release/app-release.apk`.
+
+#### 3. Install on device
+
+```shell
+# Install via adb (device must be connected with USB debugging enabled)
+adb install android-project/app/build/outputs/apk/release/app-release.apk
+
+# Or install debug build directly
+cd android-project && ./gradlew installDebug
+```
+
+#### 4. Sign for distribution
+
+To sign the release APK, generate a keystore and update `android-project/app/build.gradle`:
+
+```shell
+keytool -genkey -alias tsvitch -keyalg RSA -keypass yourpassword \
+  -keystore android-project/app/tsvitch.jks -storepass yourpassword -validity 100000
+```
+
+Then update the `signingConfigs.release` block in `android-project/app/build.gradle` with your keystore path and passwords.
 
 </details>
 

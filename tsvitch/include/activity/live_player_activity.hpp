@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <functional>
 
 #include <borealis/core/activity.hpp>
@@ -68,6 +69,8 @@ protected:
     // Download state
     std::string currentDownloadId;
     bool hasActiveDownload = false;
+
+    std::atomic<bool> destroyed{false};
 
 private:
    void getAdUrlFromServer(std::function<void(const std::string&)> callback = nullptr);

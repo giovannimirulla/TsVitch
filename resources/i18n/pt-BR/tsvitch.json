@@ -85,6 +85,7 @@
           "portuguese_br": "Português Brasileiro"
         },
         "opencc": "Converter automaticamente o chinês simplificado (reinício necessário)",
+        "tracking": "Compartilhar analises de uso anonimas",
         "keymap": {
           "header": "Estilo de mapeamento de teclas",
           "xbox": "Xbox",
@@ -124,7 +125,14 @@
         "proxy_success": "✓ Proxy funcionando corretamente",
         "proxy_failed": "✗ Proxy falhou - Código",
         "proxy_error": "✗ Erro no teste de proxy",
-        "vibration": "Teste de vibração"
+        "vibration": "Teste de vibração",
+        "iptv": "Testar IPTV",
+        "iptv_testing": "Testando conexão...",
+        "iptv_success": "✓ Conexão bem-sucedida!",
+        "iptv_failed": "✗ Conexão falhou",
+        "iptv_auth_failed": "✗ Falha na autenticação (credenciais inválidas)",
+        "iptv_parse_error": "✗ Falha ao analisar resposta do servidor",
+        "iptv_empty": "A URL está vazia"
       },
       "others": {
         "header": "Outros",
@@ -287,13 +295,11 @@
     "collection": "Favoritos",
     "subscription": "Inscrições",
     "anime": "Anime",
-    "series": "Séries",
     "refresh_history": "Atualizar histórico",
     "refresh_collection": "Atualizar favoritos",
     "refresh_subscription": "Atualizar inscrições",
     "refresh_later": "Atualizar Assistir Depois",
     "refresh_anime": "Atualizar anime",
-    "refresh_series": "Atualizar séries",
     "coin": "Moedas",
     "following": "Seguindo",
     "follower": "Seguidores",
@@ -311,7 +317,6 @@
     "p": "Partes",
     "ugc_season": "Playlist",
     "related": "Relacionados",
-    "series": "Séries",
     "recommend": "Recomendados",
     "uploaded": "Outros",
     "qr": "Escaneie o QR para assistir/compartilhar",

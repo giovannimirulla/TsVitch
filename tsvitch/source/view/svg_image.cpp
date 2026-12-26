@@ -89,6 +89,7 @@ void SVGImage::updateBitmap() {
 
     float width  = this->_width * brls::Application::windowScale;
     float height = this->_height * brls::Application::windowScale;
+    if (width <= 0 || height <= 0) return;  // Skip if dimensions not set yet
     auto bitmap  = this->document->renderToBitmap(width, height);
     bitmap.convertToRGBA();
     NVGcontext* vg = brls::Application::getNVGContext();

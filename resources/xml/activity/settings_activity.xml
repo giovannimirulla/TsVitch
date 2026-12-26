@@ -208,6 +208,11 @@
 
                                                         </brls:Box>
 
+                                                        <brls:RadioCell
+                                                                id="setting/iptv/test_button"
+                                                                title="@i18n/tsvitch/setting/tools/test/iptv"
+                                                                marginTop="20px" />
+
                                                 </brls:Box>
 
                                         </brls:Box>
@@ -351,6 +356,9 @@
 
                                                         <brls:BooleanCell
                                                                 id="setting/opencc" />
+
+                                                        <brls:BooleanCell
+                                                                id="setting/tracking" />
 
                                                         <SelectorCell
                                                                 id="setting/language" />

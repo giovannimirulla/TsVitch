@@ -19,6 +19,7 @@
 #include "activity/main_activity.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/dialog_helper.hpp"
+#include "utils/config_helper.hpp"
 #include "view/custom_button.hpp"
 #include "view/auto_tab_frame.hpp"
 #include "view/svg_image.hpp"
@@ -31,7 +32,10 @@ MainActivity::~MainActivity() { brls::Logger::debug("del MainActivity"); }
 
 void MainActivity::onContentAvailable() {
     brls::Logger::info("MainActivity::onContentAvailable() called");
-    
+
+    int iptvMode = ProgramConfig::instance().getSettingItem(SettingItem::IPTV_MODE, 0);
+    brls::Logger::info("MainActivity: IPTV_MODE = {}", iptvMode);
+
     // Controlla la connettività internet
     bool hasInternet = brls::Application::getPlatform()->hasEthernetConnection() || 
                       brls::Application::getPlatform()->hasWirelessConnection();

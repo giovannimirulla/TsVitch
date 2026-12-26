@@ -4,7 +4,7 @@ set(BOREALIS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/library/borealis)
 set(BOREALIS_LIBRARY ${BOREALIS_DIR}/library)
 
 # Include Platform common options
-# TsVitch only support PLATFORM_DESKTOP and PLATFORM_SWITCH
+# TsVitch supports: PLATFORM_DESKTOP, PLATFORM_SWITCH, PLATFORM_ANDROID, PLATFORM_IOS
 # example: cmake -B build -DPLATFORM_DESKTOP=ON
 include(${BOREALIS_LIBRARY}/cmake/commonOption.cmake)
 
@@ -30,23 +30,28 @@ option(DEBUG_SANITIZER "Turn on sanitizers (only available in debug build)" OFF)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/GoogleAnalytics.cmake)
 
 # Server URL
-option(SERVER_URL "URL del server" "")
-if (NOT DEFINED SERVER_URL OR "${SERVER_URL}" STREQUAL "")
-    message(FATAL_ERROR "SERVER_URL not defined")
-else()
+# NOTE: use set(... CACHE STRING ...) instead of option(), which only supports
+# boolean ON/OFF values. Using option() for a string coerces the cache entry to
+# BOOL and silently normalizes any non-"ON" default to the literal string "OFF",
+# which then gets embedded as -DSERVER_URL="OFF" and breaks DNS resolution at
+# runtime ("Could not resolve host: OFF").
+set(SERVER_URL "" CACHE STRING "URL del server")
+if (SERVER_URL)
     list(APPEND APP_PLATFORM_OPTION -DSERVER_URL="${SERVER_URL}")
+else()
+    message(WARNING "SERVER_URL not defined - backend features (user registration/check, ads, remote update API) will be disabled")
 endif()
 
 # Server Token
-option(SERVER_TOKEN "Token del server" "")
-if (NOT DEFINED SERVER_TOKEN OR "${SERVER_TOKEN}" STREQUAL "")
-    message(FATAL_ERROR "SERVER_TOKEN not defined")
-else()
+set(SERVER_TOKEN "" CACHE STRING "Token del server")
+if (SERVER_TOKEN)
     list(APPEND APP_PLATFORM_OPTION -DSERVER_TOKEN="${SERVER_TOKEN}")
+else()
+    message(WARNING "SERVER_TOKEN not defined - backend features will be disabled")
 endif()
 
 # Default M3U8 URL
-option(M3U8_URL "Default M3U8 URL" "")
+set(M3U8_URL "" CACHE STRING "Default M3U8 URL")
 if (M3U8_URL)
     list(APPEND APP_PLATFORM_OPTION -DM3U8_URL="${M3U8_URL}")
 endif ()
@@ -102,7 +107,7 @@ add_definitions(-DFONS_HASH_LUT_SIZE=4096)
 project(TsVitch)
 set(VERSION_MAJOR "0")
 set(VERSION_MINOR "3")
-set(VERSION_REVISION "1")
+set(VERSION_REVISION "2")
 if (NOT VERSION_BUILD)
     set(VERSION_BUILD "0")
 endif ()
@@ -143,9 +148,58 @@ elseif (PLATFORM_DESKTOP)
         list(APPEND APP_PLATFORM_LIB ${WebP_LIBRARY})
     endif ()
 
+    if (APPLE)
+        list(APPEND APP_PLATFORM_LIB "-framework CoreWLAN" "-framework SystemConfiguration")
+    endif ()
+
     if (MINGW)
         set(CMAKE_EXE_LINKER_FLAGS "-static-libgcc -static-libstdc++ -static" CACHE STRING "" FORCE)
     endif ()
+elseif (PLATFORM_ANDROID)
+    # Android: use precompiled libmpv .so files
+    # Download from: https://github.com/mpv-android/mpv-android/releases
+    # Place in: android-project/app/libs/${ANDROID_ABI}/
+    #
+    # ANDROID_PROJECT_LIBS_DIR and ANDROID_PROJECT_MPV_INCLUDE_DIR are set by the JNI CMakeLists.txt
+    # (android-project/app/jni/CMakeLists.txt) before calling add_subdirectory(tsvitch).
+    # This avoids path resolution issues with CMAKE_SOURCE_DIR when using symlinks.
+    if (DEFINED ANDROID_PROJECT_LIBS_DIR)
+        set(MPV_ANDROID_LIBS_DIR "${ANDROID_PROJECT_LIBS_DIR}/${ANDROID_ABI}")
+        set(MPV_ANDROID_INCLUDE_DIR "${ANDROID_PROJECT_MPV_INCLUDE_DIR}")
+    else ()
+        # Fallback for direct cmake invocation from TsVitch root
+        set(MPV_ANDROID_LIBS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android-project/app/libs/${ANDROID_ABI}")
+        set(MPV_ANDROID_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android-project/app/jni/mpv/include")
+    endif ()
+
+    message(STATUS "Android: using precompiled libmpv from ${MPV_ANDROID_LIBS_DIR}")
+    list(APPEND APP_PLATFORM_INCLUDE ${MPV_ANDROID_INCLUDE_DIR})
+
+    # Link precompiled mpv and ffmpeg shared libraries
+    foreach(mpv_lib mpv avcodec avformat avutil swresample swscale avfilter)
+        list(APPEND APP_PLATFORM_LIB "${MPV_ANDROID_LIBS_DIR}/lib${mpv_lib}.so")
+    endforeach()
+
+    # Android: use OpenGL ES rendering with system framebuffer (MPV_NO_FB)
+    # MPV_SW_RENDER causes heap corruption on Android due to mpv's internal buffer management
+    # MPV_NO_FB tells mpv to render directly to the system framebuffer via OpenGL ES
+    list(APPEND APP_PLATFORM_OPTION -DMPV_NO_FB)
+
+    # Android system libraries
+    list(APPEND APP_PLATFORM_LIB android log)
+
+    # OpenSSL for HTTPS support (compiled via scripts/build_openssl_android.sh)
+    # cpr is built without SSL, but we link OpenSSL directly to TsVitch
+    # and patch curl to use it via CURLOPT_CAINFO at runtime
+    if (DEFINED ANDROID_PROJECT_LIBS_DIR)
+        set(_ANDROID_OPENSSL_INCLUDE "${ANDROID_PROJECT_LIBS_DIR}/../jni/openssl/include")
+        list(APPEND APP_PLATFORM_INCLUDE ${_ANDROID_OPENSSL_INCLUDE})
+        list(APPEND APP_PLATFORM_LIB
+            "${ANDROID_PROJECT_LIBS_DIR}/${ANDROID_ABI}/libssl.so"
+            "${ANDROID_PROJECT_LIBS_DIR}/${ANDROID_ABI}/libcrypto.so"
+        )
+    endif()
+
 elseif (APP_PLATFORM_CUSTOM_LIBS)
     message(STATUS "Using custom libraries for mpv and webp")
     # If you want to manually specify dependencies:
@@ -162,8 +216,61 @@ else ()
     pkg_search_module(MPV REQUIRED mpv)
     message(STATUS "Found libmpv: ${MPV_VERSION} ${MPV_INCLUDE_DIRS} ${MPV_STATIC_LIBRARIES}")
     list(APPEND APP_PLATFORM_INCLUDE ${MPV_INCLUDE_DIRS})
-    list(APPEND APP_PLATFORM_LIB ${MPV_STATIC_LIBRARIES})
+    
+    # For deko3d: manually control linking to avoid EGL/glapi from Libs.private
+    if (USE_DEKO3D)
+        # Link only libmpv, not the GL/EGL stack from Libs.private
+        # Note: pkg-config's Libs.private includes EGL/glapi which conflict with deko3d
+        if (MPV_LIBRARIES)
+            list(APPEND APP_PLATFORM_LIB ${MPV_LIBRARIES})
+        else ()
+            # Fallback: use static mpv only (not the private libs with EGL)
+            list(APPEND APP_PLATFORM_LIB "-lmpv")
+        endif ()
+        if (PLATFORM_SWITCH)
+            list(APPEND APP_PLATFORM_LIB postproc EGL glapi GLESv2 drm_nouveau)
+        endif ()
+    else ()
+        # OpenGL: Use full linking including EGL/glapi from static libs
+        list(APPEND APP_PLATFORM_LIB ${MPV_STATIC_LIBRARIES})
+    endif ()
     link_directories(${MPV_LIBRARY_DIRS})
+    
+    # Additional dependencies for mpv 0.41.0 (libplacebo, lua, libuam)
+    pkg_search_module(LIBPLACEBO QUIET libplacebo)
+    if (LIBPLACEBO_FOUND)
+        message(STATUS "Found libplacebo: ${LIBPLACEBO_INCLUDE_DIRS} ${LIBPLACEBO_LIBRARIES}")
+        list(APPEND APP_PLATFORM_INCLUDE ${LIBPLACEBO_INCLUDE_DIRS})
+        list(APPEND APP_PLATFORM_LIB ${LIBPLACEBO_LIBRARIES})
+        link_directories(${LIBPLACEBO_LIBRARY_DIRS})
+    endif ()
+    
+    pkg_search_module(LUA QUIET lua51)
+    if (NOT LUA_FOUND)
+        pkg_search_module(LUA QUIET lua)
+    endif ()
+    if (LUA_FOUND)
+        message(STATUS "Found Lua: ${LUA_INCLUDE_DIRS} ${LUA_LIBRARIES}")
+        list(APPEND APP_PLATFORM_INCLUDE ${LUA_INCLUDE_DIRS})
+        list(APPEND APP_PLATFORM_LIB ${LUA_LIBRARIES})
+        link_directories(${LUA_LIBRARY_DIRS})
+    endif ()
+    
+    # libuam for deko3d shader compilation (required if mpv was built with deko3d)
+    # Try both pkg-config names: 'uam' (preferred) and 'libuam' (fallback)
+    pkg_search_module(UAM QUIET uam)
+    if (NOT UAM_FOUND)
+        pkg_search_module(UAM QUIET libuam)
+    endif ()
+    if (UAM_FOUND)
+        message(STATUS "Found libuam: ${UAM_INCLUDE_DIRS} ${UAM_LIBRARIES}")
+        list(APPEND APP_PLATFORM_INCLUDE ${UAM_INCLUDE_DIRS})
+        list(APPEND APP_PLATFORM_LIB ${UAM_LIBRARIES})
+        link_directories(${UAM_LIBRARY_DIRS})
+    else ()
+        message(STATUS "libuam not found (optional, only needed for mpv 0.41.0 with deko3d)")
+    endif ()
+    
     if (PLATFORM_IOS)
         list(APPEND APP_PLATFORM_LIB "-framework CoreMedia -framework CoreText -framework VideoToolbox")
     endif ()
@@ -339,5 +446,10 @@ endif ()
 target_include_directories(${PROJECT_NAME} PRIVATE tsvitch/include tsvitch/include/api ${APP_PLATFORM_INCLUDE})
 target_compile_definitions(${PROJECT_NAME} PRIVATE APP_NAME="${PROJECT_NAME}")
 target_compile_options(${PROJECT_NAME} PRIVATE -ffunction-sections -fdata-sections -Wunused-variable ${APP_PLATFORM_OPTION})
+if (NOT PLATFORM_ANDROID)
+    target_compile_options(${PROJECT_NAME} PRIVATE
+        $<$<CXX_COMPILER_ID:AppleClang,Clang>:-Wno-deprecated-literal-operator>
+    )
+endif ()
 target_link_libraries(${PROJECT_NAME} PRIVATE wiliwiliLibExtra borealis lunasvg pystring z ${APP_PLATFORM_LIB})
 target_link_options(${PROJECT_NAME} PRIVATE ${APP_PLATFORM_LINK_OPTION})

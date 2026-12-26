@@ -85,6 +85,7 @@
           "portuguese_br": "Portoghese Brasiliano"
         },
         "opencc": "Converti automaticamente il cinese semplificato (riavvio richiesto)",
+        "tracking": "Condividi statistiche d'uso anonime",
         "keymap": {
           "header": "Stile mappatura tasti",
           "xbox": "Xbox",
@@ -125,7 +126,14 @@
         "proxy_success": "✓ Proxy funziona correttamente",
         "proxy_failed": "✗ Proxy fallito - Codice",
         "proxy_error": "✗ Errore test proxy",
-        "vibration": "Test Vibrazione"
+        "vibration": "Test Vibrazione",
+        "iptv": "Testa IPTV",
+        "iptv_testing": "Verifica connessione...",
+        "iptv_success": "✓ Connessione riuscita!",
+        "iptv_failed": "✗ Connessione fallita",
+        "iptv_auth_failed": "✗ Autenticazione fallita (credenziali non valide)",
+        "iptv_parse_error": "✗ Impossibile analizzare la risposta del server",
+        "iptv_empty": "L'URL è vuoto"
       },
       "others": {
         "header": "Altri",
@@ -151,7 +159,10 @@
       "contrib_text": "TsVitch è un progetto open-source: contributi, segnalazioni di bug e suggerimenti sono benvenuti. Se ti piace il progetto e vuoi sostenerlo, valuta di diventare sponsor. Trovi tutte le informazioni e le modalità nel repository GitHub.",
       "contributors_header": "Contributori",
       "sponsors_header": "Sponsor",
-      "sponsor_qr": "Diventa Sponsor"
+      "sponsor_qr": "Diventa Sponsor",
+      "kofi_header": "Sostenitori Ko-fi",
+      "kofi_qr": "Sostienici su Ko-fi",
+      "support_header": "Sostieni il progetto"
     },
     "opensource": {
       "tab": "Opensource"
@@ -300,13 +311,11 @@
     "collection": "Preferiti",
     "subscription": "Abbonamenti",
     "anime": "Anime",
-    "series": "Serie",
     "refresh_history": "Aggiorna cronologia",
     "refresh_collection": "Aggiorna preferiti",
     "refresh_subscription": "Aggiorna abbonamenti",
     "refresh_later": "Aggiorna Guarda Più Tardi",
     "refresh_anime": "Aggiorna anime",
-    "refresh_series": "Aggiorna serie",
     "coin": "Monete",
     "following": "Seguiti",
     "follower": "Follower",
@@ -324,7 +333,6 @@
     "p": "Parti",
     "ugc_season": "Playlist",
     "related": "Correlati",
-    "series": "Serie",
     "recommend": "Consigliati",
     "uploaded": "Altri",
     "qr": "Scansiona il QR per guardare/condividere",
