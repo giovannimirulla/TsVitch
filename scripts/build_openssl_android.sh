@@ -10,15 +10,15 @@ set -e
 #   bash scripts/build_openssl_android.sh
 #
 # Prerequisites:
-#   - Android NDK r22+ at ~/Library/Android/sdk/ndk/22.1.7171670
+#   - Android NDK r22 (ANDROID_SDK_ROOT, default ~/Library/Android/sdk)
 #   - Internet access to download OpenSSL source
 
 OPENSSL_VERSION="3.3.2"
-OPENSSL_URL="https://www.openssl.org/source/openssl-${OPENSSL_VERSION}.tar.gz"
+OPENSSL_URL="https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz"
 
 PROJECT_PATH="$(cd "$(dirname "$0")/.." && pwd)"
 NDK_PATH="${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}/ndk/22.1.7171670"
-TOOLCHAIN="${NDK_PATH}/toolchains/llvm/prebuilt/darwin-x86_64"
+TOOLCHAIN="${NDK_PATH}/toolchains/llvm/prebuilt/$(uname -s | tr '[:upper:]' '[:lower:]')-x86_64"
 BUILD_DIR="/tmp/openssl-android-build"
 OUTPUT_LIBS="${PROJECT_PATH}/android-project/app/libs"
 OUTPUT_INCLUDE="${PROJECT_PATH}/android-project/app/jni/openssl/include"
@@ -46,7 +46,7 @@ cd "${BUILD_DIR}"
 
 if [ ! -f "openssl-${OPENSSL_VERSION}.tar.gz" ]; then
     echo "Downloading OpenSSL ${OPENSSL_VERSION}..."
-    curl -L -o "openssl-${OPENSSL_VERSION}.tar.gz" "${OPENSSL_URL}"
+    curl -fL --retry 3 -o "openssl-${OPENSSL_VERSION}.tar.gz" "${OPENSSL_URL}"
 fi
 
 if [ ! -d "openssl-${OPENSSL_VERSION}" ]; then
@@ -73,7 +73,7 @@ export PATH="${TOOLCHAIN}/bin:${PATH}"
     -fPIC
 
 echo "Building OpenSSL..."
-make -j$(sysctl -n hw.ncpu) build_sw
+make -j$(getconf _NPROCESSORS_ONLN) build_sw
 
 echo "Installing OpenSSL..."
 make install_sw

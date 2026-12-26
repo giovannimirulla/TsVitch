@@ -84,6 +84,11 @@ if [ "${MISSING_LIBS}" -eq 1 ]; then
 fi
 echo "  All required .so files found."
 
+# Without OpenSSL the app builds, but cannot open HTTPS addresses
+if [ ! -f "${ANDROID_PROJECT_PATH}/app/libs/arm64-v8a/libssl.so" ]; then
+    bash "${PROJECT_PATH}/scripts/build_openssl_android.sh"
+fi
+
 # ======== Create/update JNI symlinks ========
 
 echo ""
@@ -160,6 +165,10 @@ if grep -q "^M3U8_URL=" "${GRADLE_PROPS}" 2>/dev/null; then
 else
     echo "M3U8_URL=${M3U8_URL:-}" >> "${GRADLE_PROPS}"
 fi
+
+# gradle.properties is not in git: add what the project needs to build from a fresh clone
+grep -q "^android.useAndroidX=" "${GRADLE_PROPS}" || echo "android.useAndroidX=true" >> "${GRADLE_PROPS}"
+grep -q "^org.gradle.jvmargs=" "${GRADLE_PROPS}" || echo "org.gradle.jvmargs=-Xmx2048m" >> "${GRADLE_PROPS}"
 
 # Clean up backup files created by sed on macOS
 rm -f "${GRADLE_PROPS}.bak"
