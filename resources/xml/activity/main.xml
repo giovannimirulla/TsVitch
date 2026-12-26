@@ -10,7 +10,7 @@
                 id="main/tabFrame"
                 grow="1"
                 tabBackgroundColor="@theme/color/grey_1"
-                tabItemActiveTextColor="@theme/color/tsvitch"
+                tabItemActiveTextColor="@theme/color/on_tsvitch"
                 disableNavigationDown="true"
                 defaultTab="0"
                 sidebarPosition="left">
@@ -47,8 +47,7 @@
         <brls:Box
                 wireframe="false"
                 width="100"
-                paddingLeft="12"
-                axis="column"
+                                axis="column"
                 justifyContent="center"
                 alignItems="center"
                 positionType="absolute"
@@ -57,25 +56,27 @@
             <CustomButton
                     id="main/support"
                     focusable="true"
-                    highlightCornerRadius="50"
-                    cornerRadius="50"
+                    hideHighlightBackground="true"
+                    highlightCornerRadius="20"
+                    cornerRadius="16"
                     marginBottom="10"
                     wireframe="false">
                 <SVGImage
-                        width="48"
-                        height="48"
+                        width="44"
+                        height="44"
                         SVG="@res/svg/ico-support.svg"/>
             </CustomButton>
 
             <CustomButton
                     id="main/setting"
                     focusable="true"
-                    highlightCornerRadius="50"
-                    cornerRadius="50"
+                    hideHighlightBackground="true"
+                    highlightCornerRadius="20"
+                    cornerRadius="16"
                     wireframe="false">
                 <SVGImage
-                        width="48"
-                        height="48"
+                        width="44"
+                        height="44"
                         SVG="@res/svg/ico-setting.svg"/>
             </CustomButton>
         </brls:Box>

@@ -23,7 +23,8 @@ void MainActivity::setupButton(CustomButton* button, const std::string& icon, st
     });
     button->addGestureRecognizer(new brls::TapGestureRecognizer(button));
     auto* image = dynamic_cast<SVGImage*>(button->getChildren()[0]);
-    button->getFocusEvent()->subscribe([image, icon](bool focused) {
+    button->getFocusEvent()->subscribe([button, image, icon](bool focused) {
+        button->setBackgroundColor(focused ? brls::Application::getTheme()["color/tsvitch"] : nvgRGBA(0, 0, 0, 0));
         image->setImageFromSVGRes("svg/" + icon + (focused ? "-activate.svg" : ".svg"));
     });
     button->setCustomNavigation([this](brls::FocusDirection direction) -> brls::View* {

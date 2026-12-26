@@ -1,6 +1,6 @@
 <brls:Box
         wireframe="false"
-        highlightCornerRadius="8"
+        highlightCornerRadius="18"
         axis="column"
         width="auto"
         height="auto">
@@ -17,17 +17,17 @@
                         height="100%"
                         width="100%"
                         backgroundColor="@theme/color/grey_4"
-                        cornerRadius="4" />
+                        cornerRadius="14" />
 
                 <brls:Box
                         id="video/card/chno_box"
                         positionType="absolute"
                         positionBottom="8"
                         positionRight="8"
-                        paddingLeft="6"
-                        paddingRight="6"
-                        cornerRadius="4"
-                        backgroundColor="#000000A0">
+                        paddingLeft="8"
+                        paddingRight="8"
+                        cornerRadius="10"
+                        backgroundColor="#121619CC">
                         <brls:Label
                                 id="video/card/label/chno"
                                 textColor="#FFFFFF"
@@ -43,7 +43,7 @@
                         positionTop="10"
                         height="30"
                         width="30"
-                        SVG="@res/svg/ico-favorites-activate.svg" />
+                        SVG="@res/svg/ico-favorite-on.svg" />
         <brls:Box
                 margin="10"
                 axis="column">
@@ -61,19 +61,20 @@
                         alignItems="center">
                         <brls:Box
                                 id="video/card/hint"
-                                height="18"
+                                height="20"
                                 marginTop="2"
                                 shrink="0"
-                                backgroundColor="@theme/color/yellow_1"
-                                cornerRadius="4"
+                                backgroundColor="@theme/color/tint"
+                                cornerRadius="10"
                                 justifyContent="center"
                                 alignItems="center">
                                 <brls:Label
                                         id="video/card/label/group"
                                         fontSize="13"
-                                        margin="2"
+                                        marginLeft="8"
+                                        marginRight="8"
                                         horizontalAlign="center"
-                                        textColor="@theme/font/yellow_1" />
+                                        textColor="@theme/font/tint" />
                         </brls:Box>
                 </brls:Box>
         </brls:Box>

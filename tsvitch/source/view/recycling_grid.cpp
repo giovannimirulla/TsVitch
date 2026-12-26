@@ -35,7 +35,7 @@ void SkeletonCell::draw(NVGcontext* vg, float x, float y, float width, float hei
     NVGpaint paint = nvgLinearGradient(vg, x, y, x + width, y + height, a(background), a(end));
     nvgBeginPath(vg);
     nvgFillPaint(vg, paint);
-    nvgRoundedRect(vg, x, y, width, height, 6);
+    nvgRoundedRect(vg, x, y, width, height, 14);
     nvgFill(vg);
 }
 

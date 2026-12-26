@@ -8,7 +8,7 @@
                         id="setting/tabFrame"
                         grow="1"
                         tabBackgroundColor="@theme/color/grey_1"
-                        tabItemActiveTextColor="@theme/color/tsvitch"
+                        tabItemActiveTextColor="@theme/color/on_tsvitch"
                         defaultTab="0"
                         demandMode="false"
                         sidebarWidth="240"

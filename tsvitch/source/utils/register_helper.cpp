@@ -59,52 +59,72 @@ void Register::initCustomView() {
     brls::Application::registerXMLView("HomeDownloads", HomeDownloads::create);
 }
 
+// The palette of Almind: orange leads, cream and ink carry the content
+static const NVGcolor ORANGE       = nvgRGB(255, 98, 1);
+static const NVGcolor ORANGE_DARK  = nvgRGB(190, 62, 0);     // text on a light surface
+static const NVGcolor ORANGE_LIGHT = nvgRGB(255, 146, 77);  // text on a dark surface
+static const NVGcolor INK          = nvgRGB(18, 22, 25);
+static const NVGcolor CREAM        = nvgRGB(255, 248, 236);
+static const NVGcolor WHITE        = nvgRGB(255, 255, 255);
+
+struct ThemeColor {
+    const char* name;
+    NVGcolor light, dark;
+};
+
 void Register::initCustomTheme() {
-    brls::Theme::getLightTheme().addColor("color/grey_1", nvgRGB(245, 246, 247));
-    brls::Theme::getDarkTheme().addColor("color/grey_1", nvgRGB(51, 52, 53));
-
-    brls::Theme::getLightTheme().addColor("color/grey_2", nvgRGB(245, 245, 245));
-    brls::Theme::getDarkTheme().addColor("color/grey_2", nvgRGB(51, 53, 55));
-
-    brls::Theme::getLightTheme().addColor("color/grey_3", nvgRGBA(200, 200, 200, 16));
-    brls::Theme::getDarkTheme().addColor("color/grey_3", nvgRGBA(160, 160, 160, 160));
-
-    brls::Theme::getLightTheme().addColor("color/grey_4", nvgRGBA(48, 48, 48, 10));
-    brls::Theme::getDarkTheme().addColor("color/grey_4", nvgRGBA(48, 48, 48, 10));
-
-    brls::Theme::getLightTheme().addColor("font/grey", nvgRGB(148, 153, 160));
-    brls::Theme::getDarkTheme().addColor("font/grey", nvgRGB(148, 153, 160));
-
-    brls::Theme::getLightTheme().addColor("color/yellow_1", nvgRGB(253, 246, 230));
-    brls::Theme::getDarkTheme().addColor("color/yellow_1", nvgRGB(46, 33, 17));
-
-    brls::Theme::getLightTheme().addColor("font/yellow_1", nvgRGB(217, 118, 7));
-    brls::Theme::getDarkTheme().addColor("font/yellow_1", nvgRGB(217, 118, 7));
-
-    brls::Theme::getLightTheme().addColor("color/tsvitch", nvgRGB(255, 145, 0));
-    brls::Theme::getDarkTheme().addColor("color/tsvitch", nvgRGB(255, 145, 0));
-
-    brls::Theme::getLightTheme().addColor("color/link", nvgRGB(102, 147, 182));
-    brls::Theme::getDarkTheme().addColor("color/link", nvgRGB(102, 147, 182));
-
-    brls::Theme::getLightTheme().addColor("color/line", nvgRGB(208, 208, 208));
-    brls::Theme::getDarkTheme().addColor("color/line", nvgRGB(100, 100, 100));
-
-    brls::Theme::getLightTheme().addColor("color/pink_1", nvgRGB(252, 237, 241));
-    brls::Theme::getDarkTheme().addColor("color/pink_1", nvgRGB(44, 27, 34));
-
-    brls::Theme::getLightTheme().addColor("color/tip/red", nvgRGB(250, 88, 87));
-    brls::Theme::getDarkTheme().addColor("color/tip/red", nvgRGB(211, 63, 64));
-
-    brls::Theme::getLightTheme().addColor("color/white", nvgRGB(255, 255, 255));
-    brls::Theme::getDarkTheme().addColor("color/white", nvgRGBA(255, 255, 255, 180));
-
-    brls::Theme::getLightTheme().addColor("captioned_image/caption", nvgRGB(2, 176, 183));
-    brls::Theme::getDarkTheme().addColor("captioned_image/caption", nvgRGB(51, 186, 227));
+    static const ThemeColor colors[] = {
+        // Ours
+        {"color/tsvitch", ORANGE, ORANGE},
+        {"color/on_tsvitch", WHITE, WHITE},
+        {"color/ink", INK, INK},
+        {"color/grey_1", WHITE, nvgRGB(30, 36, 41)},  // surface of buttons, cards and side bars
+        {"color/grey_3", nvgRGBA(18, 22, 25, 14), nvgRGBA(255, 255, 255, 24)},
+        {"color/grey_4", nvgRGBA(18, 22, 25, 14), nvgRGBA(255, 255, 255, 14)},
+        {"color/line", nvgRGB(234, 223, 207), nvgRGB(49, 58, 65)},
+        {"color/tint", nvgRGB(255, 230, 214), nvgRGB(64, 36, 20)},
+        {"color/link", ORANGE_DARK, ORANGE_LIGHT},
+        {"color/tip/red", nvgRGB(250, 88, 87), nvgRGB(211, 63, 64)},
+        {"font/tint", ORANGE_DARK, ORANGE_LIGHT},
+        {"font/grey", nvgRGB(106, 113, 119), nvgRGB(154, 163, 170)},
+        {"captioned_image/caption", ORANGE_DARK, ORANGE_LIGHT},
+        // Borealis
+        {"brls/clear", CREAM, INK},
+        {"brls/background", CREAM, INK},
+        {"brls/text", INK, CREAM},
+        {"brls/text_disabled", nvgRGB(122, 129, 135), nvgRGB(122, 131, 138)},
+        {"brls/click_pulse", nvgRGBA(255, 98, 1, 38), nvgRGBA(255, 98, 1, 56)},
+        {"brls/accent", ORANGE_DARK, ORANGE_LIGHT},
+        {"brls/highlight/background", WHITE, nvgRGB(38, 45, 51)},
+        {"brls/highlight/color1", ORANGE, ORANGE},
+        {"brls/highlight/color2", nvgRGB(255, 176, 120), nvgRGB(255, 176, 120)},
+        {"brls/applet_frame/separator", nvgRGB(234, 223, 207), nvgRGB(49, 58, 65)},
+        {"brls/sidebar/background", WHITE, nvgRGB(30, 36, 41)},
+        {"brls/sidebar/active_item", ORANGE, ORANGE},
+        {"brls/sidebar/separator", nvgRGB(234, 223, 207), nvgRGB(49, 58, 65)},
+        {"brls/header/border", nvgRGB(234, 223, 207), nvgRGB(49, 58, 65)},
+        {"brls/header/rectangle", ORANGE, ORANGE},
+        {"brls/header/subtitle", nvgRGB(106, 113, 119), nvgRGB(154, 163, 170)},
+        {"brls/button/primary_enabled_background", ORANGE, ORANGE},
+        {"brls/button/primary_enabled_text", INK, INK},
+        {"brls/button/default_enabled_background", WHITE, nvgRGB(38, 45, 51)},
+        {"brls/button/default_disabled_background", WHITE, nvgRGB(38, 45, 51)},
+        {"brls/button/highlight_enabled_text", ORANGE_DARK, ORANGE_LIGHT},
+        {"brls/button/highlight_disabled_text", ORANGE_DARK, ORANGE_LIGHT},
+        {"brls/list/listItem_value_color", ORANGE_DARK, ORANGE_LIGHT},
+        {"brls/slider/line_filled", ORANGE, ORANGE},
+        {"brls/spinner/bar_color", nvgRGBA(255, 98, 1, 110), nvgRGBA(255, 98, 1, 140)},
+    };
+    for (const auto& color : colors) {
+        brls::Theme::getLightTheme().addColor(color.name, color.light);
+        brls::Theme::getDarkTheme().addColor(color.name, color.dark);
+    }
 }
 
 void Register::initCustomStyle() {
     brls::getStyle().addMetric("brls/animations/highlight", 200);
+    brls::getStyle().addMetric("brls/highlight/corner_radius", 12);
+    brls::getStyle().addMetric("brls/button/corner_radius", 24);
 
     if (brls::Application::ORIGINAL_WINDOW_HEIGHT == 544) {
         brls::getStyle().addMetric("tsvitch/grid/span/5", 4);

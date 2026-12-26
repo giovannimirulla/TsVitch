@@ -20,11 +20,11 @@
                 justifyContent="center"
                 alignItems="flexEnd"
                 marginBottom="@style/tsvitch/margin/20">
-            <brls:Label
-                    fontSize="60"
-                    marginRight="10"
-                    lineHeight="1"
-                    text="TsVitch"/>
+            <SVGImage
+                    width="330"
+                    height="85"
+                    marginRight="14"
+                    SVG="@res/svg/logo.svg"/>
             <brls:Label
                     id="setting/about/version"
                     marginRight="20"
@@ -62,7 +62,7 @@
                 marginLeft="20"
                 marginBottom="@style/tsvitch/margin/20">
             <brls:Label
-                    textColor="#6693B6"
+                    textColor="@theme/color/link"
                     text="@i18n/tsvitch/github"/>
             <QRImage
                     width="60"

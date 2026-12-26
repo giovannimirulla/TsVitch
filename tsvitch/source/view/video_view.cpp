@@ -995,7 +995,7 @@ void VideoView::setFavoriteIcon(bool fs) {
     if (!btnFavoriteIcon) return;
     brls::Logger::debug("Set favorite icon: {}", fs);
     if (fs) {
-        btnFavoriteIcon->setImageFromSVGRes("svg/ico-favorites-activate.svg");
+        btnFavoriteIcon->setImageFromSVGRes("svg/ico-favorite-on.svg");
     } else {
         btnFavoriteIcon->setImageFromSVGRes("svg/ico-favorites.svg");
     }

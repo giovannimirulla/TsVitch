@@ -25,6 +25,8 @@
 
     <brls:Label
             id="title"
+            marginLeft="4"
+            marginRight="16"
             grow="1"
             width="auto"
             height="auto"

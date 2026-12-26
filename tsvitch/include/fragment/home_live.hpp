@@ -27,6 +27,7 @@ private:
     enum class Page { HUB, CHANNELS, EPISODES };
 
     void onSourceChanged();
+    void setChannelActions(bool available);
     void showHub();
     void showChannels(int contentType);
     void load(bool forceRefresh);

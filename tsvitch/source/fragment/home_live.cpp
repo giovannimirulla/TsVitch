@@ -16,6 +16,7 @@
 #include "utils/stream_helper.hpp"
 #include "view/channel_data_source.hpp"
 #include "view/custom_button.hpp"
+#include "view/svg_image.hpp"
 
 using namespace brls::literals;
 
@@ -24,7 +25,12 @@ static constexpr long long M3U_REFRESH_SECONDS = 15 * 60;
 
 class GroupCell : public RecyclingGridItem {
 public:
-    GroupCell() { this->inflateFromXMLRes("xml/views/group_channel_dynamic.xml"); }
+    GroupCell() {
+        this->inflateFromXMLRes("xml/views/group_channel_dynamic.xml");
+        this->setCornerRadius(22);
+        this->setHighlightCornerRadius(24);
+        this->setHideHighlightBackground(true);  // it would cover the fill of the selected one
+    }
 
     void setData(const std::string& name, bool selected) {
         title->setText(name.empty() ? "tsvitch/home/live/no_group"_i18n : name);
@@ -32,7 +38,9 @@ public:
     }
 
     void setSelected(bool selected) {
-        title->setTextColor(brls::Application::getTheme()[selected ? "color/tsvitch" : "brls/text"]);
+        auto theme = brls::Application::getTheme();
+        title->setTextColor(theme[selected ? "color/on_tsvitch" : "brls/text"]);
+        this->setBackgroundColor(selected ? theme["color/tsvitch"] : nvgRGBA(0, 0, 0, 0));
     }
 
     void prepareForReuse() override { setData(" ", false); }
@@ -80,6 +88,20 @@ HomeLive::HomeLive() {
         });
         view->addGestureRecognizer(new brls::TapGestureRecognizer(view));
     };
+    // The focused section is filled with the main colour
+    auto fillOnFocus = [](CustomButton* button, const std::string& icon) {
+        auto* image = dynamic_cast<SVGImage*>(button->getChildren()[0]);
+        auto* label = dynamic_cast<brls::Label*>(button->getChildren()[1]);
+        button->getFocusEvent()->subscribe([button, image, label, icon](bool focused) {
+            auto theme = brls::Application::getTheme();
+            button->setBackgroundColor(theme[focused ? "color/tsvitch" : "color/grey_1"]);
+            label->setTextColor(theme[focused ? "color/on_tsvitch" : "brls/text"]);
+            image->setImageFromSVGRes("svg/" + icon + (focused ? "-activate.svg" : ".svg"));
+        });
+    };
+    fillOnFocus(hubLive, "ico-hub-live");
+    fillOnFocus(hubMovies, "ico-hub-movies");
+    fillOnFocus(hubSeries, "ico-hub-series");
     onClick(hubLive, [this]() { this->showChannels(tsvitch::CONTENT_LIVE); });
     onClick(hubMovies, [this]() { this->showChannels(tsvitch::CONTENT_MOVIE); });
     onClick(hubSeries, [this]() { this->showChannels(tsvitch::CONTENT_SERIES); });
@@ -159,6 +181,11 @@ bool HomeLive::isCurrent(const std::weak_ptr<int>& request, int id) {
     return current && *current == id;
 }
 
+// Search, favorites and downloads have no meaning in the page that only offers the three sections
+void HomeLive::setChannelActions(bool available) {
+    for (auto button : {brls::BUTTON_Y, brls::BUTTON_X, brls::BUTTON_RT}) this->setActionAvailable(button, available);
+}
+
 void HomeLive::showHub() {
     beginRequest();
     page      = Page::HUB;
@@ -166,6 +193,11 @@ void HomeLive::showHub() {
     for (brls::View* view : std::initializer_list<brls::View*>{leftColumn, recyclingGrid, searchField, refreshButton})
         view->setVisibility(brls::Visibility::GONE);
     contentHub->setVisibility(brls::Visibility::VISIBLE);
+    // Borealis can still give the focus to the visible children of a hidden box
+    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries}) button->setVisibility(brls::Visibility::VISIBLE);
+    backButton->setVisibility(brls::Visibility::GONE);
+    groupGrid->setVisibility(brls::Visibility::GONE);
+    setChannelActions(false);
 
     // Take the focus only if it was inside this page
     for (brls::View* view = brls::Application::getCurrentFocus(); view; view = view->getParent()) {
@@ -185,6 +217,8 @@ void HomeLive::showChannels(int type) {
     searching   = false;
 
     contentHub->setVisibility(brls::Visibility::GONE);
+    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries}) button->setVisibility(brls::Visibility::GONE);
+    setChannelActions(true);
     for (brls::View* view : std::initializer_list<brls::View*>{leftColumn, recyclingGrid, searchField, refreshButton})
         view->setVisibility(brls::Visibility::VISIBLE);
     updateLabels();

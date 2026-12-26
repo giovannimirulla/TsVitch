@@ -2,18 +2,25 @@
         width="auto"
         height="auto"
         axis="column"
-        alignItems="center">
+        alignItems="center"
+        paddingTop="24"
+        paddingBottom="24"
+        paddingLeft="30"
+        paddingRight="30"
+        cornerRadius="28"
+        backgroundColor="@theme/color/tsvitch">
 
     <brls:Label
             id="support/title"
-            fontSize="26"
+            fontSize="32"
             horizontalAlign="center"
             marginBottom="14"
-            textColor="@theme/color/tsvitch"
+            textColor="@theme/color/on_tsvitch"
             text="@i18n/tsvitch/support/title"/>
 
     <brls:Label
             fontSize="18"
+            textColor="@theme/color/ink"
             horizontalAlign="center"
             marginBottom="24"
             text="@i18n/tsvitch/support/message"/>
@@ -28,11 +35,12 @@
             <QRImage
                     width="170"
                     height="170"
-                    cornerRadius="6"
+                    cornerRadius="14"
                     QRContent="https://ko-fi.com/giovannimirulla"/>
             <brls:Label
                     marginTop="10"
                     fontSize="17"
+                    textColor="@theme/color/ink"
                     text="ko-fi.com/giovannimirulla"/>
         </brls:Box>
         <brls:Box
@@ -42,11 +50,12 @@
             <QRImage
                     width="170"
                     height="170"
-                    cornerRadius="6"
+                    cornerRadius="14"
                     QRContent="https://github.com/sponsors/giovannimirulla"/>
             <brls:Label
                     marginTop="10"
                     fontSize="17"
+                    textColor="@theme/color/ink"
                     text="GitHub Sponsors"/>
         </brls:Box>
     </brls:Box>

@@ -20,10 +20,10 @@
 </div>
 <br>
 <p align="center">
-<img src="docs/images/screenshot-NX.png" alt="screenshot">
+<img src="docs/images/home-light.png" alt="Home page, light theme">
 </p>
 <p align="center">
-<img src="docs/images/screenshot-macOS.png" alt="screenshot">
+<img src="docs/images/home-dark.png" alt="Home page, dark theme">
 </p>
 
 

@@ -37,7 +37,7 @@ static bool canOpenBrowser() {
 
 static brls::Dialog* createDialog() {
     auto* container = new brls::Box(brls::Axis::COLUMN);
-    container->setPadding(30, 40, 30, 40);
+    container->setPadding(20, 20, 20, 20);
     container->addView(new SupportView());
     auto* dialog = new brls::Dialog(container);
     if (canOpenBrowser())

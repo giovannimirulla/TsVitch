@@ -4,8 +4,8 @@
         axis="row"
         paddingLeft="12"
         paddingRight="20"
-        cornerRadius="6"
-        highlightCornerRadius="8"
+        cornerRadius="18"
+        highlightCornerRadius="20"
         backgroundColor="@theme/color/grey_1"
         alignItems="center">
 
@@ -14,7 +14,7 @@
             width="120"
             height="76"
             marginRight="16"
-            cornerRadius="4"
+            cornerRadius="12"
             backgroundColor="@theme/color/grey_4"
             scalingType="fit" />
 

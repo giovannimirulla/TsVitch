@@ -16,8 +16,8 @@
       }
     </style>
     <linearGradient id="linear-gradient" x1="-5226" y1="0" x2="-5226" y2="500" gradientTransform="translate(-4976 499) rotate(-180)" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff9100"/>
-      <stop offset="1" stop-color="#ffa80a"/>
+      <stop offset="0" stop-color="#ff6201"/>
+      <stop offset="1" stop-color="#ff6201"/>
     </linearGradient>
   </defs>
   <rect class="st0" width="500" height="500"/>

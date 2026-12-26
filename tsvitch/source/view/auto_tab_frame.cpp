@@ -492,6 +492,7 @@ const std::string autoSidebarItemXML = R"xml(
         width="auto"
         direction="rightToLeft"
         height="auto"
+        highlightCornerRadius="20"
         focusable="true" >
 
         <brls:Box
@@ -502,9 +503,10 @@ const std::string autoSidebarItemXML = R"xml(
             justifyContent="center"
             alignItems="center"
             axis="column"
-            marginTop="@style/brls/sidebar/item_accent_margin_top_bottom"
-            marginBottom="@style/brls/sidebar/item_accent_margin_top_bottom"
-            marginRight="@style/brls/sidebar/item_accent_margin_sides"
+            margin="6"
+            paddingTop="10"
+            paddingBottom="5"
+            cornerRadius="16"
             id="autoSidebar/item_label_box">
 
             <SVGImage
@@ -541,7 +543,7 @@ const std::string autoSidebarItemXML = R"xml(
             id="autoSidebar/item_accent"
             width="@style/brls/sidebar/item_accent_rect_width"
             height="auto"
-            visibility="invisible"
+            visibility="gone"
             marginTop="@style/brls/sidebar/item_accent_margin_top_bottom"
             marginBottom="@style/brls/sidebar/item_accent_margin_top_bottom"
             marginLeft="@style/brls/sidebar/item_accent_margin_sides"
@@ -620,6 +622,7 @@ const std::string autoSidebarItemInlineXML = R"xml(
     width="auto"
     height="auto"
     direction="rightToLeft"
+    highlightCornerRadius="26"
     focusable="true" >
 
     <brls:Box
@@ -630,10 +633,12 @@ const std::string autoSidebarItemInlineXML = R"xml(
         alignItems="center"
         justifyContent="flexEnd"
         axis="row"
-        marginLeft="@style/brls/sidebar/item_accent_margin_sides"
-        marginTop="@style/brls/sidebar/item_accent_margin_top_bottom"
-        marginBottom="@style/brls/sidebar/item_accent_margin_top_bottom"
-        marginRight="@style/brls/sidebar/item_accent_margin_sides"
+        margin="4"
+        paddingTop="7"
+        paddingBottom="7"
+        paddingLeft="16"
+        paddingRight="14"
+        cornerRadius="24"
         id="autoSidebar/item_label_box">
 
         <brls:Label
@@ -653,8 +658,8 @@ const std::string autoSidebarItemInlineXML = R"xml(
             wireframe="false"
             id="autoSidebar/item_icon"
             shrink="0"
-            width="34"
-            height="34"/>
+            width="30"
+            height="30"/>
 
     </brls:Box>
 
@@ -662,7 +667,7 @@ const std::string autoSidebarItemInlineXML = R"xml(
         id="autoSidebar/item_accent"
         width="@style/brls/sidebar/item_accent_rect_width"
         height="auto"
-        visibility="invisible"
+        visibility="gone"
         marginTop="@style/brls/sidebar/item_accent_margin_top_bottom"
         marginBottom="@style/brls/sidebar/item_accent_margin_top_bottom"
         marginLeft="@style/brls/sidebar/item_accent_margin_sides"
@@ -756,7 +761,7 @@ void AutoSidebarItem::setActive(bool active) {
     if (active) {
         this->activeEvent.fire(this);
         if (this->tabStyle == AutoTabBarStyle::ACCENT || this->tabStyle == AutoTabBarStyle::INLINE)
-            this->accent->setVisibility(brls::Visibility::VISIBLE);
+            this->icon_box->setBackgroundColor(theme["color/tsvitch"]);
         else if (this->tabStyle == AutoTabBarStyle::PLAIN) {
             this->setBackgroundColor(this->tabItemActiveBackgroundColor);
         }
@@ -771,7 +776,7 @@ void AutoSidebarItem::setActive(bool active) {
         }
     } else {
         if (this->tabStyle == AutoTabBarStyle::ACCENT || this->tabStyle == AutoTabBarStyle::INLINE)
-            this->accent->setVisibility(brls::Visibility::INVISIBLE);
+            this->icon_box->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
         else if (this->tabStyle == AutoTabBarStyle::PLAIN) {
             this->setBackgroundColor(this->tabItemBackgroundColor);
         }

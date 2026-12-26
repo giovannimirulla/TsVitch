@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### ✨ New
 
+- **New look**: orange, cream and ink palette, new home page, rounder cards and buttons, new icon on every platform.
 - **Xtream Codes redesigned**: choose between live TV, movies and series, browse seasons and episodes, search and refresh (thanks to ratk).
 - **TV guide**: what is on now and next while watching a channel, from Xtream or from the XMLTV guide of the playlist, also compressed (idea from rtk19).
 - **Audio track and subtitle selection** in the player settings (idea from YusufGuntekin95).
@@ -29,6 +30,9 @@ All notable changes to this project will be documented in this file.
 - The update notice is no longer shown when the installed version is already the latest.
 - Changing source, account or tab while a list is loading no longer mixes channels or crashes.
 - The app works when its server cannot be reached.
+- In the settings the focus no longer ends on hidden entries, and the player shows which audio track is active.
+- Playlists could fail to load on some systems because of a malformed request.
+- The Android app has the icon of TsVitch.
 - Channel logos on Switch, icons and colours in the dark theme, texts not translated.
 
 ### 🔒 Privacy
