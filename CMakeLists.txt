@@ -228,7 +228,12 @@ else ()
             list(APPEND APP_PLATFORM_LIB "-lmpv")
         endif ()
         if (PLATFORM_SWITCH)
-            list(APPEND APP_PLATFORM_LIB postproc EGL glapi GLESv2 drm_nouveau)
+            # Only some builds of ffmpeg come with libpostproc
+            pkg_search_module(POSTPROC QUIET libpostproc)
+            if (POSTPROC_FOUND)
+                list(APPEND APP_PLATFORM_LIB postproc)
+            endif ()
+            list(APPEND APP_PLATFORM_LIB EGL glapi GLESv2 drm_nouveau)
         endif ()
     else ()
         # OpenGL: Use full linking including EGL/glapi from static libs
