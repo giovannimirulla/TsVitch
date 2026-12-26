@@ -31,8 +31,10 @@
 #ifdef __SWITCH__
     #include <switch.h>
 #else
+#ifndef _WIN32
     #include <sys/statvfs.h>
     #include <sys/socket.h>
+#endif
 #endif
 
 static std::string getVideoExtensionFromUrl(const std::string& url) {
@@ -1302,6 +1304,36 @@ void DownloadManager::downloadWorker(const std::string& id) {
                 return;
             }
         }
+ #elif _WIN32
+    
+	ULARGE_INTEGER freeBytesAvailable;
+    ULARGE_INTEGER totalNumberOfBytes;
+    ULARGE_INTEGER totalNumberOfFreeBytes;
+
+    if (GetDiskFreeSpaceExA(downloadDir.c_str(),
+                            &freeBytesAvailable,
+                            &totalNumberOfBytes,
+                            &totalNumberOfFreeBytes)) {
+        uint64_t freeSpace = freeBytesAvailable.QuadPart;
+        brls::Logger::info("DownloadManager: Available space: {} bytes, needed: {} bytes",
+                          freeSpace, contentLength);
+
+        if (freeSpace < static_cast<uint64_t>(contentLength) + (100 * 1024 * 1024)) {
+            brls::Logger::error("DownloadManager: Insufficient space - need {} bytes, have {} bytes",
+                              contentLength, freeSpace);
+            {
+                std::lock_guard<std::mutex> lock(downloadsMutex);
+                auto it = findDownload(id);
+                if (it != downloads.end()) {
+                    it->status = DownloadStatus::FAILED;
+                    it->error = "Insufficient storage space";
+                }
+            }
+            if (headers) curl_slist_free_all(headers);
+            curl_easy_cleanup(curl);
+            return;
+        }
+    }
 #else
         // Other platforms: use statvfs
         struct statvfs stat;

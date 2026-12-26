@@ -351,7 +351,15 @@ if (PLATFORM_DESKTOP)
         add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}.data)
     endif ()
 
-    if (APPLE)
+    if (MINGW)
+        # Copy the DLLs needed at runtime next to the executable
+        add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND}
+                "-DTARGET_FILE=$<TARGET_FILE:${PROJECT_NAME}>"
+                "-DOUTPUT_DIR=$<TARGET_FILE_DIR:${PROJECT_NAME}>"
+                "-DSEARCH_DIR=${CMAKE_PREFIX_PATH}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mingw_copy_dlls.cmake")
+    elseif (APPLE)
         if (MAC_DOWNLOAD_DYLIB)
             set(bundle_args1 "-nb")
             set(bundle_args2 "${CMAKE_BINARY_DIR}/deps/lib")

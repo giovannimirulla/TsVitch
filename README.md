@@ -88,6 +88,15 @@ Currently TsVitch is supported on macOS and Android.
 
 <details>
 
+#### Windows (MinGW)
+
+```shell
+# MSYS2: install mpv, curl and webp for the target you want
+
+cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON
+cmake --build build
+```
+
 #### macOS
 
 ```shell
