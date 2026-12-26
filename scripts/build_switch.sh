@@ -413,19 +413,16 @@ if [ -f ".env" ]; then
     export $(grep -v '^#' .env | xargs)
 fi
 
-# Validate required environment variables
+# Without these the app works the same, but the features that need them are left out
 for var in GA_ID GA_KEY SERVER_URL SERVER_TOKEN M3U8_URL; do
     if [ -z "${!var}" ]; then
-        echo "❌ Missing environment variable: $var"
-        echo "   Please create a .env file with the required variables"
-        exit 1
+        echo "ℹ️  $var is not set (environment or .env file)"
     fi
 done
+ANALYTICS="OFF"
+[ -n "$GA_ID" ] && [ -n "$GA_KEY" ] && ANALYTICS="ON"
 
 # Build environment flags
-GITHUB_TOKEN_FLAG=""
-[ -n "$GITHUB_TOKEN" ] && GITHUB_TOKEN_FLAG="-DGITHUB_TOKEN=\"${GITHUB_TOKEN}\""
-
 UNITY_BUILD_FLAG="-DBRLS_UNITY_BUILD=OFF"
 [ "${ENABLE_UNITY_BUILD}" = "true" ] && UNITY_BUILD_FLAG="-DBRLS_UNITY_BUILD=ON"
 
@@ -448,12 +445,11 @@ cmake -B ${BUILD_DIR} \
   -DUSE_DEKO3D=${USE_DEKO3D} \
   ${UNITY_BUILD_FLAG} \
   -DCMAKE_UNITY_BUILD_BATCH_SIZE=16 \
-  -DANALYTICS=ON \
+  -DANALYTICS=${ANALYTICS} \
   -DANALYTICS_ID="${GA_ID}" \
   -DANALYTICS_KEY="${GA_KEY}" \
   -DSERVER_URL="${SERVER_URL}" \
   -DSERVER_TOKEN="${SERVER_TOKEN}" \
-  -DM3U8_URL="${M3U8_URL}" \
-  ${GITHUB_TOKEN_FLAG}
+  -DM3U8_URL="${M3U8_URL}"
 
 make -C ${BUILD_DIR} TsVitch.nro -j$(cpu_cores)

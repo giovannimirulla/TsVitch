@@ -24,3 +24,47 @@ jobs:
 
       - name: Verify project metadata
         run: bash scripts/verify_project.sh
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libssl-dev
+      - name: Build and run
+        run: |
+          cmake -B build-tests tests
+          cmake --build build-tests -j$(nproc)
+          ctest --test-dir build-tests --output-on-failure --timeout 120
+
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libmpv-dev libwebp-dev libcurl4-openssl-dev libssl-dev \
+            libdbus-1-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev \
+            libwayland-dev libxkbcommon-dev wayland-protocols extra-cmake-modules
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON
+          cmake --build build
+
+  build-switch:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      # OpenGL with prebuilt libraries: quick enough for every change. Releases use build.yaml (deko3d).
+      - name: Build
+        run: bash scripts/build_switch.sh --renderer opengl --mpv-version 0.36.0 --builtin-nsp off
