@@ -194,7 +194,8 @@ void HomeLive::showHub() {
         view->setVisibility(brls::Visibility::GONE);
     contentHub->setVisibility(brls::Visibility::VISIBLE);
     // Borealis can still give the focus to the visible children of a hidden box
-    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries}) button->setVisibility(brls::Visibility::VISIBLE);
+    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries})
+        button->setVisibility(brls::Visibility::VISIBLE);
     backButton->setVisibility(brls::Visibility::GONE);
     groupGrid->setVisibility(brls::Visibility::GONE);
     setChannelActions(false);
@@ -217,7 +218,8 @@ void HomeLive::showChannels(int type) {
     searching   = false;
 
     contentHub->setVisibility(brls::Visibility::GONE);
-    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries}) button->setVisibility(brls::Visibility::GONE);
+    for (brls::View* button : std::initializer_list<brls::View*>{hubLive, hubMovies, hubSeries})
+        button->setVisibility(brls::Visibility::GONE);
     setChannelActions(true);
     for (brls::View* view : std::initializer_list<brls::View*>{leftColumn, recyclingGrid, searchField, refreshButton})
         view->setVisibility(brls::Visibility::VISIBLE);
@@ -334,6 +336,10 @@ void HomeLive::showItems() {
     groupGrid->setDefaultCellFocus(selected);
     groupGrid->setDataSource(new GroupDataSource(groups, [this](size_t index) { this->selectGroup(index); }));
     selectGroup(selected);
+
+    // The focus waited on "back" while loading: there, pressing A again would leave the page
+    if (brls::Application::getCurrentFocus() == backButton.getView() && !items().empty())
+        brls::Application::giveFocus(groups.size() > 1 ? groupGrid.getView() : recyclingGrid.getView());
 }
 
 void HomeLive::selectGroup(size_t index) {
@@ -466,8 +472,8 @@ void HomeLive::goBack() {
     if (searching) {
         cancelSearch();
     } else if (page == Page::EPISODES) {
-        showChannels(tsvitch::CONTENT_SERIES);
         brls::Application::giveFocus(backButton);
+        showChannels(tsvitch::CONTENT_SERIES);
     } else if (page == Page::CHANNELS && tsvitch::isXtreamMode()) {
         showHub();
     } else {
