@@ -123,9 +123,9 @@
         "proxy": "Test proxy",
         "proxy_none": "No proxy configured",
         "proxy_testing": "Testing proxy",
-        "proxy_success": "✓ Proxy working correctly",
-        "proxy_failed": "✗ Proxy failed - Code",
-        "proxy_error": "✗ Proxy test error",
+        "proxy_success": "Proxy working correctly",
+        "proxy_failed": "Proxy failed - Code",
+        "proxy_error": "Proxy test error",
         "vibration": "Vibration test"
       },
       "others": {

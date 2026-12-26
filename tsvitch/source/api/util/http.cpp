@@ -9,6 +9,12 @@ cpr::Response HTTP::get(const std::string& url, const cpr::Parameters& parameter
     return cpr::Get(cpr::Url{url}, parameters, CPR_HTTP_BASE);
 }
 
+bool HTTP::isCertificateError(const cpr::Response& response) {
+    return response.error.code == cpr::ErrorCode::PEER_FAILED_VERIFICATION ||
+           response.error.code == cpr::ErrorCode::SSL_CONNECT_ERROR ||
+           response.error.code == cpr::ErrorCode::SSL_CERTPROBLEM;
+}
+
 void HTTP::setProxy(const std::string& proxyUrl) {
     if (proxyUrl.empty()) {
         HTTP::PROXIES = {};

@@ -82,9 +82,12 @@ void APPVersion::checkUpdate(int delay, bool showUpToDateDialog) {
                         return;
                     }
                     if (r.status_code != 200 || r.text.empty()) {
-                        brls::Logger::error("Cannot check update: {} {}", r.status_code, r.error.message);
+                        brls::Logger::error("Cannot check update: {} error {} {}", r.status_code,
+                                            static_cast<int>(r.error.code), r.error.message);
                         if (showUpToDateDialog) {
-                            auto msg = r.reason;
+                            auto msg = tsvitch::HTTP::isCertificateError(r) ? "tsvitch/setting/tools/test/tls_failed"_i18n
+                                       : r.reason.empty() ? "tsvitch/setting/tools/test/iptv_failed"_i18n
+                                                          : r.reason;
                             brls::sync([msg]() { brls::Application::notify(msg); });
                         }
                         return;

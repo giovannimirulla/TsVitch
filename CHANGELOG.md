@@ -33,6 +33,7 @@ All notable changes to this project will be documented in this file.
 - In the settings the focus no longer ends on hidden entries, and the player shows which audio track is active.
 - Playlists could fail to load on some systems because of a malformed request.
 - The Android app has the icon of TsVitch.
+- When a secure connection is refused because the clock of the console is wrong, the app says so.
 - Channel logos on Switch, icons and colours in the dark theme, texts not translated.
 
 ### 🔒 Privacy

@@ -41,12 +41,15 @@ static cpr::Response get(const std::string& url) {
                  // Not {{"deflate", "gzip"}}, which C++ reads as one string between two unrelated pointers
                  cpr::AcceptEncoding{{cpr::AcceptEncodingMethods::deflate, cpr::AcceptEncodingMethods::gzip}});
     brls::Logger::info("GET {} -> {} ({} bytes)", redactUrl(url), response.status_code, response.text.size());
+    if (response.error)
+        brls::Logger::error("Error {}: {}", static_cast<int>(response.error.code), response.error.message);
     return response;
 }
 
 static std::string describe(const cpr::Response& response) {
     if (response.status_code == 401 || response.status_code == 403)
         return "tsvitch/setting/tools/test/iptv_auth_failed"_i18n;
+    if (HTTP::isCertificateError(response)) return "tsvitch/setting/tools/test/tls_failed"_i18n;
     std::string message = "tsvitch/setting/tools/test/iptv_failed"_i18n;
     if (response.status_code) message += " (HTTP " + std::to_string(response.status_code) + ")";
     return message;

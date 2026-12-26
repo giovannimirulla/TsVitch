@@ -58,6 +58,9 @@ public:
 
     static cpr::Response get(const std::string& url, const cpr::Parameters& parameters = {}, int timeout = 10000);
 
+    // The server was reached but its certificate was refused, often because the clock of the device is wrong
+    static bool isCertificateError(const cpr::Response& response);
+
     static void setProxy(const std::string& proxyUrl);
 
     static void __cpr_post(const std::string& url, const cpr::Parameters& parameters = {},
