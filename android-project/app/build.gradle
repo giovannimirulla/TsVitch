@@ -10,8 +10,8 @@ android {
     defaultConfig {
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 10000
+        versionName "1.0.0"
         multiDexEnabled true
         multiDexKeepFile file('multidex-config.txt')
         // borealis need at least ndk r22 (r21 don't have std::filesystem support)

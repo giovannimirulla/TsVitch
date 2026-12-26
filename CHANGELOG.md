@@ -4,6 +4,44 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.0.0]
+
+> ❤️ **TsVitch lives on donations.** If you want the project to stay alive, please support it on
+> [Ko-fi](https://ko-fi.com/giovannimirulla) or [GitHub Sponsors](https://github.com/sponsors/giovannimirulla).
+
+### ✨ New
+
+- **Xtream Codes redesigned**: choose between live TV, movies and series, browse seasons and episodes, search and refresh (thanks to ratk).
+- **TV guide**: what is on now and next while watching a channel, from Xtream or from the XMLTV guide of the playlist, also compressed (idea from rtk19).
+- **Audio track and subtitle selection** in the player settings (idea from YusufGuntekin95).
+- **Parental control** with a PIN, now for M3U playlists too.
+- **Downloads rewritten**: pause, resume after closing the app, retry when the connection drops, check of the free space.
+- Movies and episodes resume from where they were left.
+- "Support" button, with the codes to donate from the phone.
+- Windows builds with MinGW (thanks to proconsule) and automatic system language on desktop too.
+
+### 🐛 Fixes
+
+- The app no longer freezes when a channel or a movie does not start, nor crashes when closed after watching a video.
+- Playlists: channels whose name has a comma, missing channels, invalid characters, Windows line endings and other formats are read correctly.
+- The controls of the player can be opened with the Y button again. In the player, download is now on LT.
+- A damaged favorites, history or settings file no longer prevents the app from starting, and files are not lost if the app is closed while saving.
+- The update notice is no longer shown when the installed version is already the latest.
+- Changing source, account or tab while a list is loading no longer mixes channels or crashes.
+- The app works when its server cannot be reached.
+- Channel logos on Switch, icons and colours in the dark theme, texts not translated.
+
+### 🔒 Privacy
+
+- Addresses, user names and passwords of the playlists are no longer written to the log nor sent to analytics or to the server of the app.
+
+### 🔧 Build
+
+- Automatic tests, and builds for Linux and Switch at every change.
+- The Switch build no longer requires the private keys of the project.
+
+---
+
 ## [0.3.2] - Hot Fix
 
 ### 🔧 Build & Compatibility

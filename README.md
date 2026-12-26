@@ -27,13 +27,29 @@
 </p>
 
 
+# ❤️ Keep TsVitch alive
+
+TsVitch is free and open source. **Donations are what keep the project going.**
+If you enjoy the app and want it to have a future, please support it: even a small amount helps.
+
+<p align="center">
+<a href="https://ko-fi.com/giovannimirulla"><img src="https://img.shields.io/badge/Donate%20on-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Donate on Ko-fi"></a>
+<a href="https://github.com/sponsors/giovannimirulla"><img src="https://img.shields.io/badge/Sponsor%20on-GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
+</p>
+
+Supporters are listed in the app, in **Settings > About**. No money? A star, a translation or a bug report help too.
+
 # Introduction
 
 This app turns your Nintendo Switch into a powerful multimedia streaming device. With a user-friendly interface and extensive customization options, you can easily access and enjoy your favorite IPTV channels.
 
 - **Flexible Playlists & Sources**: Supports both standard M3U/M3U8 playlists and full integration with the **Xtream Codes API**, enabling streaming of live TV, movies, and on-demand series.
 - **Optimized Interface**: A clean, intuitive design tailored for Nintendo Switch's touchscreen and Joy-Con controls.
-- **Multilanguage Support**: Offers subtitles, multiple audio tracks, and language options for a global audience.
+- **TV guide**: Shows what is on now and next, from the XMLTV guide of the playlist or from the Xtream provider.
+- **Audio tracks and subtitles**: Choose them from the settings of the player.
+- **Favorites, history, downloads**: Movies and episodes can be downloaded, paused, resumed and watched offline.
+- **Parental control**: Adult categories are locked by a PIN.
+- **Multilanguage Support**: The interface is translated in many languages.
 - **Privacy control**: Anonymous usage analytics can be enabled or disabled from the app settings.
 
 <br>
@@ -45,19 +61,19 @@ TsVitch supports two IPTV configuration modes, which can be selected and configu
 ### 1. M3U / M3U8 Mode
 * **Overview**: Stream from a static or dynamic remote M3U playlist file.
 * **How to set up**:
-  1. Navigate to **Settings** > **IPTV Mode** and select `M3U8`.
-  2. Under **M3U8 URL**, enter the link to your playlist (e.g., `http://example.com/playlist.m3u8`).
+  1. Navigate to **Settings** > **IPTV** > **Source type** and select `M3U8 playlist`.
+  2. Under **Playlist URL**, enter the link to your playlist (e.g., `http://example.com/playlist.m3u8`).
   3. Go back to the main screen to automatically parse and load your channels.
 
 ### 2. Xtream Codes API Mode
 * **Overview**: Full integration with your Xtream Codes IPTV provider. This mode dynamically fetches and organizes live TV, VOD (Movies), and TV Series content in the main channel experience.
 * **How to set up**:
-  1. Navigate to **Settings** > **IPTV Mode** and select `Xtream`.
+  1. Navigate to **Settings** > **IPTV** > **Source type** and select `Xtream Codes`.
   2. Configure the connection settings:
-     * **Server URL**: The base URL of your provider (e.g., `http://server.com:8080`).
+     * **Server**: The base URL of your provider (e.g., `http://server.com:8080`).
      * **Username**
      * **Password**
-  3. *(Optional but recommended)* Click **Test IPTV Connection** to check if your credentials are valid.
+  3. *(Optional but recommended)* Click **Test IPTV** to check if your credentials are valid.
   4. Go back to the main screen; all content categories and streams will load dynamically.
 
 <br>
@@ -68,9 +84,8 @@ The app comes preloaded with a default playlist sourced from the [Free-TV/IPTV r
 
 ### Nintendo Switch
 
-
-1. Download TsVitch-NintendoSwitch.zip from: [TsVitch releases](https://github.com/giovannimirulla/TsVitch/releases)
-2. Place TsVitch.nro in the SD card under the switch directory.
+1. Download TsVitch.nro from: [TsVitch releases](https://github.com/giovannimirulla/TsVitch/releases)
+2. Place it in the SD card under the `switch` directory.
 3. On the home screen, hold the R button while opening any game to access hbmenu. From the list, select TsVitch and click to launch.
 4. [Optional] Install a desktop shortcut within the app via: Settings/Utilities/User Guide.
 
@@ -84,7 +99,7 @@ cd TsVitch
 
 ### PC
 
-Currently TsVitch is supported on macOS and Android.
+TsVitch can be built for macOS, Linux and Windows.
 
 <details>
 
@@ -95,6 +110,19 @@ Currently TsVitch is supported on macOS and Android.
 
 cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON
 cmake --build build
+```
+
+#### Linux
+
+```shell
+# Debian / Ubuntu
+sudo apt install ninja-build libmpv-dev libwebp-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev \
+  libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libwayland-dev \
+  libxkbcommon-dev wayland-protocols extra-cmake-modules
+
+cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON
+cmake --build build
+cd build && ./TsVitch
 ```
 
 #### macOS
@@ -177,12 +205,12 @@ Recommended to use docker build, local build configuration environment is slight
 
 <details>
 
-The following describes the build method under OpenGL. deko3d (better hard solver support) please refer to it: `scripts/build_switch_deko3d.sh`
+`scripts/build_switch.sh` builds with deko3d (better hardware decoding) by default; add `--renderer opengl` for OpenGL. The manual steps below are for OpenGL.
 
 #### Docker
 
 ```shell
-docker run --rm -v $(pwd):/data devkitpro/devkita64:20240202 \
+docker run --rm -v $(pwd):/data devkitpro/devkita64:latest \
   bash -c "/data/scripts/build_switch.sh"
 ```
 
@@ -195,7 +223,7 @@ docker run --rm -v $(pwd):/data devkitpro/devkita64:20240202 \
 sudo dkp-pacman -S switch-glfw switch-libwebp switch-cmake switch-curl devkitA64
 
 # 3. Installing custom dependencies
-base_url="https://github.com/xfangfang/wilwili/releases/download/v0.1.0"
+base_url="https://github.com/xfangfang/wiliwili/releases/download/v0.1.0"
 sudo dkp-pacman -U \
     $base_url/switch-ffmpeg-7.1-1-any.pkg.tar.zst \
     $base_url/switch-libmpv-0.36.0-3-any.pkg.tar.zst
@@ -206,6 +234,12 @@ make -C cmake-build-switch TsVitch.nro -j$(nproc)
 ```
 
 </details>
+
+### Tests
+
+```shell
+cmake -B build-tests tests && cmake --build build-tests && ctest --test-dir build-tests
+```
 
 # Disclaimer
 This project is for educational purposes only. The author is not responsible for any damage caused by the use of this project. Please comply with the laws of your country.
@@ -232,6 +266,11 @@ The development of TsVitch cannot do without the support of the following open s
     - https://github.com/averne
 - wiliwili
     - https://github.com/xfangfang/wiliwili
+- Forks of TsVitch whose work is included here
+    - https://github.com/ratk (Xtream Codes: hub, seasons, parental control)
+    - https://github.com/proconsule (Windows and MinGW)
+    - https://github.com/YusufGuntekin95 (idea of the audio and subtitle selection)
+    - https://github.com/rtk19 (idea of the now/next guide)
 - Misc
     - https://github.com/nlohmann/json
     - https://github.com/nayuki/QR-Code-generator
