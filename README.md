@@ -106,7 +106,8 @@ TsVitch can be built for macOS, Linux and Windows.
 #### Windows (MinGW)
 
 ```shell
-# MSYS2: install mpv, curl and webp for the target you want
+# In the UCRT64 shell of MSYS2
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,mpv,curl,libwebp,pkgconf}
 
 cmake -B build -G Ninja -DPLATFORM_DESKTOP=ON
 cmake --build build
