@@ -76,7 +76,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: TsVitch-switch-opengl
-          path: cmake-build-switch/TsVitch.nro
+          path: cmake-build-switch-opengl/TsVitch.nro
+          if-no-files-found: error
 
   build-macos:
     runs-on: macos-15
