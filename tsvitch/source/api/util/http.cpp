@@ -15,7 +15,7 @@ void HTTP::setProxy(const std::string& proxyUrl) {
         brls::Logger::info("Proxy disabled");
     } else {
         HTTP::PROXIES = cpr::Proxies{{"http", proxyUrl}, {"https", proxyUrl}};
-        brls::Logger::info("Proxy configured: {}", proxyUrl);
+        brls::Logger::info("Proxy configured");
     }
 }
 

@@ -1101,7 +1101,8 @@ void MPVCore::reset() {
 
 void MPVCore::setUrl(const std::string &url, const std::string &extra, const std::string &method) {
     if (!this->mpv) return;  // Android: mpv not initialized
-    brls::Logger::debug("{} Url: {}, extra: {}", method, url, extra);
+    // The address may contain the credentials of the account
+    brls::Logger::debug("{} Url", method);
     if (extra.empty()) {
         command_async("loadfile", url, method);
     } else {
