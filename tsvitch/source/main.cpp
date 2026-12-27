@@ -66,6 +66,15 @@ int main(int argc, char* argv[]) {
     }
 
 #if __SWITCH__
+    // DEBUG BUILD (temporary): force verbose logging to an unbuffered SD file, so a
+    // crash can be diagnosed even when launched from the homebrew menu without args.
+    // Revert before release.
+    brls::Logger::setLogLevel(brls::LogLevel::LOG_VERBOSE);
+    if (FILE* dbgLog = std::fopen("sdmc:/switch/tsvitch-rai1.log", "w+")) {
+        std::setvbuf(dbgLog, nullptr, _IONBF, 0);
+        brls::Logger::setLogOutput(dbgLog);
+    }
+
     if (nxlinkLog && brls::Logger::getLogLevel() >= brls::LogLevel::LOG_DEBUG) {
         socketInitializeDefault();
         nxlinkStdio();
