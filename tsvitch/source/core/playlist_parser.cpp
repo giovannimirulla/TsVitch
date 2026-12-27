@@ -35,6 +35,13 @@ std::string sanitizeText(const std::string& text) {
     return out;
 }
 
+std::string trim(const std::string& text) {
+    static const char* whitespace = " \t\r\n\v\f";
+    const size_t start            = text.find_first_not_of(whitespace);
+    if (start == std::string::npos) return "";
+    return text.substr(start, text.find_last_not_of(whitespace) - start + 1);
+}
+
 std::string urlEncode(const std::string& text) {
     static const char* hex = "0123456789ABCDEF";
     std::string out;
