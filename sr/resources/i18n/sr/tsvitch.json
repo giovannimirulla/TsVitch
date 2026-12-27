@@ -92,7 +92,8 @@
           "ps": "PlayStation",
           "keyboard": "Keyboard",
           "swap": "Swap buttons"
-        }
+        },
+        "always_on_top_hint": "With \"Auto\" the window stays on top only when it is small"
       }
     },
     "tools": {
@@ -123,17 +124,19 @@
         "proxy": "Test proxy",
         "proxy_none": "No proxy configured",
         "proxy_testing": "Testing proxy",
-        "proxy_success": "✓ Proxy working correctly",
-        "proxy_failed": "✗ Proxy failed - Code",
-        "proxy_error": "✗ Proxy test error",
+        "proxy_success": "Proxy working correctly",
+        "proxy_failed": "Proxy failed - Code",
+        "proxy_error": "Proxy test error",
         "vibration": "Vibration test",
         "iptv": "Test IPTV",
         "iptv_testing": "Testing connection...",
-        "iptv_success": "✓ Connection Successful!",
-        "iptv_failed": "✗ Connection Failed",
-        "iptv_auth_failed": "✗ Authentication Failed (Invalid Credentials)",
-        "iptv_parse_error": "✗ Failed to parse server response",
-        "iptv_empty": "URL is empty"
+        "iptv_success": "Connection Successful!",
+        "iptv_failed": "Connection Failed",
+        "tls_failed": "Secure connection refused: check the date and time of the device",
+        "iptv_auth_failed": "Authentication Failed (Invalid Credentials)",
+        "iptv_parse_error": "Failed to parse server response",
+        "iptv_empty": "URL is empty",
+        "success": "Connection successful"
       },
       "others": {
         "header": "Others",
@@ -144,7 +147,8 @@
         "checking_update": "Checking for updates...",
         "release": "Check for updates",
         "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "config_dir": "Show configuration folder",
+        "new_version": "A new version is available. Yours is {}"
       }
     },
     "about": {
@@ -162,7 +166,8 @@
       "sponsor_qr": "Become a Sponsor",
       "kofi_header": "Ko-fi Supporters",
       "kofi_qr": "Support us on Ko-fi",
-      "support_header": "Support the project"
+      "support_header": "Support the project",
+      "changelog": "View what's new"
     },
     "opensource": {
       "tab": "Opensource"
@@ -194,6 +199,23 @@
         "ip": "IP address",
         "dns": "DNS address"
       }
+    },
+    "title": "Settings",
+    "iptv": {
+      "tab": "IPTV",
+      "header": "Channel source",
+      "mode": "Source type",
+      "mode_m3u8": "M3U8 playlist",
+      "mode_xtream": "Xtream Codes",
+      "m3u8_url": "Playlist URL",
+      "m3u8_hint": "Enter the M3U8 playlist URL",
+      "timeout": "Download timeout (seconds)",
+      "server": "Server",
+      "server_hint": "Enter the server address",
+      "username": "Username",
+      "username_hint": "Enter your username",
+      "password": "Password",
+      "password_hint": "Enter your password"
     }
   },
   "hints": {
@@ -225,7 +247,10 @@
     "live": {
       "tab": "Channels",
       "dialog": "Channels",
-      "default": "Channel: Explore"
+      "default": "Channel: Explore",
+      "empty": "No channels found. Check the playlist or the account in Settings.",
+      "no_group": "Uncategorized",
+      "not_found": "No results"
     },
     "rcmd": {
       "tab": "Explore"
@@ -398,6 +423,10 @@
       },
       "shader": {
         "header": "Shader"
+      },
+      "track": {
+        "audio": "Audio track",
+        "subtitle": "Subtitles"
       }
     },
     "cast": {
@@ -463,10 +492,113 @@
       "related": "{} total replies",
       "end": "No more comments.",
       "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    },
+    "guide": {
+      "next": "Next:"
     }
   },
   "dialog": {
     "not_supported": "Not supported",
     "quit_hint": "Exiting the app..."
+  },
+  "parental": {
+    "enter_pin": "Enter PIN",
+    "wrong_pin": "Wrong PIN",
+    "enabled": "Parental lock",
+    "change_pin": "Change PIN",
+    "categories": "Locked categories",
+    "current_pin": "Current PIN",
+    "new_pin": "New PIN",
+    "pin_changed": "PIN changed",
+    "no_categories": "Open a list first so the categories are loaded",
+    "choose_type": "Which type?",
+    "loading": "Loading...",
+    "clear_history": "Clear history",
+    "clear_history_all": "All",
+    "history_cleared": "History cleared",
+    "type_live": "Live TV",
+    "type_movies": "Movies",
+    "type_series": "Series",
+    "locked": "Locked category: select it to enter the PIN"
+  },
+  "download": {
+    "started": "Download started",
+    "completed": "Download completed!",
+    "already": "File already downloaded!",
+    "error": "Download error",
+    "start_error": "Failed to start the download",
+    "action": "Download video",
+    "live_error": "Cannot download a live stream.\nDownload is only available for on-demand content.",
+    "error_title": "Error",
+    "in_progress": "Downloading...",
+    "pause": "Pause",
+    "resume": "Resume",
+    "play": "Play",
+    "delete": "Delete",
+    "exit_warning": "A download is in progress: it will continue the next time you open the app. Exit?",
+    "status": {
+      "queued": "Queued...",
+      "downloading": "Downloading...",
+      "paused": "Paused",
+      "completed": "Completed",
+      "failed": "Download failed",
+      "cancelled": "Cancelled",
+      "unknown": "Unknown",
+      "error": "Error",
+      "initializing": "Initializing..."
+    },
+    "series_hint": "Open the series and choose an episode to download it.",
+    "file_missing": "The downloaded file is missing"
+  },
+  "xtream": {
+    "content": {
+      "live": "Live TV",
+      "movies": "Movies",
+      "series": "Series"
+    },
+    "action": {
+      "search": "Search",
+      "refresh": "Refresh"
+    },
+    "noun": {
+      "live": "channels",
+      "movies": "movies",
+      "series": "series",
+      "episodes": "episodes"
+    },
+    "cache": {
+      "ttl": "Cache validity (Xtream)",
+      "never": "Never",
+      "h1": "1 hour",
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "h24": "24 hours"
+    },
+    "series": {
+      "not_configured": "Set up your Xtream account in Settings to open this series.",
+      "loading": "Loading episodes…",
+      "load_error": "Could not load the episodes. Check your connection and try again.",
+      "empty": "This series has no episodes available.",
+      "season": "Season"
+    },
+    "account": {
+      "missing": "Enter server, username and password in Settings > IPTV"
+    }
+  },
+  "support": {
+    "title": "Keep TsVitch alive",
+    "message": "TsVitch is free and open source, and donations are what keep it going.\nIf you enjoy it, please support its development: even a small amount helps.\nScan one of the codes with your phone.",
+    "donate": "Donate",
+    "later": "Maybe later",
+    "never": "Don't ask again",
+    "no_sponsors": "No supporters yet: be the first!"
+  },
+  "tabs": {
+    "downloads": "Downloads",
+    "favorites": "Favorites",
+    "history": "History",
+    "no_downloads": "No downloads. Press RT on a movie or an episode to download it.",
+    "no_favorites": "No favorites. Press X on a channel to add it.",
+    "no_history": "Nothing watched yet"
   }
 }
