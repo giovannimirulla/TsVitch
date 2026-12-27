@@ -159,7 +159,7 @@ jobs:
           mkdir -p android-project/app/libs/arm64-v8a android-project/app/libs/armeabi-v7a
 
           RELEASE_JSON="$(mktemp)"
-          curl -fsSL https://api.github.com/repos/mpv-android/mpv-android/releases/latest > "${RELEASE_JSON}"
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/mpv-android/mpv-android/releases/latest > "${RELEASE_JSON}"
 
           ARM64_APK_URL="$(jq -r '.assets[].browser_download_url | select(test("arm64-v8a.*\\.apk$")) | select((test("api29") | not))' "${RELEASE_JSON}" | head -n 1)"
           ARMV7_APK_URL="$(jq -r '.assets[].browser_download_url | select(test("armeabi-v7a.*\\.apk$")) | select((test("api29") | not))' "${RELEASE_JSON}" | head -n 1)"
