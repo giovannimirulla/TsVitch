@@ -399,7 +399,8 @@ std::string DownloadManager::transfer(const DownloadItem& item, const std::atomi
             error = "HTTP 416";
         } else if (status >= 400) {
             error = "HTTP " + std::to_string(status);
-            if (status < 500 && status != 408 && status != 429) return error;
+            // 403 too: providers that allow one connection refuse it until the player has released its own
+            if (status < 500 && status != 403 && status != 408 && status != 429) return error;
         } else if (response.error) {
             error = response.error.message;
         } else if (!started) {

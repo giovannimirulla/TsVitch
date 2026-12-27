@@ -103,6 +103,11 @@ int main(int, char** argv) {
         CHECK(get(*manager, drop).localPath != get(*manager, slow).localPath);
         CHECK(content(get(*manager, drop).localPath) == data);
 
+        // The provider refuses a second connection for a while
+        manager->startDownload("Busy", server + "/busy.mp4");
+        CHECK(waitStatus(*manager, server + "/busy.mp4", DownloadStatus::COMPLETED));
+        CHECK(content(get(*manager, server + "/busy.mp4").localPath) == data);
+
         // Errors
         for (const char* path : {"/missing.mp4", "/html.mp4", "/huge.mp4"}) {
             manager->startDownload("error", server + path);

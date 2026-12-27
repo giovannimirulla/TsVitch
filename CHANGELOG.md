@@ -16,7 +16,7 @@ All notable changes to this project will be documented in this file.
 - **TV guide**: what is on now and next while watching a channel, from Xtream or from the XMLTV guide of the playlist, also compressed (idea from rtk19).
 - **Audio track and subtitle selection** in the player settings (idea from YusufGuntekin95).
 - **Parental control** with a PIN, now for M3U playlists too.
-- **Downloads rewritten**: pause, resume after closing the app, retry when the connection drops, check of the free space.
+- **Downloads rewritten**: pause, resume after closing the app, retry when the connection drops or the provider is busy, check of the free space.
 - Movies and episodes resume from where they were left.
 - "Support" button, with the codes to donate from the phone.
 - Windows builds with MinGW (thanks to proconsule) and automatic system language on desktop too.

@@ -1,5 +1,7 @@
 #include "activity/live_player_activity.hpp"
 
+#include <utility>
+
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
 #include <borealis/core/thread.hpp>
@@ -23,7 +25,11 @@
 using namespace brls::literals;
 
 // The channel starts without an ad when the backend does not answer in time
-static constexpr long AD_WAIT_MS = 1500;
+static constexpr long AD_WAIT_MS = 3000;
+
+// An ad that arrived when the channel had already started. The backend counts it as shown
+// and does not send another one for a while, so it is kept for the next channel.
+static std::string lateAd;
 // A live stream paused for longer than this is stopped, since it cannot be resumed from where it was
 static constexpr long LIVE_PAUSE_MS = 5000;
 
@@ -196,20 +202,28 @@ void LiveActivity::play() {
         startLive();
         return;
     }
+    if (!lateAd.empty()) {
+        startAd(std::exchange(lateAd, ""));
+        return;
+    }
     auto pending             = std::make_shared<bool>(true);
     std::weak_ptr<int> token = requestToken;
     const int id             = *requestToken;
-    auto proceed             = [this, pending, token, id](const std::string& url) {
+    // Returns false when the player is not waiting any more
+    auto proceed = [this, pending, token, id](const std::string& url) {
         auto current = token.lock();
-        if (!current || *current != id || !*pending) return;
+        if (!current || *current != id || !*pending) return false;
         *pending = false;
         if (url.empty()) {
             this->startLive();
         } else {
             this->startAd(url);
         }
+        return true;
     };
-    CLIENT::get_ad(proceed);
+    CLIENT::get_ad([proceed](const std::string& url) {
+        if (!proceed(url) && !url.empty()) lateAd = url;
+    });
     if (*pending) brls::delay(AD_WAIT_MS, [proceed]() { proceed(""); });
 }
 

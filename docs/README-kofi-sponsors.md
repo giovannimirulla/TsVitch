@@ -1,7 +1,7 @@
 # Ko-fi supporters feed
 
 Ko-fi does not provide a public API to list supporters (its API only
-pushes webhook events on donations), so `kofi_sponsors.json` in this folder
+pushes webhook events on donations), so `resources/kofi_sponsors.json`
 is a small, manually maintained list that TsVitch fetches at runtime to show
 Ko-fi supporters in **Settings > About**.
 
@@ -28,5 +28,5 @@ An array of objects:
   Ko-fi page (`https://ko-fi.com/giovannimirulla`) if omitted.
 - `avatar` (optional): avatar image URL. If omitted, no avatar is shown.
 
-If the feed is empty, unreachable, or malformed, the app falls back to a
-simple link/QR pointing to the Ko-fi page.
+The same file is included in the app, which shows it when the feed is
+unreachable or malformed.

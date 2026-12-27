@@ -127,6 +127,7 @@
         <PeopleView
                 url="https://giovannimirulla.github.io/TsVitch/kofi_sponsors.json"
                 cache="sponsors_cache"
+                fallback="@res/kofi_sponsors.json"
                 emptyText="@i18n/tsvitch/support/no_sponsors"/>
 
     </brls:Box>

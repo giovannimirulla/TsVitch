@@ -10,6 +10,8 @@ DATA = bytes((i * 7 + i // 251) % 256 for i in range(1_000_000))
 
 
 class Handler(BaseHTTPRequestHandler):
+    busy = 1  # requests that /busy refuses
+
     def log_message(self, *args):
         pass
 
@@ -22,6 +24,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path.startswith("/missing"):
             self.send_error(404)
+            return
+        if path.startswith("/busy") and Handler.busy > 0:
+            Handler.busy -= 1
+            self.send_error(403)
             return
         if path.startswith("/huge"):
             self.send_response(200)

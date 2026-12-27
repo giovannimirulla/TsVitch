@@ -6,6 +6,9 @@
 #include <borealis/views/label.hpp>
 #include <cpr/cpr.h>
 #include <ctime>
+#ifdef USE_LIBROMFS
+#include <romfs/romfs.hpp>
+#endif
 
 #include "api/tsvitch/util/http.hpp"
 #include "utils/config_helper.hpp"
@@ -22,6 +25,13 @@ PeopleView::PeopleView() {
     this->registerStringXMLAttribute("url", [this](const std::string& value) { this->url = value; });
     this->registerStringXMLAttribute("cache", [this](const std::string& value) { this->cacheName = value; });
     this->registerStringXMLAttribute("emptyText", [this](const std::string& value) { this->emptyMessage = value; });
+    this->registerFilePathXMLAttribute("fallback", [this](const std::string& path) {
+#ifdef USE_LIBROMFS
+        this->fallback = std::string(romfs::get(path.substr(5)).string());  // without @res/
+#else
+        tsvitch::readFile(path, this->fallback);
+#endif
+    });
 }
 
 brls::View* PeopleView::create() { return new PeopleView(); }
@@ -47,7 +57,7 @@ static std::string getText(const json& entry, std::initializer_list<const char*>
 void PeopleView::load() {
     const std::string path    = ProgramConfig::instance().getConfigDir() + "/" + cacheName + ".json";
     std::weak_ptr<bool> token = alive;
-    cpr::async([this, token, path, url = this->url]() {
+    cpr::async([this, token, path, url = this->url, fallback = this->fallback]() {
         std::string text;
         json cache;
         if (tsvitch::readFile(path, text)) cache = json::parse(text, nullptr, false);
@@ -63,6 +73,10 @@ void PeopleView::load() {
                 people = fresh;
                 tsvitch::writeFileSafely(path, json{{"fetched_at", (long long)std::time(nullptr)}, {"data", people}}.dump());
             }
+        }
+        if (people.empty()) {
+            auto included = json::parse(fallback, nullptr, false);
+            if (included.is_array()) people = included;
         }
         brls::sync([this, token, people]() {
             if (!token.expired()) this->show(people);

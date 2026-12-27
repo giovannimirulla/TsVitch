@@ -9,8 +9,8 @@
 
 namespace tsvitch {
 
-// The backend must never be the reason why the app feels slow
-static constexpr int BACKEND_TIMEOUT = 4000;
+// Nothing waits for the backend, but an ad that it sends after this time is lost
+static constexpr int BACKEND_TIMEOUT = 8000;
 
 bool TsVitchClient::isConfigured() { return SERVER_URL_VALUE[0] != '\0'; }
 
