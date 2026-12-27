@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Estàs a punt de sortir de l'aplicació. La configuració s'aplicarà la pròxima vegada que l'obris",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Reproducció",
+        "low_quality": "Descodificació de baixa qualitat (menys ús de CPU)",
+        "in_memory_cache": "Memòria cau a la RAM",
+        "hwdec": "Descodificació per maquinari",
+        "sleep": "Apagada programada",
+        "player": "Reproductor"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Imatge",
+        "texture": "Nombre de textures d'imatge a la memòria cau",
+        "threads": "Nombre de fils de càrrega d'imatges"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Interfície",
+        "window": "Finestra",
+        "bottom_bar": "Barra d'ajuda inferior"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Altres",
+        "vibration": "Vibració del comandament",
+        "show_bottom": "Mostra la barra d'ajuda inferior",
+        "show_fps": "Mostra els FPS",
+        "limited_fps": "Límit màxim de fotogrames",
+        "limited_fps_vsync": "Sincronització vertical",
+        "fullscreen": "Pantalla completa",
+        "always_on_top": "Sempre visible",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Tema (cal reiniciar)",
+          "1": "Automàtic",
+          "2": "Clar",
+          "3": "Fosc"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Disseny personalitzat (cal reiniciar)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Escala de la interfície (cal reiniciar)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Idioma (cal reiniciar)",
+          "auto": "Automàtic"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Converteix automàticament el xinès simplificat (cal reiniciar)",
+        "tracking": "Comparteix dades d'ús anònimes",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Estil d'assignació de tecles",
+          "keyboard": "Teclat",
+          "swap": "Intercanvia els botons"
+        },
+        "always_on_top_hint": "Amb «Automàtic», la finestra només es manté al davant quan és petita"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Eines",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Configuració del proxy",
+        "input": "Servidor proxy"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Guia",
+        "open": "Com instal·lar la icona a la pantalla d'inici",
+        "error": "Si trobes un error",
+        "font": "Lletra personalitzada"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "Diagnòstic",
+        "net": "Diagnòstic de xarxa",
+        "proxy": "Prova el proxy",
+        "proxy_none": "No hi ha cap proxy configurat",
+        "proxy_testing": "S'està provant el proxy",
+        "proxy_success": "El proxy funciona correctament",
+        "proxy_error": "Error en provar el proxy",
+        "vibration": "Prova de vibració",
+        "iptv": "Prova la IPTV",
+        "iptv_testing": "S'està provant la connexió...",
+        "iptv_success": "Connexió correcta!",
+        "iptv_failed": "La connexió ha fallat",
+        "tls_failed": "Connexió segura rebutjada: comprova la data i l'hora del dispositiu",
+        "iptv_auth_failed": "L'autenticació ha fallat (credencials no vàlides)",
+        "iptv_parse_error": "No s'ha pogut interpretar la resposta del servidor",
+        "success": "Connexió correcta"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Altres",
+        "up2date": "L'aplicació està actualitzada",
+        "checking_update": "S'estan cercant actualitzacions...",
+        "release": "Cerca actualitzacions",
+        "config": "Obre la carpeta de configuració",
+        "config_dir": "Mostra la carpeta de configuració",
+        "new_version": "Hi ha una versió nova disponible. La teva és la {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "Quant a",
+      "brief_header": "Introducció",
+      "brief": "Per fi la tele a la Switch",
+      "repo_header": "Repositori",
+      "author_header": "Nota de l'autor",
+      "author": "Que bé que s'està mirant la tele al lavabo",
+      "contrib_header": "Contribucions i patrocini",
+      "contrib_text": "TsVitch és un projecte de codi obert: les contribucions, els informes d'errors i els suggeriments són benvinguts. Si t'agrada el projecte i vols donar-hi suport, considera la possibilitat de fer-te'n patrocinador. Trobaràs tots els detalls i les opcions al repositori de GitHub.",
+      "contributors_header": "Col·laboradors",
+      "sponsors_header": "Patrocinadors",
+      "support_header": "Dona suport al projecte",
+      "changelog": "Mostra les novetats"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Codi obert"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "No es pot accedir a la xarxa",
+      "error_a1": "1. Assegura't que l'atmosphere i el microprogramari del sistema estan actualitzats\n2. Comprova que l'hora del sistema és correcta\n3. Restaura la configuració de xarxa predeterminada, incloent-hi IP, DNS, etc.",
+      "error_q2": "Tancament inesperat per error",
+      "error_a2": "1. Fes servir una targeta de memòria amb format Fat32\n2. Assegura't que l'atmosphere i el microprogramari del sistema estan actualitzats\n3. Espera que els desenvolupadors ho corregeixin",
+      "font_q1": "Com definir un tipus de lletra o icones personalitzats",
+      "font_a1": "1. Baixa el tipus de lletra o les icones que vulguis\n2. Canvia el nom del tipus de lletra a: font.ttf; canvia el nom de les icones a: icon.ttf\n3. Posa els fitxers a la carpeta de configuració\n4. Reinicia l'aplicació",
+      "font_q2": "Preguntes freqüents",
+      "font_a2": "1. TsVitch dona prioritat als tipus de lletra personalitzats i fa servir els integrats com a alternativa\n2. A «Configuració - Eines - Altres» hi ha una opció per obrir ràpidament la carpeta de configuració\n3. A Linux, TsVitch fa servir xdg-open per obrir la carpeta. Si la carpeta no s'obre correctament, prova d'instal·lar aquesta eina"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Reproductor",
+      "player_content": " Augmenta la velocitat, prem  dues vegades per fixar-la\n +  Avança\n Mostra/amaga l'OSD\n Mostra/amaga el danmaku"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Accés a la xarxa",
+        "feed": "Sol·licitud de la llista"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Xarxa",
+        "subtitle": "Restaurar la configuració de xarxa també pot resoldre alguns problemes",
+        "ip": "Adreça IP",
+        "dns": "Adreça DNS"
       }
+    },
+    "title": "Configuració",
+    "iptv": {
+      "header": "Font dels canals",
+      "mode": "Tipus de font",
+      "mode_m3u8": "Llista M3U8",
+      "m3u8_url": "URL de la llista",
+      "m3u8_hint": "Introdueix l'URL de la llista M3U8",
+      "timeout": "Temps límit de baixada (segons)",
+      "server": "Servidor",
+      "server_hint": "Introdueix l'adreça del servidor",
+      "username": "Nom d'usuari",
+      "username_hint": "Introdueix el nom d'usuari",
+      "password": "Contrasenya",
+      "password_hint": "Introdueix la contrasenya"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Selecciona un joc a la pantalla d'inici",
+    "hint2": "Mantén premut  i prem  per entrar a hbmenu",
+    "hint3": "A hbmenu, selecciona TsVitch",
+    "hint4": "Opcional: fes servir el forwarder NSP inclòs (posa TsVitch.nro a /switch/TsVitch.nro)",
+    "hint_nsp": "Prem  per instal·lar el forwarder NSP",
+    "hint_confirm": "Instal·lar el forwarder NSP pot comportar un ban\nVols continuar?",
+    "hint_right": "Les imatges provenen d'Internet, els drets d'autor pertanyen a Nintendo Co., Ltd"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Cerca un canal",
+      "min": "Minuts"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "No s'ha trobat cap canal. Comprova la llista o el compte a Configuració.",
+      "no_group": "Sense categoria",
+      "not_found": "Cap resultat"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Detalls de l'activitat"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " continguts"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
+        "header": "Equalitzador",
+        "brightness": "Brillantor",
         "contrast": "Contrast",
-        "saturation": "Saturation",
+        "saturation": "Saturació",
         "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "hue": "To",
+        "reset": "Restableix"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "General",
+        "mirror": "Mirall"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "Automàtic"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Pista d'àudio",
+        "subtitle": "Subtítols"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "A continuació:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "S'està sortint de l'aplicació..."
+  },
+  "parental": {
+    "enter_pin": "Introdueix el PIN",
+    "wrong_pin": "PIN incorrecte",
+    "enabled": "Control parental",
+    "change_pin": "Canvia el PIN",
+    "categories": "Categories bloquejades",
+    "current_pin": "PIN actual",
+    "new_pin": "PIN nou",
+    "pin_changed": "S'ha canviat el PIN",
+    "no_categories": "Primer obre una llista perquè es carreguin les categories",
+    "choose_type": "Quin tipus?",
+    "loading": "S'està carregant...",
+    "clear_history": "Esborra l'historial",
+    "clear_history_all": "Tot",
+    "history_cleared": "S'ha esborrat l'historial",
+    "type_live": "TV en directe",
+    "type_movies": "Pel·lícules",
+    "type_series": "Sèries",
+    "locked": "Categoria bloquejada: selecciona-la per introduir el PIN"
+  },
+  "download": {
+    "started": "Baixada iniciada",
+    "completed": "Baixada completada!",
+    "already": "El fitxer ja s'ha baixat!",
+    "error": "Error de baixada",
+    "start_error": "No s'ha pogut iniciar la baixada",
+    "action": "Baixa el vídeo",
+    "live_error": "No es pot baixar una emissió en directe.\nLa baixada només està disponible per a contingut a la carta.",
+    "in_progress": "S'està baixant...",
+    "pause": "Pausa",
+    "resume": "Reprèn",
+    "play": "Reprodueix",
+    "delete": "Suprimeix",
+    "exit_warning": "Hi ha una baixada en curs: continuarà la pròxima vegada que obris l'aplicació. Vols sortir?",
+    "status": {
+      "queued": "En cua...",
+      "downloading": "S'està baixant...",
+      "paused": "En pausa",
+      "completed": "Completada",
+      "failed": "La baixada ha fallat"
+    },
+    "series_hint": "Obre la sèrie i tria un episodi per baixar-lo.",
+    "file_missing": "Falta el fitxer baixat"
+  },
+  "xtream": {
+    "content": {
+      "live": "TV en directe",
+      "movies": "Pel·lícules",
+      "series": "Sèries"
+    },
+    "action": {
+      "search": "Cerca",
+      "refresh": "Actualitza"
+    },
+    "cache": {
+      "ttl": "Validesa de la memòria cau (Xtream)",
+      "never": "Mai",
+      "h1": "1 hora",
+      "h6": "6 hores",
+      "h12": "12 hores",
+      "h24": "24 hores"
+    },
+    "series": {
+      "loading": "S'estan carregant els episodis…",
+      "load_error": "No s'han pogut carregar els episodis. Comprova la connexió i torna-ho a provar.",
+      "empty": "Aquesta sèrie no té episodis disponibles.",
+      "season": "Temporada"
+    },
+    "account": {
+      "missing": "Introdueix el servidor, el nom d'usuari i la contrasenya a Configuració > IPTV"
+    },
+    "noun": {
+      "live": "canals",
+      "movies": "pel·lícules",
+      "series": "sèries",
+      "episodes": "episodis"
+    }
+  },
+  "support": {
+    "title": "Mantén viu TsVitch",
+    "message": "TsVitch és gratuït i de codi obert, i les donacions són el que el manté viu.\nSi t'agrada, dona suport al seu desenvolupament: fins i tot una petita quantitat ajuda.\nEscaneja un dels codis amb el telèfon.",
+    "donate": "Fes una donació",
+    "later": "Potser més tard",
+    "never": "No ho tornis a demanar",
+    "no_sponsors": "Encara no hi ha cap donant: sigues el primer!"
+  },
+  "tabs": {
+    "downloads": "Baixades",
+    "favorites": "Preferits",
+    "history": "Historial",
+    "no_downloads": "No hi ha baixades. Prem RT en una pel·lícula o un episodi per baixar-lo.",
+    "no_favorites": "No hi ha preferits. Prem X en un canal per afegir-lo.",
+    "no_history": "Encara no has vist res"
   }
 }

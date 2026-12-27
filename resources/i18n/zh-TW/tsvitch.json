@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "即將結束應用程式，設定將於下次啟動後生效",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "播放",
+        "low_quality": "低畫質解碼（降低 CPU 使用率）",
+        "in_memory_cache": "記憶體快取",
+        "hwdec": "硬體解碼",
+        "sleep": "定時關閉",
+        "player": "播放器"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "圖片",
+        "texture": "圖片材質快取數量",
+        "threads": "圖片載入執行緒數"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "介面",
+        "window": "視窗",
+        "bottom_bar": "底部提示列"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "其他",
+        "vibration": "控制器震動",
+        "show_bottom": "顯示底部提示列",
+        "show_fps": "顯示 FPS",
+        "limited_fps": "最大影格率限制",
+        "limited_fps_vsync": "垂直同步",
+        "fullscreen": "全螢幕",
+        "always_on_top": "視窗置頂",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "主題（需重新啟動）",
+          "1": "自動",
+          "2": "淺色",
+          "3": "深色"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "自訂版面配置（需重新啟動）"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "介面縮放（需重新啟動）"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "語言（需重新啟動）",
+          "auto": "自動"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "自動轉換簡體中文（需重新啟動）",
+        "tracking": "分享匿名使用統計資料",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "按鍵圖示樣式",
+          "keyboard": "鍵盤",
+          "swap": "交換按鍵"
+        },
+        "always_on_top_hint": "選擇「自動」時，僅在視窗較小時置頂"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "工具",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Proxy 設定",
+        "input": "Proxy 伺服器"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "指南",
+        "open": "如何在主畫面安裝圖示",
+        "error": "遇到問題時",
+        "font": "設定自訂字型"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "診斷",
+        "net": "網路診斷",
+        "proxy": "測試 Proxy",
+        "proxy_none": "尚未設定 Proxy",
+        "proxy_testing": "正在測試 Proxy",
+        "proxy_success": "Proxy 運作正常",
+        "proxy_error": "Proxy 測試發生錯誤",
+        "vibration": "震動測試",
+        "iptv": "測試 IPTV",
+        "iptv_testing": "正在測試連線...",
+        "iptv_success": "連線成功！",
+        "iptv_failed": "連線失敗",
+        "tls_failed": "安全連線遭拒：請檢查裝置的日期和時間",
+        "iptv_auth_failed": "驗證失敗（帳號或密碼無效）",
+        "iptv_parse_error": "無法解析伺服器回應",
+        "success": "連線成功"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "其他",
+        "up2date": "應用程式已是最新版本",
+        "checking_update": "正在檢查更新...",
+        "release": "檢查更新",
+        "config": "開啟設定資料夾",
+        "config_dir": "顯示設定資料夾",
+        "new_version": "有新版本可供使用，目前版本為 {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "關於",
+      "brief_header": "簡介",
+      "brief": "終於能在 Switch 上看電視了",
+      "repo_header": "儲存庫",
+      "author_header": "作者的話",
+      "author": "在廁所看電視真愜意",
+      "contrib_header": "貢獻與贊助",
+      "contrib_text": "TsVitch 是開放原始碼專案，歡迎貢獻程式碼、回報問題及提供建議。如果您喜歡本專案並願意支持，請考慮成為贊助者。詳細資訊與贊助方式請見 GitHub 儲存庫。",
+      "contributors_header": "貢獻者",
+      "sponsors_header": "贊助者",
+      "support_header": "支持本專案",
+      "changelog": "查看更新內容"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "開放原始碼"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "無法連上網路",
+      "error_a1": "1. 請確認 Atmosphere 和系統韌體為最新版本\n2. 請檢查系統時間是否正確\n3. 請還原預設網路設定，包括 IP、DNS 等",
+      "error_q2": "隨機發生錯誤並關閉",
+      "error_a2": "1. 請使用 Fat32 格式的記憶卡\n2. 請確認 Atmosphere 和系統韌體為最新版本\n3. 請等待開發者修正",
+      "font_q1": "如何設定自訂字型或圖示",
+      "font_a1": "1. 下載想要的字型或圖示\n2. 將字型重新命名為：font.ttf；將圖示重新命名為：icon.ttf\n3. 將檔案放入設定資料夾\n4. 重新啟動應用程式",
+      "font_q2": "常見問題",
+      "font_a2": "1. TsVitch 優先使用自訂字型，並以內建字型作為備援\n2. 可透過「設定 - 工具 - 其他」中的選項快速開啟設定資料夾\n3. 在 Linux 上，TsVitch 使用 xdg-open 開啟資料夾。如果無法正常開啟，請嘗試安裝此工具"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "播放器",
+      "player_content": " 加速播放，按兩下  鎖定\n +  快轉\n 顯示/隱藏 OSD\n 顯示/隱藏彈幕"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "網路存取",
+        "feed": "要求取得播放清單"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "網路",
+        "subtitle": "還原網路設定也能解決部分問題",
+        "ip": "IP 位址",
+        "dns": "DNS 位址"
       }
+    },
+    "title": "設定",
+    "iptv": {
+      "header": "頻道來源",
+      "mode": "來源類型",
+      "mode_m3u8": "M3U8 播放清單",
+      "m3u8_url": "播放清單 URL",
+      "m3u8_hint": "請輸入 M3U8 播放清單 URL",
+      "timeout": "下載逾時（秒）",
+      "server": "伺服器",
+      "server_hint": "請輸入伺服器位址",
+      "username": "使用者名稱",
+      "username_hint": "請輸入使用者名稱",
+      "password": "密碼",
+      "password_hint": "請輸入密碼"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "在主畫面選擇一個遊戲",
+    "hint2": "按住  並按下  進入 hbmenu",
+    "hint3": "在 hbmenu 中選擇 TsVitch",
+    "hint4": "選用：使用隨附的 NSP 捷徑程式（將 TsVitch.nro 放到 /switch/TsVitch.nro）",
+    "hint_nsp": "按  安裝 NSP 捷徑程式",
+    "hint_confirm": "安裝 NSP 捷徑程式可能導致帳號或主機遭停權\n確定要繼續嗎？",
+    "hint_right": "圖片來自網路，版權歸 Nintendo Co., Ltd 所有"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "搜尋頻道",
+      "min": "分鐘"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "找不到頻道，請在設定中檢查播放清單或帳號。",
+      "no_group": "未分類",
+      "not_found": "沒有結果"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "動態詳情"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " 個內容"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
+        "header": "等化器",
+        "brightness": "亮度",
+        "contrast": "對比",
+        "saturation": "飽和度",
         "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "hue": "色相",
+        "reset": "重設"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "一般",
+        "mirror": "水平翻轉"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "自動"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "音軌",
+        "subtitle": "字幕"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "接下來："
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "正在結束應用程式..."
+  },
+  "parental": {
+    "enter_pin": "輸入 PIN",
+    "wrong_pin": "PIN 錯誤",
+    "enabled": "家長監護鎖",
+    "change_pin": "變更 PIN",
+    "categories": "已鎖定的類別",
+    "current_pin": "目前的 PIN",
+    "new_pin": "新的 PIN",
+    "pin_changed": "PIN 已變更",
+    "no_categories": "請先開啟一個清單以載入類別",
+    "choose_type": "選擇哪種類型？",
+    "loading": "載入中...",
+    "clear_history": "清除觀看紀錄",
+    "clear_history_all": "全部",
+    "history_cleared": "觀看紀錄已清除",
+    "type_live": "電視直播",
+    "type_movies": "電影",
+    "type_series": "影集",
+    "locked": "類別已鎖定：選取後輸入 PIN"
+  },
+  "download": {
+    "started": "已開始下載",
+    "completed": "下載完成！",
+    "already": "檔案已下載！",
+    "error": "下載錯誤",
+    "start_error": "無法開始下載",
+    "action": "下載影片",
+    "live_error": "無法下載直播串流。\n僅隨選內容支援下載。",
+    "in_progress": "下載中...",
+    "pause": "暫停",
+    "resume": "繼續",
+    "play": "播放",
+    "delete": "刪除",
+    "exit_warning": "有下載正在進行，下次開啟應用程式時將繼續。確定要結束嗎？",
+    "status": {
+      "queued": "等待中...",
+      "downloading": "下載中...",
+      "paused": "已暫停",
+      "completed": "已完成",
+      "failed": "下載失敗"
+    },
+    "series_hint": "開啟影集並選擇要下載的單集。",
+    "file_missing": "找不到已下載的檔案"
+  },
+  "xtream": {
+    "content": {
+      "live": "電視直播",
+      "movies": "電影",
+      "series": "影集"
+    },
+    "action": {
+      "search": "搜尋",
+      "refresh": "重新整理"
+    },
+    "cache": {
+      "ttl": "快取有效期限（Xtream）",
+      "never": "永不過期",
+      "h1": "1 小時",
+      "h6": "6 小時",
+      "h12": "12 小時",
+      "h24": "24 小時"
+    },
+    "series": {
+      "loading": "正在載入單集…",
+      "load_error": "無法載入單集，請檢查連線後再試一次。",
+      "empty": "此影集目前沒有可觀看的單集。",
+      "season": "季"
+    },
+    "account": {
+      "missing": "請在「設定 > IPTV」中輸入伺服器、使用者名稱和密碼"
+    },
+    "noun": {
+      "live": "頻道",
+      "movies": "電影",
+      "series": "影集",
+      "episodes": "單集"
+    }
+  },
+  "support": {
+    "title": "讓 TsVitch 繼續走下去",
+    "message": "TsVitch 免費且開放原始碼，仰賴捐款維持運作。\n如果您喜歡它，請支持開發：再小的金額都有幫助。\n請用手機掃描其中一個 QR Code。",
+    "donate": "捐款",
+    "later": "以後再說",
+    "never": "不要再詢問",
+    "no_sponsors": "還沒有支持者，來當第一位吧！"
+  },
+  "tabs": {
+    "downloads": "下載",
+    "favorites": "我的最愛",
+    "history": "觀看紀錄",
+    "no_downloads": "沒有下載項目。在電影或單集上按 RT 即可下載。",
+    "no_favorites": "沒有最愛項目。在頻道上按 X 即可加入。",
+    "no_history": "尚無觀看紀錄"
   }
 }

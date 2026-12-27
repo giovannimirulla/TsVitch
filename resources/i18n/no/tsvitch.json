@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Du er i ferd med å avslutte appen. Innstillingene trer i kraft neste gang den startes",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Avspilling",
+        "low_quality": "Dekoding i lav kvalitet (lavere CPU-bruk)",
+        "in_memory_cache": "Hurtigbuffer i minnet",
+        "hwdec": "Maskinvaredekoding",
+        "sleep": "Innsovningstimer",
+        "player": "Avspiller"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Bilder",
+        "texture": "Antall bildeteksturer i hurtigbufferen",
+        "threads": "Antall tråder for bildeinnlasting"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Grensesnitt",
+        "window": "Vindu",
+        "bottom_bar": "Nedre hjelpelinje"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Annet",
+        "vibration": "Kontrollervibrasjon",
+        "show_bottom": "Vis den nedre hjelpelinjen",
+        "show_fps": "Vis FPS",
+        "limited_fps": "Maksimal bildefrekvens",
+        "limited_fps_vsync": "Vertikal synkronisering",
+        "fullscreen": "Fullskjerm",
+        "always_on_top": "Alltid øverst",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Tema (krever omstart)",
+          "1": "Automatisk",
+          "2": "Lyst",
+          "3": "Mørkt"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Tilpasset oppsett (krever omstart)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Skalering av grensesnitt (krever omstart)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Språk (krever omstart)",
+          "auto": "Auto"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Konverter forenklet kinesisk automatisk (krever omstart)",
+        "tracking": "Del anonym bruksstatistikk",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Knappesymboler",
+          "keyboard": "Tastatur",
+          "swap": "Bytt om knapper"
+        },
+        "always_on_top_hint": "Med «Auto» ligger vinduet øverst bare når det er lite"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Verktøy",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Proxyinnstillinger",
+        "input": "Proxyserver"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Veiledning",
+        "open": "Slik installerer du ikonet på startskjermen",
+        "error": "Hvis du støter på en feil",
+        "font": "Bruk egen skrifttype"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
+        "header": "Diagnostikk",
+        "net": "Nettverksdiagnostikk",
         "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "proxy_none": "Ingen proxy konfigurert",
+        "proxy_testing": "Tester proxy",
+        "proxy_success": "Proxyen fungerer som den skal",
+        "proxy_error": "Feil under proxytest",
+        "vibration": "Vibrasjonstest",
+        "iptv": "Test IPTV",
+        "iptv_testing": "Tester tilkoblingen...",
+        "iptv_success": "Tilkoblingen var vellykket!",
+        "iptv_failed": "Tilkoblingen mislyktes",
+        "tls_failed": "Sikker tilkobling avvist: kontroller dato og klokkeslett på enheten",
+        "iptv_auth_failed": "Innloggingen mislyktes (ugyldig påloggingsinformasjon)",
+        "iptv_parse_error": "Kunne ikke tolke svaret fra serveren",
+        "success": "Tilkoblingen var vellykket"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Annet",
+        "up2date": "Appen er oppdatert",
+        "checking_update": "Ser etter oppdateringer...",
+        "release": "Se etter oppdateringer",
+        "config": "Åpne konfigurasjonsmappen",
+        "config_dir": "Vis konfigurasjonsmappen",
+        "new_version": "En ny versjon er tilgjengelig. Du har {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
+      "tab": "Om",
+      "brief_header": "Introduksjon",
+      "brief": "Endelig TV på Switch",
       "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "author_header": "Ord fra utvikleren",
+      "author": "Så deilig det er å se på TV på badet",
+      "contrib_header": "Bidrag og sponsing",
+      "contrib_text": "TsVitch er et prosjekt med åpen kildekode: bidrag, feilrapporter og forslag er velkomne. Hvis du liker prosjektet og vil støtte det, kan du vurdere å bli sponsor. Du finner all informasjon og alle alternativer i GitHub-repositoryet.",
+      "contributors_header": "Bidragsytere",
+      "sponsors_header": "Sponsorer",
+      "support_header": "Støtt prosjektet",
+      "changelog": "Se hva som er nytt"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Lisenser"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "Får ikke tilgang til nettverket",
+      "error_a1": "1. Sørg for at atmosphere og systemets fastvare er oppdatert\n2. Kontroller at systemklokken går riktig\n3. Gjenopprett standard nettverksinnstillinger, inkludert IP, DNS osv.",
+      "error_q2": "Appen krasjer tilfeldig",
+      "error_a2": "1. Bruk et minnekort formatert i Fat32\n2. Sørg for at atmosphere og systemets fastvare er oppdatert\n3. Vent til utviklerne har rettet feilen",
+      "font_q1": "Slik bruker du egen skrifttype eller egne ikoner",
+      "font_a1": "1. Last ned skrifttypen eller ikonene du vil ha\n2. Gi skrifttypen navnet: font.ttf; gi ikonfilen navnet: icon.ttf\n3. Legg filene i konfigurasjonsmappen\n4. Start appen på nytt",
+      "font_q2": "Vanlige spørsmål",
+      "font_a2": "1. TsVitch bruker egne skrifttyper først, med de innebygde som reserve\n2. Under «Innstillinger - Verktøy - Annet» finnes et menyvalg for raskt å åpne konfigurasjonsmappen\n3. På Linux bruker TsVitch xdg-open til å åpne mappen. Hvis mappen ikke åpnes riktig, kan du prøve å installere dette verktøyet"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Avspiller",
+      "player_content": " Øk hastigheten, dobbeltklikk på  for å låse\n +  Fremover\n Vis/skjul OSD\n Vis/skjul danmaku"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Nettverkstilgang",
+        "feed": "Forespørsel om å hente spilleliste"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Nettverk",
+        "subtitle": "Å gjenopprette nettverksinnstillingene kan også løse noen problemer",
+        "ip": "IP-adresse",
+        "dns": "DNS-adresse"
       }
+    },
+    "title": "Innstillinger",
+    "iptv": {
+      "header": "Kanalkilde",
+      "mode": "Kildetype",
+      "mode_m3u8": "M3U8-spilleliste",
+      "m3u8_url": "Spillelistens URL",
+      "m3u8_hint": "Skriv inn URL-en til M3U8-spillelisten",
+      "timeout": "Tidsgrense for nedlasting (sekunder)",
+      "server": "Server",
+      "server_hint": "Skriv inn serveradressen",
+      "username": "Brukernavn",
+      "username_hint": "Skriv inn brukernavnet ditt",
+      "password": "Passord",
+      "password_hint": "Skriv inn passordet ditt"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Velg et spill på startskjermen",
+    "hint2": "Hold inne  og trykk på  for å åpne hbmenu",
+    "hint3": "Velg TsVitch i hbmenu",
+    "hint4": "Valgfritt: bruk den medfølgende NSP-snarveien (legg TsVitch.nro i /switch/TsVitch.nro)",
+    "hint_nsp": "Trykk på  for å installere NSP-snarveien",
+    "hint_confirm": "Installasjon av NSP-snarveien kan føre til utestengelse\nVil du fortsette?",
+    "hint_right": "Bildene er hentet fra Internett, opphavsretten tilhører Nintendo Co., Ltd"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Søk etter kanal",
+      "min": "minutter"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "Fant ingen kanaler. Sjekk spillelisten eller kontoen i Innstillinger.",
+      "no_group": "Uten kategori",
+      "not_found": "Ingen resultater"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Aktivitetsdetaljer"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " elementer"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
+        "header": "Bildejustering",
+        "brightness": "Lysstyrke",
+        "contrast": "Kontrast",
+        "saturation": "Metning",
         "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "hue": "Fargetone",
+        "reset": "Tilbakestill"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "Generelt",
+        "mirror": "Speilvend"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
         "auto": "Auto"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Lydspor",
+        "subtitle": "Undertekster"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "Neste:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "Avslutter appen..."
+  },
+  "parental": {
+    "enter_pin": "Skriv inn PIN",
+    "wrong_pin": "Feil PIN",
+    "enabled": "Barnesikring",
+    "change_pin": "Endre PIN",
+    "categories": "Låste kategorier",
+    "current_pin": "Nåværende PIN",
+    "new_pin": "Ny PIN",
+    "pin_changed": "PIN er endret",
+    "no_categories": "Åpne en liste først, slik at kategoriene lastes inn",
+    "choose_type": "Hvilken type?",
+    "loading": "Laster inn...",
+    "clear_history": "Slett loggen",
+    "clear_history_all": "Alt",
+    "history_cleared": "Loggen er slettet",
+    "type_live": "Direkte-TV",
+    "type_movies": "Filmer",
+    "type_series": "Serier",
+    "locked": "Låst kategori: velg den for å skrive inn PIN"
+  },
+  "download": {
+    "started": "Nedlastingen har startet",
+    "completed": "Nedlastingen er fullført!",
+    "already": "Filen er allerede lastet ned!",
+    "error": "Nedlastingsfeil",
+    "start_error": "Kunne ikke starte nedlastingen",
+    "action": "Last ned video",
+    "live_error": "En direktesending kan ikke lastes ned.\nNedlasting er bare tilgjengelig for on demand-innhold.",
+    "in_progress": "Laster ned...",
+    "pause": "Pause",
+    "resume": "Fortsett",
+    "play": "Spill av",
+    "delete": "Slett",
+    "exit_warning": "En nedlasting pågår: den fortsetter neste gang du åpner appen. Vil du avslutte?",
+    "status": {
+      "queued": "I kø...",
+      "downloading": "Laster ned...",
+      "paused": "På pause",
+      "completed": "Fullført",
+      "failed": "Nedlastingen mislyktes"
+    },
+    "series_hint": "Åpne serien og velg en episode for å laste den ned.",
+    "file_missing": "Den nedlastede filen mangler"
+  },
+  "xtream": {
+    "content": {
+      "live": "Direkte-TV",
+      "movies": "Filmer",
+      "series": "Serier"
+    },
+    "action": {
+      "search": "Søk",
+      "refresh": "Oppdater"
+    },
+    "cache": {
+      "ttl": "Hurtigbufferens gyldighet (Xtream)",
+      "never": "Aldri",
+      "h1": "1 time",
+      "h6": "6 timer",
+      "h12": "12 timer",
+      "h24": "24 timer"
+    },
+    "series": {
+      "loading": "Laster inn episoder…",
+      "load_error": "Kunne ikke laste inn episodene. Sjekk tilkoblingen og prøv igjen.",
+      "empty": "Denne serien har ingen tilgjengelige episoder.",
+      "season": "Sesong"
+    },
+    "account": {
+      "missing": "Skriv inn server, brukernavn og passord i Innstillinger > IPTV"
+    },
+    "noun": {
+      "live": "kanaler",
+      "movies": "filmer",
+      "series": "serier",
+      "episodes": "episoder"
+    }
+  },
+  "support": {
+    "title": "Hold liv i TsVitch",
+    "message": "TsVitch er gratis og har åpen kildekode, og det er donasjoner som holder prosjektet i gang.\nHvis du liker appen, støtt gjerne utviklingen: selv et lite beløp hjelper.\nSkann en av kodene med telefonen.",
+    "donate": "Doner",
+    "later": "Kanskje senere",
+    "never": "Ikke spør igjen",
+    "no_sponsors": "Ingen støttespillere ennå: bli den første!"
+  },
+  "tabs": {
+    "downloads": "Nedlastinger",
+    "favorites": "Favoritter",
+    "history": "Logg",
+    "no_downloads": "Ingen nedlastinger. Trykk på RT på en film eller episode for å laste ned.",
+    "no_favorites": "Ingen favoritter. Trykk på X på en kanal for å legge den til.",
+    "no_history": "Du har ikke sett på noe ennå"
   }
 }

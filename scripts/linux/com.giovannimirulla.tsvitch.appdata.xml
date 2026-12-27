@@ -15,6 +15,9 @@
         <p>TV finally on your Switch</p>
     </description>
     <releases>
+        <release date="2026-12-27" version="1.0.1">
+            <description><p>The interface is available in 28 languages.</p></description>
+        </release>
         <release date="2026-12-26" version="1.0.0">
             <description>
                 <p>

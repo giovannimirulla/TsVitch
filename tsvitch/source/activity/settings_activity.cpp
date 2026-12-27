@@ -432,12 +432,11 @@ void SettingsActivity::onContentAvailable() {
     selectorLang->init(
         "tsvitch/setting/app/others/language/header"_i18n,
         {
-            "tsvitch/setting/app/others/language/auto"_i18n,
-            "tsvitch/setting/app/others/language/english"_i18n, "tsvitch/setting/app/others/language/japanese"_i18n,
-            "tsvitch/setting/app/others/language/ryukyuan"_i18n, "tsvitch/setting/app/others/language/chinese_t"_i18n,
-            "tsvitch/setting/app/others/language/chinese_s"_i18n, "tsvitch/setting/app/others/language/korean"_i18n,
-            "tsvitch/setting/app/others/language/italiano"_i18n,
-            "tsvitch/setting/app/others/language/portuguese_br"_i18n},
+            // In the order of the options of APP_LANG
+            "tsvitch/setting/app/others/language/auto"_i18n, "English", "Italiano", "Afrikaans", "Català", "Čeština",
+            "Dansk", "Deutsch", "Ελληνικά", "Español", "Suomi", "Français", "Magyar", "Nederlands", "Norsk", "Polski",
+            "Português (Brasil)", "Português (Portugal)", "Română", "Русский", "Српски", "Svenska", "Türkçe",
+            "Українська", "Tiếng Việt", "日本語", "한국어", "简体中文", "繁體中文"},
         langIndex, [](int data) {
             if (langIndex == data) return false;
             langIndex       = data;

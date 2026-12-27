@@ -282,6 +282,7 @@ inline void from_json(const nlohmann::json& nlohmann_json_j, ProgramConfig& nloh
 
 class Register {
 public:
+    static void initFonts();
     static void initCustomView();
     static void initCustomTheme();
     static void initCustomStyle();

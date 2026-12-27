@@ -89,6 +89,7 @@ int main(int argc, char* argv[]) {
     brls::Application::getPlatform()->exitToHomeMode(true);
     brls::Application::createWindow(APP_NAME);
     brls::Logger::info("createWindow done");
+    Register::initFonts();
 
     Register::initCustomView();
     Register::initCustomTheme();

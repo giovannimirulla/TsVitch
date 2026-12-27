@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Uygulamadan çıkmak üzeresiniz. Ayarlar bir sonraki açılışta geçerli olacak",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Oynatma",
+        "low_quality": "Düşük kaliteli kod çözme (daha az CPU kullanımı)",
+        "in_memory_cache": "Bellek içi önbellek",
+        "hwdec": "Donanımsal kod çözme",
+        "sleep": "Zamanlanmış kapanma",
+        "player": "Oynatıcı"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Görüntü",
+        "texture": "Görüntü dokusu önbelleği sayısı",
+        "threads": "Görüntü yükleme iş parçacığı sayısı"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Arayüz",
+        "window": "Pencere",
+        "bottom_bar": "Alt ipucu çubuğu"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Diğer",
+        "vibration": "Oyun kumandası titreşimi",
+        "show_bottom": "Alt ipucu çubuğunu göster",
+        "show_fps": "FPS'yi göster",
+        "limited_fps": "Maksimum kare hızı sınırı",
+        "limited_fps_vsync": "Dikey eşitleme",
+        "fullscreen": "Tam ekran",
+        "always_on_top": "Her zaman üstte",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Tema (yeniden başlatma gerekir)",
+          "1": "Otomatik",
+          "2": "Açık",
+          "3": "Koyu"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Özel düzen (yeniden başlatma gerekir)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Arayüz ölçeği (yeniden başlatma gerekir)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Dil (yeniden başlatma gerekir)",
+          "auto": "Otomatik"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Basitleştirilmiş Çinceyi otomatik dönüştür (yeniden başlatma gerekir)",
+        "tracking": "Anonim kullanım verilerini paylaş",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Tuş düzeni stili",
+          "keyboard": "Klavye",
+          "swap": "Düğmeleri değiştir"
+        },
+        "always_on_top_hint": "\"Otomatik\" seçiliyken pencere yalnızca küçükken üstte kalır"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Araçlar",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Proxy ayarları",
+        "input": "Proxy sunucusu"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Kılavuz",
+        "open": "Simge ana ekrana nasıl yüklenir?",
+        "error": "Bir hatayla karşılaşırsanız",
+        "font": "Özel yazı tipi ayarla"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "Tanılama",
+        "net": "Ağ tanılama",
+        "proxy": "Proxy'yi test et",
+        "proxy_none": "Proxy ayarlanmamış",
+        "proxy_testing": "Proxy test ediliyor",
+        "proxy_success": "Proxy düzgün çalışıyor",
+        "proxy_error": "Proxy test hatası",
+        "vibration": "Titreşim testi",
+        "iptv": "IPTV'yi test et",
+        "iptv_testing": "Bağlantı test ediliyor...",
+        "iptv_success": "Bağlantı başarılı!",
+        "iptv_failed": "Bağlantı başarısız",
+        "tls_failed": "Güvenli bağlantı reddedildi: cihazın tarih ve saatini kontrol edin",
+        "iptv_auth_failed": "Kimlik doğrulama başarısız (geçersiz bilgiler)",
+        "iptv_parse_error": "Sunucu yanıtı çözümlenemedi",
+        "success": "Bağlantı başarılı"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Diğer",
+        "up2date": "Uygulama güncel",
+        "checking_update": "Güncellemeler denetleniyor...",
+        "release": "Güncellemeleri denetle",
+        "config": "Yapılandırma klasörünü aç",
+        "config_dir": "Yapılandırma klasörünü göster",
+        "new_version": "Yeni bir sürüm mevcut. Sizdeki sürüm: {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "Hakkında",
+      "brief_header": "Tanıtım",
+      "brief": "Televizyon sonunda Switch'te",
+      "repo_header": "Depo",
+      "author_header": "Yazarın notu",
+      "author": "Banyoda televizyon izlemek ne güzel",
+      "contrib_header": "Katkı ve sponsorluk",
+      "contrib_text": "TsVitch açık kaynaklı bir projedir: katkılarınızı, hata bildirimlerinizi ve önerilerinizi bekliyoruz. Projeyi beğendiyseniz ve desteklemek istiyorsanız sponsor olmayı düşünebilirsiniz. Tüm ayrıntıları ve seçenekleri GitHub deposunda bulabilirsiniz.",
+      "contributors_header": "Katkıda bulunanlar",
+      "sponsors_header": "Sponsorlar",
+      "support_header": "Projeyi destekleyin",
+      "changelog": "Yenilikleri gör"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Açık kaynak"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "Ağa erişilemiyor",
+      "error_a1": "1. Atmosphere ve sistem yazılımının güncel olduğundan emin olun\n2. Sistem saatinin doğru olduğunu kontrol edin\n3. IP, DNS vb. dahil varsayılan ağ ayarlarını geri yükleyin",
+      "error_q2": "Rastgele hatayla kapanma",
+      "error_a2": "1. Fat32 olarak biçimlendirilmiş bir hafıza kartı kullanın\n2. Atmosphere ve sistem yazılımının güncel olduğundan emin olun\n3. Geliştiricilerin sorunu düzeltmesini bekleyin",
+      "font_q1": "Özel yazı tipi veya simge nasıl ayarlanır?",
+      "font_a1": "1. İstediğiniz yazı tipini veya simgeyi indirin\n2. Yazı tipini font.ttf, simgeyi icon.ttf olarak yeniden adlandırın\n3. Dosyaları yapılandırma klasörüne koyun\n4. Uygulamayı yeniden başlatın",
+      "font_q2": "Sık sorulan sorular",
+      "font_a2": "1. TsVitch önce özel yazı tiplerini kullanır, yerleşik yazı tipleri yedek olarak kalır\n2. \"Ayarlar - Araçlar - Diğer\" bölümünde yapılandırma klasörünü hızlıca açan bir seçenek bulunur\n3. Linux'ta TsVitch klasörü açmak için xdg-open kullanır. Klasör düzgün açılmazsa bu aracı yüklemeyi deneyin"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Oynatıcı",
+      "player_content": " Hızı artır, kilitlemek için  düğmesine iki kez bas\n +  İleri sar\n OSD'yi göster/gizle\n Danmaku'yu göster/gizle"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Ağ erişimi",
+        "feed": "Oynatma listesi isteği"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Ağ",
+        "subtitle": "Ağ ayarlarını sıfırlamak da bazı sorunları çözebilir",
+        "ip": "IP adresi",
+        "dns": "DNS adresi"
       }
+    },
+    "title": "Ayarlar",
+    "iptv": {
+      "header": "Kanal kaynağı",
+      "mode": "Kaynak türü",
+      "mode_m3u8": "M3U8 oynatma listesi",
+      "m3u8_url": "Oynatma listesi URL'si",
+      "m3u8_hint": "M3U8 oynatma listesi URL'sini girin",
+      "timeout": "İndirme zaman aşımı (saniye)",
+      "server": "Sunucu",
+      "server_hint": "Sunucu adresini girin",
+      "username": "Kullanıcı adı",
+      "username_hint": "Kullanıcı adınızı girin",
+      "password": "Şifre",
+      "password_hint": "Şifrenizi girin"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Ana ekrandan bir oyun seçin",
+    "hint2": "hbmenu'ye girmek için  düğmesini basılı tutup  düğmesine basın",
+    "hint3": "hbmenu'de TsVitch'i seçin",
+    "hint4": "İsteğe bağlı: sağlanan NSP yönlendiricisini kullanın (TsVitch.nro dosyasını /switch/TsVitch.nro konumuna koyun)",
+    "hint_nsp": "NSP yönlendiricisini yüklemek için  düğmesine basın",
+    "hint_confirm": "NSP yönlendiricisini yüklemek banlanmaya yol açabilir\nOnaylıyor musunuz?",
+    "hint_right": "Görseller internetten alınmıştır, telif hakkı Nintendo Co., Ltd'ye aittir"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Kanal ara",
+      "min": "Dakika"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "Kanal bulunamadı. Ayarlar'dan oynatma listesini veya hesabı kontrol edin.",
+      "no_group": "Kategorisiz",
+      "not_found": "Sonuç yok"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Etkinlik ayrıntısı"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " içerik"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
-        "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "header": "Ekolayzer",
+        "brightness": "Parlaklık",
+        "contrast": "Kontrast",
+        "saturation": "Doygunluk",
+        "gamma": "Gama",
+        "hue": "Ton",
+        "reset": "Sıfırla"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "Genel",
+        "mirror": "Aynala"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "Otomatik"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Ses parçası",
+        "subtitle": "Altyazılar"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "Sıradaki:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "Uygulamadan çıkılıyor..."
+  },
+  "parental": {
+    "enter_pin": "PIN'i girin",
+    "wrong_pin": "Yanlış PIN",
+    "enabled": "Ebeveyn kilidi",
+    "change_pin": "PIN'i değiştir",
+    "categories": "Kilitli kategoriler",
+    "current_pin": "Mevcut PIN",
+    "new_pin": "Yeni PIN",
+    "pin_changed": "PIN değiştirildi",
+    "no_categories": "Kategorilerin yüklenmesi için önce bir liste açın",
+    "choose_type": "Hangi tür?",
+    "loading": "Yükleniyor...",
+    "clear_history": "Geçmişi temizle",
+    "clear_history_all": "Tümü",
+    "history_cleared": "Geçmiş temizlendi",
+    "type_live": "Canlı TV",
+    "type_movies": "Filmler",
+    "type_series": "Diziler",
+    "locked": "Kilitli kategori: PIN'i girmek için seçin"
+  },
+  "download": {
+    "started": "İndirme başladı",
+    "completed": "İndirme tamamlandı!",
+    "already": "Dosya zaten indirilmiş!",
+    "error": "İndirme hatası",
+    "start_error": "İndirme başlatılamadı",
+    "action": "Videoyu indir",
+    "live_error": "Canlı yayın indirilemez.\nİndirme yalnızca isteğe bağlı içeriklerde kullanılabilir.",
+    "in_progress": "İndiriliyor...",
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "play": "Oynat",
+    "delete": "Sil",
+    "exit_warning": "Devam eden bir indirme var: uygulamayı bir sonraki açışınızda sürecek. Çıkılsın mı?",
+    "status": {
+      "queued": "Sırada...",
+      "downloading": "İndiriliyor...",
+      "paused": "Duraklatıldı",
+      "completed": "Tamamlandı",
+      "failed": "İndirme başarısız"
+    },
+    "series_hint": "İndirmek için diziyi açıp bir bölüm seçin.",
+    "file_missing": "İndirilen dosya bulunamıyor"
+  },
+  "xtream": {
+    "content": {
+      "live": "Canlı TV",
+      "movies": "Filmler",
+      "series": "Diziler"
+    },
+    "action": {
+      "search": "{} ara",
+      "refresh": "Yenile"
+    },
+    "cache": {
+      "ttl": "Önbellek geçerliliği (Xtream)",
+      "never": "Asla",
+      "h1": "1 saat",
+      "h6": "6 saat",
+      "h12": "12 saat",
+      "h24": "24 saat"
+    },
+    "series": {
+      "loading": "Bölümler yükleniyor…",
+      "load_error": "Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+      "empty": "Bu dizinin mevcut bölümü yok.",
+      "season": "Sezon"
+    },
+    "account": {
+      "missing": "Ayarlar > IPTV bölümünde sunucu, kullanıcı adı ve şifreyi girin"
+    },
+    "noun": {
+      "live": "Kanal",
+      "movies": "Film",
+      "series": "Dizi",
+      "episodes": "Bölüm"
+    }
+  },
+  "support": {
+    "title": "TsVitch'i yaşatın",
+    "message": "TsVitch ücretsiz ve açık kaynaklıdır, onu ayakta tutan şey bağışlardır.\nBeğeniyorsanız lütfen gelişimini destekleyin: küçük bir miktar bile yardımcı olur.\nKodlardan birini telefonunuzla tarayın.",
+    "donate": "Bağış yap",
+    "later": "Belki sonra",
+    "never": "Bir daha sorma",
+    "no_sponsors": "Henüz destekçi yok: ilk siz olun!"
+  },
+  "tabs": {
+    "downloads": "İndirilenler",
+    "favorites": "Favoriler",
+    "history": "Geçmiş",
+    "no_downloads": "İndirme yok. İndirmek için bir film veya bölüm üzerinde RT'ye basın.",
+    "no_favorites": "Favori yok. Eklemek için bir kanal üzerinde X'e basın.",
+    "no_history": "Henüz bir şey izlenmedi"
   }
 }

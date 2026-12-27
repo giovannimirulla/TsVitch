@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Jy is op die punt om die toep te verlaat. Instellings tree in werking wanneer dit weer begin",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Afspeel",
+        "low_quality": "Dekodering in lae gehalte (laer SVE-gebruik)",
+        "in_memory_cache": "Kas in geheue",
+        "hwdec": "Hardewaredekodering",
+        "sleep": "Slaaptydhouer",
+        "player": "Speler"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Beelde",
+        "texture": "Aantal beeldteksture in kas",
+        "threads": "Aantal drade vir die laai van beelde"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Koppelvlak",
+        "window": "Venster",
+        "bottom_bar": "Wenkbalk onderaan"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Ander",
+        "vibration": "Beheerdervibrasie",
+        "show_bottom": "Wys die wenkbalk onderaan",
+        "show_fps": "Wys FPS",
+        "limited_fps": "Maksimum raamtempo",
+        "limited_fps_vsync": "Vertikale sinkronisasie",
+        "fullscreen": "Volskerm",
+        "always_on_top": "Altyd bo",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Tema (herbegin nodig)",
+          "1": "Outomaties",
+          "2": "Lig",
+          "3": "Donker"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Pasgemaakte uitleg (herbegin nodig)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Koppelvlakskaal (herbegin nodig)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Taal (herbegin nodig)",
+          "auto": "Outo"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Skakel Vereenvoudigde Chinees outomaties om (herbegin nodig)",
+        "tracking": "Deel anonieme gebruiksdata",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Knoppiesimbole",
+          "keyboard": "Sleutelbord",
+          "swap": "Ruil knoppies om"
+        },
+        "always_on_top_hint": "Met \"Outo\" bly die venster net bo wanneer dit klein is"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Nutsgoed",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Instaanbedienerinstellings",
+        "input": "Instaanbediener"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Gids",
+        "open": "Hoe om die ikoon op die tuisskerm te installeer",
+        "error": "As jy 'n fout teëkom",
+        "font": "Stel eie lettertipe"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "Diagnostiek",
+        "net": "Netwerkdiagnostiek",
+        "proxy": "Toets instaanbediener",
+        "proxy_none": "Geen instaanbediener opgestel nie",
+        "proxy_testing": "Toets tans instaanbediener",
+        "proxy_success": "Instaanbediener werk reg",
+        "proxy_error": "Fout met instaanbedienertoets",
+        "vibration": "Vibrasietoets",
+        "iptv": "Toets IPTV",
+        "iptv_testing": "Toets tans verbinding...",
+        "iptv_success": "Verbinding suksesvol!",
+        "iptv_failed": "Verbinding het misluk",
+        "tls_failed": "Veilige verbinding geweier: gaan die toestel se datum en tyd na",
+        "iptv_auth_failed": "Aanmelding het misluk (ongeldige besonderhede)",
+        "iptv_parse_error": "Kon nie die bediener se antwoord ontleed nie",
+        "success": "Verbinding suksesvol"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Ander",
+        "up2date": "Die toep is op datum",
+        "checking_update": "Soek tans na opdaterings...",
+        "release": "Soek na opdaterings",
+        "config": "Maak konfigurasievouer oop",
+        "config_dir": "Wys konfigurasievouer",
+        "new_version": "'n Nuwe weergawe is beskikbaar. Joune is {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "Meer oor",
+      "brief_header": "Inleiding",
+      "brief": "Uiteindelik TV op Switch",
+      "repo_header": "Bewaarplek",
+      "author_header": "Nota van die skepper",
+      "author": "Hoe lekker is dit om in die badkamer TV te kyk",
+      "contrib_header": "Bydraes en borgskappe",
+      "contrib_text": "TsVitch is 'n oopbronprojek: bydraes, foutverslae en voorstelle is welkom. As jy van die projek hou en dit wil ondersteun, oorweeg dit gerus om 'n borg te word. Jy kan al die besonderhede en opsies in die GitHub-bewaarplek kry.",
+      "contributors_header": "Bydraers",
+      "sponsors_header": "Borge",
+      "support_header": "Ondersteun die projek",
+      "changelog": "Kyk wat nuut is"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Oopbron"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "Kan nie toegang tot die netwerk kry nie",
+      "error_a1": "1. Maak seker dat atmosphere en die stelsel se fermware op datum is\n2. Kyk of die stelseltyd reg is\n3. Herstel die netwerk se verstekinstellings, insluitend IP, DNS, ens.",
+      "error_q2": "Toep gaan lukraak met 'n fout uit",
+      "error_a2": "1. Gebruik 'n geheuekaart wat in Fat32 geformateer is\n2. Maak seker dat atmosphere en die stelsel se fermware op datum is\n3. Wag dat die ontwikkelaars dit regmaak",
+      "font_q1": "Hoe om 'n eie lettertipe of ikoon te stel",
+      "font_a1": "1. Laai die lettertipe of ikoon af wat jy wil hê\n2. Hernoem die lettertipe na: font.ttf; hernoem die ikoon na: icon.ttf\n3. Plaas die lêers in die konfigurasievouer\n4. Herbegin die toep",
+      "font_q2": "Algemene vrae",
+      "font_a2": "1. TsVitch gebruik eers jou eie lettertipes, met die ingeboude lettertipes as terugval\n2. \"Instellings - Nutsgoed - Ander\" het 'n kieslysitem om die konfigurasievouer vinnig oop te maak\n3. Op Linux gebruik TsVitch xdg-open om die vouer oop te maak. As die vouer nie reg oopmaak nie, oorweeg dit om hierdie hulpmiddel te installeer"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Speler",
+      "player_content": " Verhoog spoed, dubbelklik  om te sluit\n +  Vorentoe\n Wys/versteek OSD\n Wys/versteek danmaku"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Netwerktoegang",
+        "feed": "Versoek om snitlys te kry"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Netwerk",
+        "subtitle": "Die herstel van netwerkinstellings kan ook sommige probleme oplos",
+        "ip": "IP-adres",
+        "dns": "DNS-adres"
       }
+    },
+    "title": "Instellings",
+    "iptv": {
+      "header": "Kanaalbron",
+      "mode": "Brontipe",
+      "mode_m3u8": "M3U8-snitlys",
+      "m3u8_url": "Snitlys-URL",
+      "m3u8_hint": "Voer die M3U8-snitlys se URL in",
+      "timeout": "Uitteltyd vir aflaai (sekondes)",
+      "server": "Bediener",
+      "server_hint": "Voer die bedieneradres in",
+      "username": "Gebruikernaam",
+      "username_hint": "Voer jou gebruikernaam in",
+      "password": "Wagwoord",
+      "password_hint": "Voer jou wagwoord in"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Kies 'n speletjie op die tuisskerm",
+    "hint2": "Hou  in en druk  om hbmenu oop te maak",
+    "hint3": "Kies TsVitch in hbmenu",
+    "hint4": "Opsioneel: gebruik die NSP-kortpad wat voorsien word (plaas TsVitch.nro in /switch/TsVitch.nro)",
+    "hint_nsp": "Druk  om die NSP-kortpad te installeer",
+    "hint_confirm": "Die installering van die NSP-kortpad kan tot 'n verbod lei\nWil jy voortgaan?",
+    "hint_right": "Beelde kom van die internet, kopiereg behoort aan Nintendo Co., Ltd"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Soek kanaal",
+      "min": "minute"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "Geen kanale gevind nie. Gaan die snitlys of die rekening in Instellings na.",
+      "no_group": "Sonder kategorie",
+      "not_found": "Geen resultate nie"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Aktiwiteitdetails"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " items"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
+        "header": "Beeldverstelling",
+        "brightness": "Helderheid",
+        "contrast": "Kontras",
+        "saturation": "Versadiging",
         "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "hue": "Kleurtoon",
+        "reset": "Stel terug"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "Algemeen",
+        "mirror": "Spieëlbeeld"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "Outo"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Klankbaan",
+        "subtitle": "Onderskrifte"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "Volgende:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "Verlaat tans die toep..."
+  },
+  "parental": {
+    "enter_pin": "Voer PIN in",
+    "wrong_pin": "Verkeerde PIN",
+    "enabled": "Ouerslot",
+    "change_pin": "Verander PIN",
+    "categories": "Geslote kategorieë",
+    "current_pin": "Huidige PIN",
+    "new_pin": "Nuwe PIN",
+    "pin_changed": "PIN is verander",
+    "no_categories": "Maak eers 'n lys oop sodat die kategorieë gelaai word",
+    "choose_type": "Watter tipe?",
+    "loading": "Laai tans...",
+    "clear_history": "Vee geskiedenis uit",
+    "clear_history_all": "Alles",
+    "history_cleared": "Geskiedenis is uitgevee",
+    "type_live": "Regstreekse TV",
+    "type_movies": "Flieks",
+    "type_series": "Reekse",
+    "locked": "Geslote kategorie: kies dit om die PIN in te voer"
+  },
+  "download": {
+    "started": "Aflaai het begin",
+    "completed": "Aflaai voltooi!",
+    "already": "Lêer is reeds afgelaai!",
+    "error": "Aflaaifout",
+    "start_error": "Kon nie die aflaai begin nie",
+    "action": "Laai video af",
+    "live_error": "'n Regstreekse stroom kan nie afgelaai word nie.\nAflaai is net vir inhoud op aanvraag beskikbaar.",
+    "in_progress": "Laai tans af...",
+    "pause": "Laat wag",
+    "resume": "Hervat",
+    "play": "Speel",
+    "delete": "Vee uit",
+    "exit_warning": "'n Aflaai is aan die gang: dit sal voortgaan wanneer jy die toep weer oopmaak. Verlaat?",
+    "status": {
+      "queued": "In tou...",
+      "downloading": "Laai tans af...",
+      "paused": "Onderbreek",
+      "completed": "Voltooi",
+      "failed": "Aflaai het misluk"
+    },
+    "series_hint": "Maak die reeks oop en kies 'n episode om dit af te laai.",
+    "file_missing": "Die afgelaaide lêer is weg"
+  },
+  "xtream": {
+    "content": {
+      "live": "Regstreekse TV",
+      "movies": "Flieks",
+      "series": "Reekse"
+    },
+    "action": {
+      "search": "Soek",
+      "refresh": "Herlaai"
+    },
+    "cache": {
+      "ttl": "Kasgeldigheid (Xtream)",
+      "never": "Nooit",
+      "h1": "1 uur",
+      "h6": "6 uur",
+      "h12": "12 uur",
+      "h24": "24 uur"
+    },
+    "series": {
+      "loading": "Laai tans episodes…",
+      "load_error": "Kon nie die episodes laai nie. Gaan jou verbinding na en probeer weer.",
+      "empty": "Hierdie reeks het geen beskikbare episodes nie.",
+      "season": "Seisoen"
+    },
+    "account": {
+      "missing": "Voer bediener, gebruikernaam en wagwoord in by Instellings > IPTV"
+    },
+    "noun": {
+      "live": "kanale",
+      "movies": "flieks",
+      "series": "reekse",
+      "episodes": "episodes"
+    }
+  },
+  "support": {
+    "title": "Hou TsVitch aan die lewe",
+    "message": "TsVitch is gratis en oopbron, en dit is skenkings wat dit aan die gang hou.\nAs jy daarvan hou, ondersteun gerus die ontwikkeling: selfs 'n klein bedrag help.\nSkandeer een van die kodes met jou foon.",
+    "donate": "Skenk",
+    "later": "Dalk later",
+    "never": "Moenie weer vra nie",
+    "no_sponsors": "Nog geen ondersteuners nie: wees die eerste!"
+  },
+  "tabs": {
+    "downloads": "Aflaaie",
+    "favorites": "Gunstelinge",
+    "history": "Geskiedenis",
+    "no_downloads": "Geen aflaaie nie. Druk RT op 'n fliek of episode om dit af te laai.",
+    "no_favorites": "Geen gunstelinge nie. Druk X op 'n kanaal om dit by te voeg.",
+    "no_history": "Nog niks gekyk nie"
   }
 }

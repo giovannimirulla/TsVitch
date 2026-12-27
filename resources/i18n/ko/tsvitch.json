@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "앱을 종료합니다. 설정은 다음 실행 시 적용됩니다",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "재생",
+        "low_quality": "저화질 디코딩(CPU 사용량 감소)",
+        "in_memory_cache": "메모리 캐시",
+        "hwdec": "하드웨어 디코딩",
+        "sleep": "취침 타이머",
+        "player": "플레이어"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "이미지",
+        "texture": "이미지 텍스처 캐시 수",
+        "threads": "이미지 로딩 스레드 수"
       },
       "ui": {
         "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "window": "창",
+        "bottom_bar": "하단 도움말 표시줄"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "기타",
+        "vibration": "컨트롤러 진동",
+        "show_bottom": "하단 도움말 표시줄 표시",
+        "show_fps": "FPS 표시",
+        "limited_fps": "최대 프레임 제한",
+        "limited_fps_vsync": "수직 동기화",
+        "fullscreen": "전체 화면",
+        "always_on_top": "항상 위에 표시",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "테마(재시작 필요)",
+          "1": "자동",
+          "2": "라이트",
+          "3": "다크"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "사용자 지정 레이아웃(재시작 필요)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "UI 배율(재시작 필요)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "언어(재시작 필요)",
+          "auto": "자동"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "중국어 간체 자동 변환(재시작 필요)",
+        "tracking": "익명 사용 통계 공유",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "버튼 표시 방식",
+          "keyboard": "키보드",
+          "swap": "버튼 바꾸기"
+        },
+        "always_on_top_hint": "'자동'으로 설정하면 창이 작을 때만 위에 표시됩니다"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "도구",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "프록시 설정",
+        "input": "프록시 서버"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "가이드",
+        "open": "홈 화면에 아이콘을 설치하는 방법",
+        "error": "오류가 발생했을 때",
+        "font": "사용자 지정 글꼴 설정"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "진단",
+        "net": "네트워크 진단",
+        "proxy": "프록시 테스트",
+        "proxy_none": "설정된 프록시가 없습니다",
+        "proxy_testing": "프록시 테스트 중",
+        "proxy_success": "프록시가 정상 작동합니다",
+        "proxy_error": "프록시 테스트 오류",
+        "vibration": "진동 테스트",
+        "iptv": "IPTV 테스트",
+        "iptv_testing": "연결 테스트 중...",
+        "iptv_success": "연결되었습니다!",
+        "iptv_failed": "연결 실패",
+        "tls_failed": "보안 연결이 거부되었습니다. 기기의 날짜와 시간을 확인해 주세요",
+        "iptv_auth_failed": "인증 실패(잘못된 로그인 정보)",
+        "iptv_parse_error": "서버 응답을 해석할 수 없습니다",
+        "success": "연결되었습니다"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "기타",
+        "up2date": "최신 버전을 사용 중입니다",
+        "checking_update": "업데이트 확인 중...",
+        "release": "업데이트 확인",
+        "config": "설정 폴더 열기",
+        "config_dir": "설정 폴더 표시",
+        "new_version": "새 버전이 있습니다. 현재 버전은 {}입니다"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "앱 정보",
+      "brief_header": "소개",
+      "brief": "드디어 Switch에서 TV를",
+      "repo_header": "저장소",
+      "author_header": "제작자의 한마디",
+      "author": "화장실에서 보는 TV는 정말 최고예요",
+      "contrib_header": "기여 및 후원",
+      "contrib_text": "TsVitch는 오픈 소스 프로젝트입니다. 기여, 버그 신고, 제안을 언제나 환영합니다. 프로젝트가 마음에 들어 지원하고 싶으시다면 후원을 고려해 주세요. 자세한 내용과 후원 방법은 GitHub 저장소에서 확인할 수 있습니다.",
+      "contributors_header": "기여자",
+      "sponsors_header": "후원자",
+      "support_header": "프로젝트 후원",
+      "changelog": "새로운 기능 보기"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "오픈 소스"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "네트워크에 연결할 수 없음",
+      "error_a1": "1. Atmosphere와 시스템 펌웨어가 최신 버전인지 확인해 주세요\n2. 시스템 시간이 정확한지 확인해 주세요\n3. IP, DNS 등 네트워크 설정을 기본값으로 되돌려 주세요",
+      "error_q2": "오류로 갑자기 종료됨",
+      "error_a2": "1. Fat32로 포맷한 메모리 카드를 사용해 주세요\n2. Atmosphere와 시스템 펌웨어가 최신 버전인지 확인해 주세요\n3. 개발자가 수정할 때까지 기다려 주세요",
+      "font_q1": "사용자 지정 글꼴 또는 아이콘 설정 방법",
+      "font_a1": "1. 원하는 글꼴 또는 아이콘을 다운로드합니다\n2. 글꼴 이름은 font.ttf로, 아이콘 이름은 icon.ttf로 변경합니다\n3. 파일을 설정 폴더에 넣습니다\n4. 앱을 다시 시작합니다",
+      "font_q2": "자주 묻는 질문",
+      "font_a2": "1. TsVitch는 사용자 지정 글꼴을 우선 사용하고, 내장 글꼴로 보완합니다\n2. '설정 - 도구 - 기타' 메뉴에서 설정 폴더를 바로 열 수 있습니다\n3. Linux에서는 xdg-open으로 폴더를 엽니다. 폴더가 제대로 열리지 않으면 이 도구를 설치해 주세요"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "플레이어",
+      "player_content": " 배속 재생,  두 번 눌러 고정\n +  앞으로 이동\n OSD 표시/숨기기\n 탄막 댓글 표시/숨기기"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "네트워크 연결",
+        "feed": "재생목록 가져오기 요청"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "네트워크",
+        "subtitle": "네트워크 설정을 초기화하면 해결되는 경우도 있습니다",
+        "ip": "IP 주소",
+        "dns": "DNS 주소"
       }
+    },
+    "title": "설정",
+    "iptv": {
+      "header": "채널 소스",
+      "mode": "소스 유형",
+      "mode_m3u8": "M3U8 재생목록",
+      "m3u8_url": "재생목록 URL",
+      "m3u8_hint": "M3U8 재생목록 URL을 입력하세요",
+      "timeout": "다운로드 제한 시간(초)",
+      "server": "서버",
+      "server_hint": "서버 주소를 입력하세요",
+      "username": "사용자 이름",
+      "username_hint": "사용자 이름을 입력하세요",
+      "password": "비밀번호",
+      "password_hint": "비밀번호를 입력하세요"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "홈 화면에서 게임을 선택합니다",
+    "hint2": " 버튼을 누른 채  버튼을 눌러 hbmenu를 엽니다",
+    "hint3": "hbmenu에서 TsVitch를 선택합니다",
+    "hint4": "선택 사항: 제공된 NSP 포워더 사용(TsVitch.nro를 /switch/TsVitch.nro에 넣으세요)",
+    "hint_nsp": " 버튼을 눌러 NSP 포워더 설치",
+    "hint_confirm": "NSP 포워더를 설치하면 밴될 수 있습니다\n계속하시겠습니까?",
+    "hint_right": "이미지는 인터넷에서 가져온 것이며 저작권은 Nintendo Co., Ltd에 있습니다"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "채널 검색",
+      "min": "분"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "채널이 없습니다. 설정에서 재생목록이나 계정을 확인해 주세요.",
+      "no_group": "미분류",
+      "not_found": "검색 결과 없음"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "활동 상세 정보"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": "개 콘텐츠"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
-        "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "header": "이퀄라이저",
+        "brightness": "밝기",
+        "contrast": "대비",
+        "saturation": "채도",
+        "gamma": "감마",
+        "hue": "색조",
+        "reset": "초기화"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "일반",
+        "mirror": "좌우 반전"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "자동"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "오디오 트랙",
+        "subtitle": "자막"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "다음:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "앱을 종료하는 중..."
+  },
+  "parental": {
+    "enter_pin": "PIN 입력",
+    "wrong_pin": "잘못된 PIN입니다",
+    "enabled": "자녀 보호 잠금",
+    "change_pin": "PIN 변경",
+    "categories": "잠긴 카테고리",
+    "current_pin": "현재 PIN",
+    "new_pin": "새 PIN",
+    "pin_changed": "PIN이 변경되었습니다",
+    "no_categories": "먼저 목록을 열어 카테고리를 불러와 주세요",
+    "choose_type": "어떤 유형인가요?",
+    "loading": "불러오는 중...",
+    "clear_history": "기록 지우기",
+    "clear_history_all": "전체",
+    "history_cleared": "기록을 지웠습니다",
+    "type_live": "실시간 TV",
+    "type_movies": "영화",
+    "type_series": "시리즈",
+    "locked": "잠긴 카테고리입니다. 선택하여 PIN을 입력하세요"
+  },
+  "download": {
+    "started": "다운로드를 시작했습니다",
+    "completed": "다운로드 완료!",
+    "already": "이미 다운로드한 파일입니다!",
+    "error": "다운로드 오류",
+    "start_error": "다운로드를 시작할 수 없습니다",
+    "action": "동영상 다운로드",
+    "live_error": "실시간 방송은 다운로드할 수 없습니다.\nVOD 콘텐츠만 다운로드할 수 있습니다.",
+    "in_progress": "다운로드 중...",
+    "pause": "일시정지",
+    "resume": "다시 시작",
+    "play": "재생",
+    "delete": "삭제",
+    "exit_warning": "다운로드가 진행 중이며, 다음에 앱을 열면 이어서 진행됩니다. 종료하시겠습니까?",
+    "status": {
+      "queued": "대기 중...",
+      "downloading": "다운로드 중...",
+      "paused": "일시정지됨",
+      "completed": "완료",
+      "failed": "다운로드 실패"
+    },
+    "series_hint": "시리즈를 열고 다운로드할 에피소드를 선택하세요.",
+    "file_missing": "다운로드한 파일을 찾을 수 없습니다"
+  },
+  "xtream": {
+    "content": {
+      "live": "실시간 TV",
+      "movies": "영화",
+      "series": "시리즈"
+    },
+    "action": {
+      "search": "{} 검색",
+      "refresh": "새로고침"
+    },
+    "cache": {
+      "ttl": "캐시 유효 기간(Xtream)",
+      "never": "만료 없음",
+      "h1": "1시간",
+      "h6": "6시간",
+      "h12": "12시간",
+      "h24": "24시간"
+    },
+    "series": {
+      "loading": "에피소드를 불러오는 중…",
+      "load_error": "에피소드를 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
+      "empty": "이 시리즈에는 시청할 수 있는 에피소드가 없습니다.",
+      "season": "시즌"
+    },
+    "account": {
+      "missing": "설정 > IPTV에서 서버, 사용자 이름, 비밀번호를 입력하세요"
+    },
+    "noun": {
+      "live": "채널",
+      "movies": "영화",
+      "series": "시리즈",
+      "episodes": "에피소드"
+    }
+  },
+  "support": {
+    "title": "TsVitch를 응원해 주세요",
+    "message": "TsVitch는 무료 오픈 소스 앱이며, 여러분의 후원으로 유지됩니다.\n마음에 드셨다면 개발을 후원해 주세요. 적은 금액도 큰 도움이 됩니다.\n휴대전화로 코드 중 하나를 스캔하세요.",
+    "donate": "후원하기",
+    "later": "나중에",
+    "never": "다시 묻지 않기",
+    "no_sponsors": "아직 후원자가 없습니다. 첫 번째 후원자가 되어 주세요!"
+  },
+  "tabs": {
+    "downloads": "다운로드",
+    "favorites": "즐겨찾기",
+    "history": "시청 기록",
+    "no_downloads": "다운로드가 없습니다. 영화나 에피소드에서 RT를 누르면 다운로드됩니다.",
+    "no_favorites": "즐겨찾기가 없습니다. 채널에서 X를 누르면 추가됩니다.",
+    "no_history": "아직 시청 기록이 없습니다"
   }
 }

@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Kilépsz az alkalmazásból. A beállítások a következő indításkor lépnek életbe",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Lejátszás",
+        "low_quality": "Gyengébb minőségű dekódolás (kisebb CPU-terhelés)",
+        "in_memory_cache": "Memóriabeli gyorsítótár",
+        "hwdec": "Hardveres dekódolás",
+        "sleep": "Időzített leállítás",
+        "player": "Lejátszó"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Kép",
+        "texture": "Gyorsítótárazott képtextúrák száma",
+        "threads": "Képbetöltő szálak száma"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Felület",
+        "window": "Ablak",
+        "bottom_bar": "Alsó súgósáv"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Egyéb",
+        "vibration": "Kontroller rezgése",
+        "show_bottom": "Alsó súgósáv megjelenítése",
+        "show_fps": "FPS megjelenítése",
+        "limited_fps": "Képkockasebesség korlátja",
+        "limited_fps_vsync": "Függőleges szinkron",
+        "fullscreen": "Teljes képernyő",
+        "always_on_top": "Mindig felül",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Téma (újraindítás szükséges)",
+          "1": "Automatikus",
+          "2": "Világos",
+          "3": "Sötét"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Egyéni elrendezés (újraindítás szükséges)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Felület mérete (újraindítás szükséges)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Nyelv (újraindítás szükséges)",
+          "auto": "Automatikus"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Egyszerűsített kínai automatikus átalakítása (újraindítás szükséges)",
+        "tracking": "Névtelen használati adatok megosztása",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Gombkiosztás stílusa",
+          "keyboard": "Billentyűzet",
+          "swap": "Gombok felcserélése"
+        },
+        "always_on_top_hint": "„Automatikus” beállításnál az ablak csak akkor marad felül, ha kicsi"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Eszközök",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Proxybeállítások",
+        "input": "Proxykiszolgáló"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Útmutató",
+        "open": "Az ikon telepítése a kezdőképernyőre",
+        "error": "Ha hibát tapasztalsz",
+        "font": "Egyéni betűtípus beállítása"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "Diagnosztika",
+        "net": "Hálózati diagnosztika",
+        "proxy": "Proxy tesztelése",
+        "proxy_none": "Nincs proxy beállítva",
+        "proxy_testing": "Proxy tesztelése folyamatban",
+        "proxy_success": "A proxy megfelelően működik",
+        "proxy_error": "Hiba a proxy tesztelésekor",
+        "vibration": "Rezgés tesztelése",
+        "iptv": "IPTV tesztelése",
+        "iptv_testing": "Kapcsolat tesztelése...",
+        "iptv_success": "Sikeres kapcsolódás!",
+        "iptv_failed": "Sikertelen kapcsolódás",
+        "tls_failed": "Biztonságos kapcsolat elutasítva: ellenőrizd az eszköz dátumát és idejét",
+        "iptv_auth_failed": "Sikertelen hitelesítés (érvénytelen adatok)",
+        "iptv_parse_error": "A kiszolgáló válasza nem értelmezhető",
+        "success": "Sikeres kapcsolódás"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Egyéb",
+        "up2date": "Az alkalmazás naprakész",
+        "checking_update": "Frissítések keresése...",
+        "release": "Frissítések keresése",
+        "config": "Konfigurációs mappa megnyitása",
+        "config_dir": "Konfigurációs mappa megjelenítése",
+        "new_version": "Új verzió érhető el. A tiéd: {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "Névjegy",
+      "brief_header": "Bemutatkozás",
+      "brief": "Végre tévé a Switchen",
+      "repo_header": "Tároló",
+      "author_header": "A szerző megjegyzése",
+      "author": "De jó a fürdőszobában tévézni",
+      "contrib_header": "Közreműködés és támogatás",
+      "contrib_text": "A TsVitch nyílt forráskódú projekt: szívesen fogadjuk a közreműködést, a hibajelentéseket és a javaslatokat. Ha tetszik a projekt, és szeretnéd támogatni, fontold meg, hogy szponzor leszel. Minden részletet és lehetőséget megtalálsz a GitHub-tárolóban.",
+      "contributors_header": "Közreműködők",
+      "sponsors_header": "Szponzorok",
+      "support_header": "Támogasd a projektet",
+      "changelog": "Újdonságok megtekintése"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Nyílt forrás"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "Nem érhető el a hálózat",
+      "error_a1": "1. Győződj meg róla, hogy az atmosphere és a rendszerszoftver naprakész\n2. Ellenőrizd, hogy a rendszeridő helyes-e\n3. Állítsd vissza az alapértelmezett hálózati beállításokat (IP, DNS stb.)",
+      "error_q2": "Véletlenszerű, hibás kilépés",
+      "error_a2": "1. Használj Fat32 formátumú memóriakártyát\n2. Győződj meg róla, hogy az atmosphere és a rendszerszoftver naprakész\n3. Várd meg, amíg a fejlesztők kijavítják",
+      "font_q1": "Egyéni betűtípus vagy ikonok beállítása",
+      "font_a1": "1. Töltsd le a kívánt betűtípust vagy ikonokat\n2. Nevezd át a betűtípust erre: font.ttf, az ikonokat pedig erre: icon.ttf\n3. Tedd a fájlokat a konfigurációs mappába\n4. Indítsd újra az alkalmazást",
+      "font_q2": "Gyakori kérdések",
+      "font_a2": "1. A TsVitch az egyéni betűtípusokat részesíti előnyben, a beépítettek tartalékként szolgálnak\n2. A „Beállítások - Eszközök - Egyéb” részben egy menüponttal gyorsan megnyithatod a konfigurációs mappát\n3. Linuxon a TsVitch az xdg-open segítségével nyitja meg a mappát. Ha a mappa nem nyílik meg megfelelően, telepítsd ezt az eszközt"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Lejátszó",
+      "player_content": " Sebesség növelése, rögzítés:  kétszer\n +  Előretekerés\n OSD megjelenítése/elrejtése\n Danmaku megjelenítése/elrejtése"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Hálózati hozzáférés",
+        "feed": "Lejátszási lista lekérése"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Hálózat",
+        "subtitle": "A hálózati beállítások visszaállítása is megoldhat néhány problémát",
+        "ip": "IP-cím",
+        "dns": "DNS-cím"
       }
+    },
+    "title": "Beállítások",
+    "iptv": {
+      "header": "Csatornaforrás",
+      "mode": "Forrás típusa",
+      "mode_m3u8": "M3U8 lejátszási lista",
+      "m3u8_url": "Lejátszási lista URL-je",
+      "m3u8_hint": "Add meg az M3U8 lejátszási lista URL-jét",
+      "timeout": "Letöltési időkorlát (másodperc)",
+      "server": "Kiszolgáló",
+      "server_hint": "Add meg a kiszolgáló címét",
+      "username": "Felhasználónév",
+      "username_hint": "Add meg a felhasználóneved",
+      "password": "Jelszó",
+      "password_hint": "Add meg a jelszavad"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Válassz egy játékot a kezdőképernyőn",
+    "hint2": "Tartsd lenyomva a(z)  gombot, és nyomd meg a(z)  gombot a hbmenu megnyitásához",
+    "hint3": "A hbmenu menüben válaszd a TsVitch elemet",
+    "hint4": "Nem kötelező: használd a mellékelt NSP-átirányítót (a TsVitch.nro helye: /switch/TsVitch.nro)",
+    "hint_nsp": "Nyomd meg a(z)  gombot az NSP-átirányító telepítéséhez",
+    "hint_confirm": "Az NSP-átirányító telepítése kitiltással járhat\nBiztosan folytatod?",
+    "hint_right": "A képek az internetről származnak, a szerzői jogok a Nintendo Co., Ltd tulajdonát képezik"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Csatorna keresése",
+      "min": "Perc"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "Nem található csatorna. Ellenőrizd a lejátszási listát vagy a fiókot a Beállításokban.",
+      "no_group": "Kategória nélkül",
+      "not_found": "Nincs találat"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Tevékenység részletei"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " tartalom"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
+        "header": "Képbeállítások",
+        "brightness": "Fényerő",
+        "contrast": "Kontraszt",
+        "saturation": "Telítettség",
         "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "hue": "Színárnyalat",
+        "reset": "Visszaállítás"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "Általános",
+        "mirror": "Tükrözés"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
-        "auto": "Auto"
+        "auto": "Automatikus"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Hangsáv",
+        "subtitle": "Feliratok"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "Következik:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "Kilépés az alkalmazásból..."
+  },
+  "parental": {
+    "enter_pin": "Add meg a PIN-kódot",
+    "wrong_pin": "Hibás PIN-kód",
+    "enabled": "Gyerekzár",
+    "change_pin": "PIN-kód módosítása",
+    "categories": "Zárolt kategóriák",
+    "current_pin": "Jelenlegi PIN-kód",
+    "new_pin": "Új PIN-kód",
+    "pin_changed": "PIN-kód módosítva",
+    "no_categories": "Először nyiss meg egy listát, hogy betöltődjenek a kategóriák",
+    "choose_type": "Melyik típus?",
+    "loading": "Betöltés...",
+    "clear_history": "Előzmények törlése",
+    "clear_history_all": "Összes",
+    "history_cleared": "Előzmények törölve",
+    "type_live": "Élő TV",
+    "type_movies": "Filmek",
+    "type_series": "Sorozatok",
+    "locked": "Zárolt kategória: válaszd ki a PIN-kód megadásához"
+  },
+  "download": {
+    "started": "Letöltés elindítva",
+    "completed": "Letöltés befejezve!",
+    "already": "A fájl már le van töltve!",
+    "error": "Letöltési hiba",
+    "start_error": "Nem sikerült elindítani a letöltést",
+    "action": "Videó letöltése",
+    "live_error": "Élő adás nem tölthető le.\nCsak igény szerinti tartalmak tölthetők le.",
+    "in_progress": "Letöltés...",
+    "pause": "Szünet",
+    "resume": "Folytatás",
+    "play": "Lejátszás",
+    "delete": "Törlés",
+    "exit_warning": "Egy letöltés folyamatban van: az alkalmazás következő megnyitásakor folytatódik. Kilépsz?",
+    "status": {
+      "queued": "Várólistán...",
+      "downloading": "Letöltés...",
+      "paused": "Szüneteltetve",
+      "completed": "Befejezve",
+      "failed": "Sikertelen letöltés"
+    },
+    "series_hint": "A letöltéshez nyisd meg a sorozatot, és válassz egy epizódot.",
+    "file_missing": "A letöltött fájl nem található"
+  },
+  "xtream": {
+    "content": {
+      "live": "Élő TV",
+      "movies": "Filmek",
+      "series": "Sorozatok"
+    },
+    "action": {
+      "search": "{} keresése",
+      "refresh": "Frissítés"
+    },
+    "cache": {
+      "ttl": "Gyorsítótár érvényessége (Xtream)",
+      "never": "Soha",
+      "h1": "1 óra",
+      "h6": "6 óra",
+      "h12": "12 óra",
+      "h24": "24 óra"
+    },
+    "series": {
+      "loading": "Epizódok betöltése…",
+      "load_error": "Nem sikerült betölteni az epizódokat. Ellenőrizd a kapcsolatot, és próbáld újra.",
+      "empty": "Ehhez a sorozathoz nincs elérhető epizód.",
+      "season": "Évad"
+    },
+    "account": {
+      "missing": "Add meg a kiszolgálót, a felhasználónevet és a jelszót itt: Beállítások > IPTV"
+    },
+    "noun": {
+      "live": "Csatornák",
+      "movies": "Filmek",
+      "series": "Sorozatok",
+      "episodes": "Epizódok"
+    }
+  },
+  "support": {
+    "title": "Tartsd életben a TsVitch-et",
+    "message": "A TsVitch ingyenes és nyílt forráskódú, és az adományok tartják életben.\nHa tetszik, támogasd a fejlesztését: már egy kis összeg is segít.\nOlvasd be valamelyik kódot a telefonoddal.",
+    "donate": "Adományozás",
+    "later": "Talán később",
+    "never": "Ne kérdezd újra",
+    "no_sponsors": "Még nincs támogató: legyél te az első!"
+  },
+  "tabs": {
+    "downloads": "Letöltések",
+    "favorites": "Kedvencek",
+    "history": "Előzmények",
+    "no_downloads": "Nincs letöltés. A letöltéshez nyomd meg az RT gombot egy filmen vagy epizódon.",
+    "no_favorites": "Nincs kedvenc. A hozzáadáshoz nyomd meg az X gombot egy csatornán.",
+    "no_history": "Még nem néztél meg semmit"
   }
 }

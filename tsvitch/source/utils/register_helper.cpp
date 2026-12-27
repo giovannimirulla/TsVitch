@@ -30,6 +30,26 @@
 #include "view/people_view.hpp"
 #include "view/support_view.hpp"
 
+#ifdef USE_LIBROMFS
+#include <romfs/romfs.hpp>
+#endif
+
+// The letters of our translations that the main font does not have
+void Register::initFonts() {
+    for (const char* file : {"latin_ext.ttf", "hangul.otf"}) {
+        const std::string path = std::string("font/") + file;
+#ifdef USE_LIBROMFS
+        auto& font        = romfs::get(path);
+        const bool loaded = font.valid() && brls::Application::loadFontFromMemory(file, (void*)font.data(), font.size(), false);
+#else
+        const bool loaded = brls::Application::loadFontFromFile(file, std::string(BRLS_RESOURCES) + path);
+#endif
+        if (loaded)
+            nvgAddFallbackFontId(brls::Application::getNVGContext(), brls::Application::getDefaultFont(),
+                                 brls::Application::getFont(file));
+    }
+}
+
 void Register::initCustomView() {
     brls::Application::registerXMLView("AutoTabFrame", AutoTabFrame::create);
     brls::Application::registerXMLView("RecyclingGrid", RecyclingGrid::create);

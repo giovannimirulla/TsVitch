@@ -1,462 +1,307 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
   "setting": {
-    "quit_hint": "You are about to exit the application. Settings will take effect after the next launch",
+    "quit_hint": "Aplikace se ukončí. Nastavení se projeví po příštím spuštění",
     "app": {
-      "tab": "App",
       "playback": {
-        "header": "Playback",
-        "report": "Load playback history",
-        "player_bar": "Always show progress bar",
-        "low_quality": "Low quality decoding (Lower CPU usage)",
-        "in_memory_cache": "In-memory cache",
-        "hwdec": "Hardware decoding",
-        "exit_fullscreen": "Exit fullscreen at the end of playback",
-        "play_strategy": "Playback strategy",
-        "auto_play_next_part": "Automatically play next part",
-        "auto_play_recommend": "Automatically play recommended videos",
-        "auto_loop": "Repeat current video",
-        "auto_no": "Pause after playback",
-        "auto_hint": "\"Automatically play recommended videos\" will automatically play recommended videos after the episode.",
-        "sleep": "Scheduled shutdown",
-        "video_codec": "Video codec",
-        "audio_quality": "Audio quality",
-        "video_format": "Video format",
-        "player": "Player"
+        "header": "Přehrávání",
+        "low_quality": "Dekódování v nízké kvalitě (nižší zátěž procesoru)",
+        "in_memory_cache": "Mezipaměť v RAM",
+        "hwdec": "Hardwarové dekódování",
+        "sleep": "Časovač vypnutí",
+        "player": "Přehrávač"
       },
       "image": {
-        "header": "Image",
-        "texture": "Number of image texture caches",
-        "threads": "Number of image loading threads"
-      },
-      "network": {
-        "header": "Network",
-        "tls": "TLS verification",
-        "proxy": "Proxy",
-        "proxy_hint": "example: http://127.0.0.1:7890"
+        "header": "Obrázky",
+        "texture": "Velikost mezipaměti textur obrázků",
+        "threads": "Počet vláken pro načítání obrázků"
       },
       "ui": {
-        "header": "UI",
-        "tv_osd": "TV-style OSD control",
-        "window": "Window",
-        "bottom_bar": "Bottom hints bar"
+        "header": "Rozhraní",
+        "window": "Okno",
+        "bottom_bar": "Dolní lišta s nápovědou"
       },
       "others": {
-        "header": "Others",
-        "vibration": "Gamepad vibration",
-        "hide_bottom": "Hide the hints bar below",
-        "show_bottom": "Show the bottom hints bar",
-        "hide_fps": "Hide FPS",
-        "show_fps": "Show FPS",
-        "limited_fps": "Maximum frame limit",
-        "limited_fps_vsync": "Vertical sync",
-        "fullscreen": "Fullscreen",
-        "always_on_top": "Always on top",
-        "tv_search": "TV-style search page",
-        "clear_history": "Clear search history",
+        "header": "Ostatní",
+        "vibration": "Vibrace ovladače",
+        "show_bottom": "Zobrazit dolní lištu s nápovědou",
+        "show_fps": "Zobrazit FPS",
+        "limited_fps": "Omezení počtu snímků",
+        "limited_fps_vsync": "Vertikální synchronizace",
+        "fullscreen": "Celá obrazovka",
+        "always_on_top": "Vždy navrchu",
         "theme": {
-          "header": "Theme (restart required)",
-          "1": "Automatic",
-          "2": "Light",
-          "3": "Dark"
+          "header": "Motiv (vyžaduje restart)",
+          "1": "Automatický",
+          "2": "Světlý",
+          "3": "Tmavý"
         },
         "custom_theme": {
-          "header": "Custom layout (restart required)"
+          "header": "Vlastní rozvržení (vyžaduje restart)"
         },
         "scale": {
-          "header": "UI scale (restart required)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
+          "header": "Měřítko rozhraní (vyžaduje restart)"
         },
         "language": {
-          "header": "Language (restart required)",
-          "auto": "Auto",
-          "chinese_s": "Simplified Chinese",
-          "chinese_t": "Traditional Chinese",
-          "english": "English",
-          "japanese": "Japanese",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italian",
-          "korean": "Korean",
-          "portuguese_br": "Brazilian Portuguese"
+          "header": "Jazyk (vyžaduje restart)",
+          "auto": "Auto"
         },
-        "opencc": "Automatically convert Simplified Chinese (restart required)",
-        "tracking": "Share anonymous usage analytics",
+        "opencc": "Automaticky převádět zjednodušenou čínštinu (vyžaduje restart)",
+        "tracking": "Sdílet anonymní statistiky používání",
         "keymap": {
-          "header": "Key mapping style",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Keyboard",
-          "swap": "Swap buttons"
-        }
+          "header": "Styl označení tlačítek",
+          "keyboard": "Klávesnice",
+          "swap": "Prohodit tlačítka"
+        },
+        "always_on_top_hint": "V režimu „Auto“ zůstává okno navrchu, jen když je malé"
       }
     },
     "tools": {
-      "tab": "Tools",
-      "m3u8": {
-        "header": "M3U8 Playlist",
-        "input": "Custom playlist",
-        "timeout": "Download timeout (seconds)",
-        "hint": "http://example.com/playlist.m3u8"
-      },
+      "tab": "Nástroje",
       "proxy": {
-        "header": "Proxy Settings",
-        "input": "Proxy server",
-        "hint": "http://127.0.0.1:8080 or socks5://127.0.0.1:1080"
+        "header": "Nastavení proxy",
+        "input": "Proxy server"
       },
       "tutorial": {
-        "header": "Guide",
-        "intro": "Software introduction (online video; Chinese)",
-        "wiki": "Access our wiki for more information",
-        "open": "How to install the icon on the desktop",
-        "error": "If you encounter a bug",
-        "hot_key": "Hotkeys",
-        "font": "Set custom font"
+        "header": "Průvodce",
+        "open": "Jak nainstalovat ikonu na domovskou obrazovku",
+        "error": "Když narazíte na chybu",
+        "font": "Nastavení vlastního písma"
       },
       "test": {
-        "header": "Diagnostics",
-        "net": "Network diagnostics",
-        "proxy": "Test proxy",
-        "proxy_none": "No proxy configured",
-        "proxy_testing": "Testing proxy",
-        "proxy_success": "Proxy working correctly",
-        "proxy_failed": "Proxy failed - Code",
-        "proxy_error": "Proxy test error",
-        "vibration": "Vibration test"
+        "header": "Diagnostika",
+        "net": "Diagnostika sítě",
+        "proxy": "Otestovat proxy",
+        "proxy_none": "Proxy není nastavena",
+        "proxy_testing": "Testování proxy",
+        "proxy_success": "Proxy funguje správně",
+        "proxy_error": "Chyba při testu proxy",
+        "vibration": "Test vibrací",
+        "iptv": "Otestovat IPTV",
+        "iptv_testing": "Testování připojení...",
+        "iptv_success": "Připojení je v pořádku!",
+        "iptv_failed": "Připojení se nezdařilo",
+        "tls_failed": "Zabezpečené připojení bylo odmítnuto: zkontrolujte datum a čas zařízení",
+        "iptv_auth_failed": "Ověření se nezdařilo (neplatné údaje)",
+        "iptv_parse_error": "Odpověď serveru se nepodařilo zpracovat",
+        "success": "Připojení je v pořádku"
       },
       "others": {
-        "header": "Others",
-        "dlna": "DLNA Renderer",
-        "dlna_waiting": "Waiting for DLNA casting...",
-        "dlna_quit": "Exit DLNA casting?",
-        "up2date": "The application is up to date",
-        "checking_update": "Checking for updates...",
-        "release": "Check for updates",
-        "config": "Open configuration folder",
-        "config_dir": "Show configuration folder"
+        "header": "Ostatní",
+        "up2date": "Aplikace je aktuální",
+        "checking_update": "Hledání aktualizací...",
+        "release": "Zkontrolovat aktualizace",
+        "config": "Otevřít složku s konfigurací",
+        "config_dir": "Zobrazit složku s konfigurací",
+        "new_version": "Je k dispozici nová verze. Vaše verze je {}"
       }
     },
     "about": {
-      "tab": "About",
-      "brief_header": "Introduction",
-      "repository": "Repository",
-      "brief": "TV finally on Switch",
-      "repo_header": "Repository",
-      "author_header": "Author's note",
-      "author": "How nice it is to watch TV in the bathroom",
-      "contrib_header": "Contributing & Sponsorship",
-      "contrib_text": "TsVitch is an open-source project: contributions, bug reports, and suggestions are welcome. If you like the project and want to support it, please consider becoming a sponsor. You can find all details and options in the GitHub repository.",
-      "contributors_header": "Contributors",
-      "sponsors_header": "Sponsors",
-      "sponsor_qr": "Become a Sponsor"
+      "tab": "O aplikaci",
+      "brief_header": "Úvod",
+      "brief": "Televize konečně na Switchi",
+      "repo_header": "Repozitář",
+      "author_header": "Slovo autora",
+      "author": "Jak příjemné je dívat se na televizi v koupelně",
+      "contrib_header": "Spolupráce a sponzorství",
+      "contrib_text": "TsVitch je projekt s otevřeným zdrojovým kódem: uvítáme vaše příspěvky, hlášení chyb i návrhy. Pokud se vám projekt líbí a chcete ho podpořit, zvažte, zda se nestanete sponzorem. Všechny podrobnosti a možnosti najdete v repozitáři na GitHubu.",
+      "contributors_header": "Přispěvatelé",
+      "sponsors_header": "Sponzoři",
+      "support_header": "Podpořit projekt",
+      "changelog": "Co je nového"
     },
     "opensource": {
-      "tab": "Opensource"
+      "tab": "Licence"
     },
     "tutorial": {
-      "error_q1": "Unable to access the network",
-      "error_a1": "1. Make sure atmosphere and system firmware are up to date\n2. Check that the system time is correct\n3. Restore default network settings, including IP, DNS, etc.",
-      "error_q2": "Random error exit",
-      "error_a2": "1. Use a Fat32 formatted memory card\n2. Make sure atmosphere and system firmware are up to date\n3. Wait for the developers to fix it",
-      "font_q1": "How to set a custom font or icon",
-      "font_a1": "1. Download the font or icon you want\n2. Rename the font to: font.ttf; Rename the icon to: icon.ttf\n3. Put the files in the configuration folder\n4. Restart the application",
-      "font_q2": "Frequently asked questions",
-      "font_a2": "1. TsVitch prioritizes custom fonts, with built-in fonts as fallback\n2. \"Settings - Tools - Others\" offers a menu item to quickly open the configuration folder\n3. On Linux, TsVitch uses xdg-open to open the folder. If the folder does not open correctly, consider installing this tool"
+      "error_q1": "Nelze se připojit k síti",
+      "error_a1": "1. Ujistěte se, že atmosphere a systémový firmware jsou aktuální\n2. Zkontrolujte, zda je správně nastaven systémový čas\n3. Obnovte výchozí nastavení sítě včetně IP, DNS atd.",
+      "error_q2": "Náhodné pády aplikace",
+      "error_a2": "1. Použijte paměťovou kartu naformátovanou na Fat32\n2. Ujistěte se, že atmosphere a systémový firmware jsou aktuální\n3. Počkejte, až vývojáři chybu opraví",
+      "font_q1": "Jak nastavit vlastní písmo nebo ikony",
+      "font_a1": "1. Stáhněte si požadované písmo nebo ikony\n2. Přejmenujte písmo na font.ttf a ikony na icon.ttf\n3. Vložte soubory do složky s konfigurací\n4. Restartujte aplikaci",
+      "font_q2": "Časté dotazy",
+      "font_a2": "1. TsVitch přednostně používá vlastní písma, vestavěná slouží jako záložní\n2. V nabídce „Nastavení - Nástroje - Ostatní“ najdete položku pro rychlé otevření složky s konfigurací\n3. V Linuxu TsVitch otevírá složku pomocí xdg-open. Pokud se složka neotevře správně, zkuste tento nástroj nainstalovat"
     },
     "hot_keys": {
-      "common_header": "Common",
-      "common_content": " /  Switch main page\n /  Switch secondary page",
-      "player_header": "Player",
-      "player_content": " Increase speed, double click  to lock\n +  Forward\n Show/hide OSD\n Show/hide danmaku"
+      "player_header": "Přehrávač",
+      "player_content": " Zrychlit, dvojím stisknutím  uzamknout\n +  Vpřed\n Zobrazit/skrýt OSD\n Zobrazit/skrýt danmaku"
     },
     "net": {
       "test": {
-        "header": "Network access",
-        "feed": "Request to get playlist"
+        "header": "Přístup k síti",
+        "feed": "Požadavek na playlist"
       },
       "profile": {
-        "header": "Network",
-        "subtitle": "Restoring network settings can also solve some problems",
-        "ip": "IP address",
-        "dns": "DNS address"
+        "header": "Síť",
+        "subtitle": "Některé problémy může vyřešit i obnovení nastavení sítě",
+        "ip": "IP adresa",
+        "dns": "Adresa DNS"
       }
+    },
+    "title": "Nastavení",
+    "iptv": {
+      "header": "Zdroj kanálů",
+      "mode": "Typ zdroje",
+      "mode_m3u8": "Playlist M3U8",
+      "m3u8_url": "URL playlistu",
+      "m3u8_hint": "Zadejte URL playlistu M3U8",
+      "timeout": "Časový limit stahování (v sekundách)",
+      "server": "Server",
+      "server_hint": "Zadejte adresu serveru",
+      "username": "Uživatelské jméno",
+      "username_hint": "Zadejte uživatelské jméno",
+      "password": "Heslo",
+      "password_hint": "Zadejte heslo"
     }
   },
   "hints": {
-    "hint1": "Select a game from the home screen",
-    "hint2": "Hold  and press  to enter hbmenu",
-    "hint3": "In hbmenu, select TsVitch",
-    "hint4": "Optional: use the provided NSP forwarder (Put TsVitch.nro in /switch/TsVitch.nro)",
-    "hint_nsp": "Press  to install the NSP forwarder",
-    "hint_confirm": "Installing the NSP forwarder may cause a ban\nDo you confirm?",
-    "hint_right": "Images are from the Internet, copyright belongs to Nintendo Co., Ltd"
+    "hint1": "Vyberte hru na domovské obrazovce",
+    "hint2": "Podržte  a stisknutím  přejděte do hbmenu",
+    "hint3": "V hbmenu vyberte TsVitch",
+    "hint4": "Volitelně: použijte přiložený NSP forwarder (vložte TsVitch.nro do /switch/TsVitch.nro)",
+    "hint_nsp": "Stisknutím  nainstalujete NSP forwarder",
+    "hint_confirm": "Instalace NSP forwarderu může vést k banu\nChcete pokračovat?",
+    "hint_right": "Obrázky pocházejí z internetu, autorská práva náleží společnosti Nintendo Co., Ltd"
   },
   "home": {
     "common": {
-      "part": "Channel:",
-      "recommend": "Recommended",
-      "search": "Search channel",
-      "switch": "Switch",
-      "refresh": "Refresh",
-      "last": "Last",
-      "next": "Next",
-      "filter": "Filter",
-      "save": "Save",
-      "min": "Minutes",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low",
-      "no_login": "You are not logged in yet"
+      "search": "Hledat kanál",
+      "min": "minut"
     },
     "live": {
-      "tab": "Channels",
-      "dialog": "Channels",
-      "default": "Channel: Explore"
-    },
-    "rcmd": {
-      "tab": "Explore"
-    },
-    "hots": {
-      "tab": "Popular",
-      "t1": "Popular",
-      "t2": "Ranking",
-      "t3": "Weekly",
-      "t4": "History"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
+      "empty": "Nebyly nalezeny žádné kanály. Zkontrolujte playlist nebo účet v Nastavení.",
+      "no_group": "Bez kategorie",
+      "not_found": "Žádné výsledky"
     }
   },
   "dynamic": {
-    "detail": "Activity detail",
-    "video": "Video",
-    "article": "Activity"
-  },
-  "search": {
-    "tv": {
-      "hint": "Supports keywords and their initials",
-      "clear": "Clear",
-      "delete": "Delete",
-      "search": "Search",
-      "hots": "Popular",
-      "history": "History",
-      "history_clear": "Clear all",
-      "history_delete": "Delete",
-      "suggest": "Suggest"
-    },
-    "order": {
-      "all": "All",
-      "click": "Click",
-      "pubdate": "Publish date",
-      "dm": "Danmaku",
-      "stow": "Favorite"
-    },
-    "tab": "Search",
-    "t0": "History",
-    "t1": "Popular",
-    "t2": "Video",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "All activities",
-    "refresh": "Refresh list"
+    "detail": "Podrobnosti"
   },
   "mine": {
-    "login": {
-      "check": "Checking login information...",
-      "success": "Login successful",
-      "refresh": "Refresh",
-      "click": "Click here to log in",
-      "logout": "Log out of the current account \n(the app will close)",
-      "scan": "Scan the QR code to log in",
-      "loading": "Loading QR code...",
-      "hint": "Use the TsVitch client to scan the QR code",
-      "network_error": "Network error, please try again",
-      "qr_not_available": "Invalid QR code, re-enter the dialog",
-      "need_confirm": "Waiting for confirmation",
-      "need_scan": "Waiting for QR code scan"
-    },
-    "later": "Watch later",
-    "history": "History",
-    "collection": "Favorites",
-    "subscription": "Subscriptions",
-    "anime": "Anime",
-    "refresh_history": "Refresh history",
-    "refresh_collection": "Refresh favorites",
-    "refresh_subscription": "Refresh subscriptions",
-    "refresh_later": "Refresh Watch Later",
-    "refresh_anime": "Refresh anime",
-    "coin": "Coins",
-    "following": "Following",
-    "follower": "Follower",
-    "activity": "Activity",
-    "public": "Public",
-    "private": "Private",
-    "num": " contents",
-    "pub": "Created on",
-    "creator": "Author",
-    "done": "Completed",
-    "article": "Open with browser:"
+    "num": " položek"
   },
   "player": {
-    "intro": "Introduction",
-    "p": "Parts",
-    "ugc_season": "Playlist",
-    "related": "Related",
-    "recommend": "Recommended",
-    "uploaded": "Others",
-    "qr": "Scan the QR to watch/share",
-    "clipboard": "Copied to clipboard",
-    "comment": "Comment",
-    "current": " people are watching",
-    "share": "Share",
-    "rights": "Reposting prohibited",
-    "fs": "Fullscreen",
-    "quality": "Quality",
-    "speed": "Speed",
-    "replay": "Replay",
-    "current_speed": "Current speed: {0}",
-    "not_follow": "Unfollow?",
-    "coin": {
-      "title": "Coins",
-      "hint": "Choose the number of coins",
-      "like": "Like at the same time",
-      "own": "You can't give coins to yourself",
-      "run_out": "The number of coins for this video is exhausted",
-      "exp": "Experience + {}（Today {}/50）",
-      "exp_full": "Maximum daily experience reached (50/50)  ！",
-      "pcs": "{} pieces"
-    },
-    "season_part": {
-      "ascend": "Ascending",
-      "descend": "Descending"
-    },
-    "comment_sort": {
-      "sort_top": "Sort by popularity",
-      "sort_new": "Sort by newest",
-      "top": "Top comments",
-      "new": "Newest comments"
-    },
-    "collection": {
-      "type": "Favorites",
-      "title": "Select Favorites"
-    },
     "setting": {
-      "subtitle": {
-        "header": "Subtitles"
-      },
       "equalizer": {
-        "header": "Equalizer",
-        "brightness": "Brightness",
-        "contrast": "Contrast",
-        "saturation": "Saturation",
-        "gamma": "Gamma",
-        "hue": "Hue",
-        "reset": "Reset"
+        "header": "Ekvalizér",
+        "brightness": "Jas",
+        "contrast": "Kontrast",
+        "saturation": "Sytost",
+        "gamma": "Gama",
+        "hue": "Odstín",
+        "reset": "Obnovit"
       },
       "common": {
-        "header": "Common",
-        "mirror": "Mirror",
-        "highlight": "Always show hotspot",
-        "skip_opening_credits": "Skip opening credits",
-        "skip_hint1": "Automatically skip the opening from the next video",
-        "skip_hint2": "Disable skip opening from the next video",
-        "skip_hint3": "Use custom opening from the next video",
-        "skip_hint4": "Disable custom opening from the next video",
-        "wiki": "Access our wiki to learn how shaders work"
-      },
-      "season": {
-        "aspect": "Custom video aspect ratio",
-        "clip": "Custom opening",
-        "clip_start": "Intro duration",
-        "clip_end": "Outro duration",
-        "unit": "Unit: seconds"
+        "header": "Obecné",
+        "mirror": "Zrcadlit"
       },
       "aspect": {
-        "header": "Video aspect ratio",
-        "crop": "Crop",
-        "stretch": "Stretch",
         "auto": "Auto"
       },
-      "shader": {
-        "header": "Shader"
+      "track": {
+        "audio": "Zvuková stopa",
+        "subtitle": "Titulky"
       }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Devices",
-      "request_url": "Requesting video link...",
-      "cast_to_renderer": "Casting to renderer...",
-      "casting": "Casting...",
-      "cancel": "Cancel video casting",
-      "err_connect": "Unable to connect to DLNA renderer",
-      "err_url": "Unable to get video link",
-      "countdown": "Search countdown",
-      "live_download_error": "Download unavailable",
-      "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
-    },
-    "danmaku": {
-      "header": "Danmaku settings",
-      "send": {
-        "action": "Send",
-        "hint": "Write something nice"
-      },
-      "performance": {
-        "header": "Performance",
-        "render": "Rendering quality"
-      },
-      "filter": {
-        "header": "Danmaku filter",
-        "mask": "Smart mask",
-        "top": "Top",
-        "scroll": "Scroll",
-        "bottom": "Bottom",
-        "color": "Color",
-        "advanced": "Advanced",
-        "level": "Filter level",
-        "level_n": "Level {}"
-      },
-      "style": {
-        "header": "Danmaku style",
-        "font": "Border style",
-        "font_stroke": "Border",
-        "font_incline": "Inclined",
-        "font_shadow": "Shadow",
-        "font_pure": "Pure",
-        "area": "Display area",
-        "area_1_4": "1/4 Screen",
-        "area_2_4": "1/2 Screen",
-        "area_3_4": "3/4 Screen",
-        "area_4_4": "Full screen",
-        "alpha": "Alpha",
-        "fontsize": "Font size",
-        "line_height": "Line height",
-        "speed": "Speed",
-        "speed_slow_plus": "Extremely slow",
-        "speed_slow": "Slow",
-        "speed_fast_plus": "Extremely fast",
-        "speed_fast": "Fast",
-        "speed_moderate": "Moderate"
-      }
-    },
-    "single_comment": {
-      "detail": "Details",
-      "hint": "Write something nice",
-      "related": "{} total replies",
-      "end": "No more comments.",
-      "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
+    "guide": {
+      "next": "Následuje:"
     }
   },
   "dialog": {
-    "not_supported": "Not supported",
-    "quit_hint": "Exiting the app..."
+    "quit_hint": "Ukončování aplikace..."
+  },
+  "parental": {
+    "enter_pin": "Zadejte PIN",
+    "wrong_pin": "Nesprávný PIN",
+    "enabled": "Rodičovský zámek",
+    "change_pin": "Změnit PIN",
+    "categories": "Uzamčené kategorie",
+    "current_pin": "Současný PIN",
+    "new_pin": "Nový PIN",
+    "pin_changed": "PIN byl změněn",
+    "no_categories": "Nejprve otevřete seznam, aby se kategorie načetly",
+    "choose_type": "Jaký typ?",
+    "loading": "Načítání...",
+    "clear_history": "Vymazat historii",
+    "clear_history_all": "Vše",
+    "history_cleared": "Historie byla vymazána",
+    "type_live": "Živá TV",
+    "type_movies": "Filmy",
+    "type_series": "Seriály",
+    "locked": "Uzamčená kategorie: vyberte ji a zadejte PIN"
+  },
+  "download": {
+    "started": "Stahování zahájeno",
+    "completed": "Stahování dokončeno!",
+    "already": "Soubor je už stažený!",
+    "error": "Chyba stahování",
+    "start_error": "Stahování se nepodařilo zahájit",
+    "action": "Stáhnout video",
+    "live_error": "Živé vysílání nelze stáhnout.\nStahovat lze pouze obsah na vyžádání.",
+    "in_progress": "Stahování...",
+    "pause": "Pozastavit",
+    "resume": "Pokračovat",
+    "play": "Přehrát",
+    "delete": "Smazat",
+    "exit_warning": "Probíhá stahování: bude pokračovat při příštím spuštění aplikace. Ukončit?",
+    "status": {
+      "queued": "Ve frontě...",
+      "downloading": "Stahování...",
+      "paused": "Pozastaveno",
+      "completed": "Dokončeno",
+      "failed": "Stahování se nezdařilo"
+    },
+    "series_hint": "Otevřete seriál a vyberte díl, který chcete stáhnout.",
+    "file_missing": "Stažený soubor chybí"
+  },
+  "xtream": {
+    "content": {
+      "live": "Živá TV",
+      "movies": "Filmy",
+      "series": "Seriály"
+    },
+    "action": {
+      "search": "Hledat",
+      "refresh": "Obnovit"
+    },
+    "cache": {
+      "ttl": "Platnost mezipaměti (Xtream)",
+      "never": "Nikdy",
+      "h1": "1 hodina",
+      "h6": "6 hodin",
+      "h12": "12 hodin",
+      "h24": "24 hodin"
+    },
+    "series": {
+      "loading": "Načítání dílů…",
+      "load_error": "Díly se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+      "empty": "Tento seriál nemá žádné dostupné díly.",
+      "season": "Série"
+    },
+    "account": {
+      "missing": "Zadejte server, uživatelské jméno a heslo v Nastavení > IPTV"
+    },
+    "noun": {
+      "live": "kanály",
+      "movies": "filmy",
+      "series": "seriály",
+      "episodes": "díly"
+    }
+  },
+  "support": {
+    "title": "Podpořte TsVitch",
+    "message": "TsVitch je zdarma a má otevřený zdrojový kód, při životě ho drží dary.\nPokud se vám líbí, podpořte jeho vývoj: pomůže i malá částka.\nNaskenujte telefonem jeden z kódů.",
+    "donate": "Přispět",
+    "later": "Možná později",
+    "never": "Už se neptat",
+    "no_sponsors": "Zatím žádní podporovatelé: buďte první!"
+  },
+  "tabs": {
+    "downloads": "Stažené",
+    "favorites": "Oblíbené",
+    "history": "Historie",
+    "no_downloads": "Nic staženého. Stisknutím RT na filmu nebo dílu ho stáhnete.",
+    "no_favorites": "Žádné oblíbené. Stisknutím X na kanálu ho přidáte.",
+    "no_history": "Zatím jste nic nesledovali"
   }
 }

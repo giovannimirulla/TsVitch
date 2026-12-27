@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks that every text used by the sources and the layouts exists in resources/i18n/en-US."""
+"""Checks that every text used by the sources and the layouts exists in resources/i18n/en-US,
+and that the translations keep its placeholders."""
 import json
 import pathlib
 import re
@@ -20,14 +21,31 @@ def keys(node, prefix):
         if isinstance(value, dict):
             yield from keys(value, prefix + name + "/")
         else:
-            yield prefix + name
+            yield prefix + name, value
 
 
-defined = set()
-for path in (root / "resources" / "i18n" / "en-US").glob("*.json"):
-    defined.update(keys(json.loads(path.read_text(encoding="utf-8")), path.stem + "/"))
+def load(folder):
+    texts = {}
+    for path in folder.glob("*.json"):
+        texts.update(keys(json.loads(path.read_text(encoding="utf-8")), path.stem + "/"))
+    return texts
 
-missing = sorted(used - defined)
+
+def placeholders(text):
+    return sorted(re.findall(r"\{\d*\}", text))
+
+
+defined = load(root / "resources" / "i18n" / "en-US")
+wrong = False
+for folder in sorted((root / "resources" / "i18n").iterdir()):
+    for key, text in load(folder).items():
+        if key == "tsvitch/xtream/action/search":
+            continue  # may have {} for the word order, see HomeLive::updateLabels
+        if key in defined and placeholders(text) != placeholders(defined[key]):
+            print("Different placeholders:", folder.name, key, file=sys.stderr)
+            wrong = True
+
+missing = sorted(used - defined.keys())
 for key in missing:
     print("Missing text:", key, file=sys.stderr)
-sys.exit(1 if missing else 0)
+sys.exit(1 if missing or wrong else 0)

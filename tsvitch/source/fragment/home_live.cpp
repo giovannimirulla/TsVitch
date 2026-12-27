@@ -462,7 +462,13 @@ void HomeLive::updateLabels() {
     const char* names[] = {"live", "movies", "series"};
     const std::string kind(names[std::clamp(contentType, 0, 2)]);
     const std::string noun = brls::getStr("tsvitch/xtream/noun/" + (page == Page::EPISODES ? "episodes" : kind));
-    searchLabel->setText("tsvitch/xtream/action/search"_i18n + " " + noun);
+    // Some languages write what to search before the verb: "{} suchen"
+    std::string search = "tsvitch/xtream/action/search"_i18n;
+    if (auto place = search.find("{}"); place != std::string::npos)
+        search.replace(place, 2, noun);
+    else
+        search += " " + noun;
+    searchLabel->setText(search);
     refreshLabel->setText("tsvitch/xtream/action/refresh"_i18n);
     backLabel->setText(page == Page::EPISODES ? series.title : brls::getStr("tsvitch/xtream/content/" + kind));
     backButton->setVisibility(tsvitch::isXtreamMode() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);

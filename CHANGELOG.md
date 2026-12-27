@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.0.1]
+
+- **28 languages**: the interface is now really translated, before only Italian and Brazilian Portuguese were. New: Afrikaans, Catalan, Chinese (simplified and traditional), Czech, Danish, Dutch, European Portuguese, Finnish, French, German, Greek, Hungarian, Japanese, Korean, Norwegian, Polish, Romanian, Russian, Serbian, Spanish, Swedish, Turkish, Ukrainian and Vietnamese. They are machine translations: corrections from native speakers are welcome.
+- All the languages can be chosen in the settings, and the automatic choice follows the language of the console, the phone or the computer.
+- Central European, Turkish, Greek, Cyrillic and Vietnamese letters are now displayed on every platform.
+
 ## [1.0.0]
 
 > ❤️ **TsVitch lives on donations.** If you want the project to stay alive, please support it on

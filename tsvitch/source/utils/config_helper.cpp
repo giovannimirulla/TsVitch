@@ -1,5 +1,11 @@
-#ifdef IOS
+#ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
+#endif
+#ifdef __SWITCH__
+#include <switch.h>
+#include <cstring>
+#endif
+#ifdef IOS
 #elif defined(__ANDROID__)
 #include <SDL2/SDL.h>
 #include <unistd.h>
@@ -64,8 +70,8 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
      {"app_lang",
       {
           brls::LOCALE_AUTO,
-          brls::LOCALE_EN_US, brls::LOCALE_JA, brls::LOCALE_RYU, brls::LOCALE_ZH_HANT, brls::LOCALE_ZH_HANS,
-          brls::LOCALE_Ko, brls::LOCALE_IT, brls::LOCALE_PT_BR},
+          "en-US", "it", "af", "ca", "cs", "da", "de", "el", "es-ES", "fi", "fr", "hu", "nl", "no", "pl", "pt-BR",
+          "pt-PT", "ro", "ru", "sr", "sv-SE", "tr", "uk", "vi", "ja", "ko", "zh-Hans", "zh-Hant"},
       {},
       0}},
     {SettingItem::APP_THEME, {"app_theme", {"auto", "light", "dark"}, {}, 0}},
@@ -294,48 +300,77 @@ void ProgramConfig::saveHomeWindowState() {
     setSettingItem(SettingItem::HOME_WINDOW_STATE, fmt::format("{},{}x{},{}x{}", monitor, width, height, xPos, yPos));
 }
 
-// Detects the system language (desktop) and maps it to the closest available i18n
-// folder. Fallback: en-US (never Italian). On Switch/PSV borealis resolves the locale
-// natively, so this function is only used on desktop.
-static std::string detectSystemLocale() {
-    const char* env = std::getenv("LC_ALL");
-    if (!env || !*env) env = std::getenv("LC_MESSAGES");
-    if (!env || !*env) env = std::getenv("LANG");
-
-    std::string lower;
-    if (env) {
-        for (char c : std::string(env)) {
-            if (c == '.' || c == '@') break;  // remove encoding/modificador (ex.: ".UTF-8")
-            lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+// Folder of resources/i18n for a language written as pt_BR.UTF-8, es-419, zh-Hans-CN...
+// Arabic and Hebrew are missing because the text renderer cannot write from right to left.
+static std::string findTranslation(const std::string& language) {
+    std::string base, region;
+    bool hasRegion = false;
+    for (char c : language) {
+        if (c == '.' || c == '@') break;
+        if (c == '_' || c == '-') {
+            if (hasRegion) region += '-';
+            hasRegion = true;
+            continue;
         }
-    }
-    if (lower.empty()) return brls::LOCALE_EN_US;
-
-    // "pt_br" -> base "pt", região "br"
-    std::string base = lower, region;
-    if (auto pos = lower.find('_'); pos != std::string::npos) {
-        base   = lower.substr(0, pos);
-        region = lower.substr(pos + 1);
+        (hasRegion ? region : base) += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     }
 
-    // Region-specific cases (folders with a suffix)
-    if (base == "pt") return region == "pt" ? "pt-PT" : "pt-BR";
+    // Folders with a region
+    if (base == "pt") return region == "br" ? "pt-BR" : "pt-PT";
     if (base == "es") return "es-ES";
     if (base == "sv") return "sv-SE";
     if (base == "zh") {
-        if (region.find("tw") != std::string::npos || region.find("hk") != std::string::npos)
-            return "zh-TW";
+        for (const char* traditional : {"hant", "tw", "hk", "mo"})
+            if (region.find(traditional) != std::string::npos) return "zh-TW";
         return "zh-CN";
     }
-    if (base == "en") return brls::LOCALE_EN_US;
+    if (base == "nb" || base == "nn") return "no";
 
-    // Folders whose name is the base code itself
-    static const std::set<std::string> plainFolders{
-        "af", "ar", "ca", "cs", "da", "de", "el", "fi", "fr", "he", "hu",
-        "it", "ja", "ko", "nl", "no", "pl", "ro", "ru", "sr", "tr", "uk", "vi"};
-    if (plainFolders.count(base)) return base;
+    static const std::set<std::string> plainFolders{"af", "ca", "cs", "da", "de", "el", "fi", "fr", "hu", "it", "ja",
+                                                    "ko", "nl", "no", "pl", "ro", "ru", "sr", "tr", "uk", "vi"};
+    return plainFolders.count(base) ? base : brls::LOCALE_EN_US;
+}
 
-    return brls::LOCALE_EN_US;
+static std::string getSystemLanguage() {
+#ifdef __SWITCH__
+    u64 code = 0;
+    if (R_SUCCEEDED(setGetSystemLanguage(&code))) {
+        const char* text = reinterpret_cast<const char*>(&code);
+        return std::string(text, strnlen(text, sizeof(code)));
+    }
+#else
+    for (const char* name : {"LC_ALL", "LC_MESSAGES", "LANG"}) {
+        const char* value = std::getenv(name);
+        if (value && *value) return value;
+    }
+#endif
+    // Without these variables, as when the app is opened from the desktop
+#if defined(__APPLE__)
+    std::string result;
+    if (CFArrayRef languages = CFLocaleCopyPreferredLanguages()) {
+        char buffer[64];
+        if (CFArrayGetCount(languages) > 0 &&
+            CFStringGetCString(static_cast<CFStringRef>(CFArrayGetValueAtIndex(languages, 0)), buffer, sizeof(buffer),
+                               kCFStringEncodingUTF8))
+            result = buffer;
+        CFRelease(languages);
+    }
+    return result;
+#elif defined(_WIN32)
+    wchar_t name[LOCALE_NAME_MAX_LENGTH];
+    const int length = GetUserDefaultLocaleName(name, LOCALE_NAME_MAX_LENGTH);
+    return length > 1 ? std::string(name, name + length - 1) : "";  // always ASCII
+#elif defined(__ANDROID__)
+    std::string result;
+    if (SDL_Locale* locales = SDL_GetPreferredLocales()) {
+        if (locales->language) result = locales->language;
+        if (locales->country) result += std::string("_") + locales->country;
+        SDL_free(locales);
+    }
+    return result;
+#else
+    return "";
+#endif
 }
 
 void ProgramConfig::load() {
@@ -449,21 +484,10 @@ void ProgramConfig::load() {
 #endif
     brls::PanGestureRecognizer::panFactor = scrollSpeed * 0.01f;
 
-    std::set<std::string> i18nData{
-        brls::LOCALE_AUTO,    brls::LOCALE_EN_US,   brls::LOCALE_JA, brls::LOCALE_RYU,
-        brls::LOCALE_ZH_HANS, brls::LOCALE_ZH_HANT, brls::LOCALE_Ko, brls::LOCALE_IT,
-        brls::LOCALE_PT_BR,
-    };
-    std::string langData = getSettingItem(SettingItem::APP_LANG, brls::LOCALE_AUTO);
+    const std::string language = getSettingItem(SettingItem::APP_LANG, brls::LOCALE_AUTO);
+    brls::Platform::APP_LOCALE_DEFAULT =
+        findTranslation(language == brls::LOCALE_AUTO ? getSystemLanguage() : language);
 
-    if (langData != brls::LOCALE_AUTO && i18nData.count(langData)) {
-        brls::Platform::APP_LOCALE_DEFAULT = langData;
-    } else {
-#if !defined(__SWITCH__) && !defined(__PSV__) && !defined(PS4)
-        // AUTO on desktop: follow the system language (fallback en-US, not Italian)
-        brls::Platform::APP_LOCALE_DEFAULT = detectSystemLocale();
-#endif
-    }
 #ifdef IOS
 #elif defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
 
