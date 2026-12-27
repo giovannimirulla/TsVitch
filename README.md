@@ -50,7 +50,7 @@ This app turns your Nintendo Switch into a powerful multimedia streaming device.
 - **Favorites, history, downloads**: Movies and episodes can be downloaded, paused, resumed and watched offline.
 - **Parental control**: Adult categories are locked by a PIN.
 - **Multilanguage Support**: The interface is translated in many languages.
-- **Privacy control**: Anonymous usage analytics can be enabled or disabled from the app settings. At startup the official builds also send the language, the platform, the app version and a random identifier to the TsVitch server, which records when the app was last opened. Playlist addresses and accounts are never sent.
+- **Privacy control**: Anonymous usage analytics can be enabled or disabled from the app settings. At startup the official builds also send the language, the platform, the app version and a random identifier to the TsVitch server, which records when the app was last opened. They also send the playlist address or the IPTV account currently set up, so the developer can reproduce a problem you report; these can contain your username and password.
 
 <br>
 

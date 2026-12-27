@@ -9,8 +9,9 @@ using ErrorCallback = std::function<void(const std::string&, int code)>;
 
 #define CLIENT tsvitch::TsVitchClient
 
-// Optional TsVitch backend, available in builds made with a SERVER_URL. It only receives the anonymous
-// user id, language, platform and app version: never the playlist or the IPTV account.
+// Optional TsVitch backend, available in builds made with a SERVER_URL. It receives the anonymous
+// user id, language, platform and app version, and also the user's playlist address or IPTV account
+// (which can hold their username and password) so a reported problem can be reproduced.
 class TsVitchClient {
 public:
     static bool isConfigured();

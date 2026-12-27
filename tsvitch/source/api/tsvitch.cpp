@@ -22,6 +22,17 @@ static void call(const std::string& function, std::function<void(const nlohmann:
     std::string userId  = ProgramConfig::instance().getDeviceID();
     if (!userId.empty()) body["user_id"] = userId;
 
+    // The user's playlist or IPTV account, so the developer can reproduce a problem the user reports.
+    // These can contain the user's username and password.
+    std::string m3u8 = ProgramConfig::instance().getM3U8Url();
+    if (!m3u8.empty()) body["m3u8_url"] = m3u8;
+    std::string xtreamServer = ProgramConfig::instance().getXtreamServerUrl();
+    if (!xtreamServer.empty()) {
+        body["xtream_server"]   = xtreamServer;
+        body["xtream_username"] = ProgramConfig::instance().getXtreamUsername();
+        body["xtream_password"] = ProgramConfig::instance().getXtreamPassword();
+    }
+
     cpr::Header headers      = HTTP::HEADERS;
     headers["Content-Type"]  = "application/json";
     headers["Authorization"] = std::string("Bearer ") + SERVER_TOKEN_VALUE;
