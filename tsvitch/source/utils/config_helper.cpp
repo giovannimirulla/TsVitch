@@ -33,6 +33,7 @@
 
 #include "config/m3u8_config.h"
 #include "api/tsvitch/util/http.hpp"
+#include "core/playlist_parser.hpp"
 
 #ifdef PS4
 #include <orbis/SystemService.h>
@@ -226,7 +227,8 @@ void ProgramConfig::setProgramConfig(const ProgramConfig& conf) {
     this->client  = conf.client;
     this->device  = conf.device;
     auto safeSetting = conf.setting;
-    for (const char* key : {"xtream_password", "xtream_username", "xtream_server_url", "m3u8_url", "proxy_url"}) {
+    for (const char* key : {"xtream_password", "xtream_username", "xtream_server_url", "m3u8_url", "proxy_url",
+                            "parental_pin"}) {
         if (safeSetting.contains(key) && safeSetting[key].is_string() && !safeSetting[key].get<std::string>().empty()) {
             safeSetting[key] = "***";
         }
@@ -858,28 +860,29 @@ void ProgramConfig::setProxyUrl(const std::string& url) {
 }
 
 // Xtream Codes IPTV getters and setters
+// Trimmed on reading too, to repair the values saved by older versions
 std::string ProgramConfig::getXtreamServerUrl() {
-    return getSettingItem(SettingItem::XTREAM_SERVER_URL, std::string(""));
+    return tsvitch::trim(getSettingItem(SettingItem::XTREAM_SERVER_URL, std::string("")));
 }
 
 void ProgramConfig::setXtreamServerUrl(const std::string& url) {
-    setSettingItem(SettingItem::XTREAM_SERVER_URL, url);
+    setSettingItem(SettingItem::XTREAM_SERVER_URL, tsvitch::trim(url));
 }
 
 std::string ProgramConfig::getXtreamUsername() {
-    return getSettingItem(SettingItem::XTREAM_USERNAME, std::string(""));
+    return tsvitch::trim(getSettingItem(SettingItem::XTREAM_USERNAME, std::string("")));
 }
 
 void ProgramConfig::setXtreamUsername(const std::string& username) {
-    setSettingItem(SettingItem::XTREAM_USERNAME, username);
+    setSettingItem(SettingItem::XTREAM_USERNAME, tsvitch::trim(username));
 }
 
 std::string ProgramConfig::getXtreamPassword() {
-    return getSettingItem(SettingItem::XTREAM_PASSWORD, std::string(""));
+    return tsvitch::trim(getSettingItem(SettingItem::XTREAM_PASSWORD, std::string("")));
 }
 
 void ProgramConfig::setXtreamPassword(const std::string& password) {
-    setSettingItem(SettingItem::XTREAM_PASSWORD, password);
+    setSettingItem(SettingItem::XTREAM_PASSWORD, tsvitch::trim(password));
 }
 
 bool ProgramConfig::isTrackingEnabled() {

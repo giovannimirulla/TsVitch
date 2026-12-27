@@ -108,6 +108,16 @@ static void testXtream() {
     EQUAL(items.size(), 0u);
 }
 
+static void testTrim() {
+    // A saved password was found with a line break at the end
+    EQUAL(trim("secret\n"), "secret");
+    EQUAL(trim(" \t\r\nsecret \r\n"), "secret");
+    EQUAL(trim("two  words"), "two  words");
+    EQUAL(trim("secret"), "secret");
+    EQUAL(trim(" \n"), "");
+    EQUAL(trim(""), "");
+}
+
 static void testEpisodes() {
     XtreamAccount account{"http://h", "u", "p"};
     LiveM3u8 series;
@@ -226,6 +236,7 @@ static void testVersions() {
 int main() {
     testM3u();
     testXtream();
+    testTrim();
     testEpisodes();
     testRedact();
     testEpg();

@@ -34,6 +34,9 @@ enum ContentType { CONTENT_LIVE = 0, CONTENT_MOVIE = 1, CONTENT_SERIES = 2 };
 // Collapses whitespace, drops control characters and trims
 std::string sanitizeText(const std::string& text);
 
+// Removes the whitespace and line breaks at both ends, and keeps the inner ones
+std::string trim(const std::string& text);
+
 std::string urlEncode(const std::string& text);
 
 // Hides credentials in a URL (query, path and userinfo) so that it can be logged
