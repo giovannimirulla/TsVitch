@@ -372,6 +372,12 @@ void MPVCore::init() {
         brls::fatal("Could not initialize mpv context");
     }
 
+    // When verbose logging is on (-d/-v), forward mpv's own log through our logger,
+    // so the player's decoder, demuxer and hwdec detail reaches the session log.
+    if (brls::Logger::getLogLevel() >= brls::LogLevel::LOG_DEBUG) {
+        mpv_request_log_messages(mpv, "v");
+    }
+
     check_error(mpvObserveProperty(mpv, 1, "core-idle", MPV_FORMAT_FLAG));
     check_error(mpvObserveProperty(mpv, 2, "eof-reached", MPV_FORMAT_FLAG));
     check_error(mpvObserveProperty(mpv, 3, "duration", MPV_FORMAT_INT64));
