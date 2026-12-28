@@ -1432,7 +1432,7 @@ index 0000000000..e425ec5d0f
 +    max = FFMIN(16, FF_ARRAY_ELEMS(refs) - num_refs);
 +    for (i = 0; i < max; ++i)
 +        if (h->long_ref[i])
-+            refs[num_refs++] = h->short_ref[i];
++            refs[num_refs++] = h->long_ref[i];
 +
 +    /* Add all frames with an already allocated DPB index to our ref list */
 +    for (i = 0; i < num_refs; ++i) {
