@@ -27,36 +27,28 @@ static constexpr long long M3U_REFRESH_SECONDS = 15 * 60;
 static constexpr float CATEGORIES_WIDTH = 270;
 static constexpr float LIVE_LIST_WIDTH  = 460;
 
-class GroupCell : public RecyclingGridItem {
-public:
-    GroupCell() {
-        this->inflateFromXMLRes("xml/views/group_channel_dynamic.xml");
-        this->setCornerRadius(22);
-        this->setHighlightCornerRadius(24);
-        this->setHideHighlightBackground(true);  // it would cover the fill of the selected one
-    }
+GroupCell::GroupCell() {
+    this->inflateFromXMLRes("xml/views/group_channel_dynamic.xml");
+    this->setCornerRadius(22);
+    this->setHighlightCornerRadius(24);
+    this->setHideHighlightBackground(true);  // it would cover the fill of the selected one
+}
 
-    void setData(const std::string& name, const std::string& channelCount, bool selected) {
-        title->setText(name);
-        count->setText(channelCount);
-        count->setVisibility(channelCount.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
-        setSelected(selected);
-    }
+void GroupCell::setData(const std::string& name, const std::string& channelCount, bool selected) {
+    title->setText(name);
+    count->setText(channelCount);
+    count->setVisibility(channelCount.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    setSelected(selected);
+}
 
-    void setSelected(bool selected) {
-        auto theme = brls::Application::getTheme();
-        title->setTextColor(theme[selected ? "color/on_tsvitch" : "brls/text"]);
-        count->setTextColor(theme[selected ? "color/on_tsvitch" : "font/grey"]);
-        this->setBackgroundColor(selected ? theme["color/tsvitch"] : nvgRGBA(0, 0, 0, 0));
-    }
+void GroupCell::setSelected(bool selected) {
+    auto theme = brls::Application::getTheme();
+    title->setTextColor(theme[selected ? "color/on_tsvitch" : "brls/text"]);
+    count->setTextColor(theme[selected ? "color/on_tsvitch" : "font/grey"]);
+    this->setBackgroundColor(selected ? theme["color/tsvitch"] : nvgRGBA(0, 0, 0, 0));
+}
 
-    void prepareForReuse() override { setData(" ", "", false); }
-    void cacheForReuse() override {}
-
-private:
-    BRLS_BIND(brls::Label, title, "title");
-    BRLS_BIND(brls::Label, count, "count");
-};
+void GroupCell::prepareForReuse() { setData(" ", "", false); }
 
 static std::string groupLabel(const tsvitch::ChannelGroup& group) {
     if (group.kind == tsvitch::GroupKind::ALL) return "tsvitch/home/live/all"_i18n;
@@ -182,6 +174,10 @@ void HomeLive::onShow() {
         return;
     }
     // Favorites may have changed in another tab
+    updateFavorites();
+}
+
+void HomeLive::updateFavorites() {
     for (auto* view : grid()->getGridItems())
         if (auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(view))
             card->setFavoriteIcon(FavoriteManager::get()->isFavorite(card->getChannel().url));
@@ -199,7 +195,6 @@ void HomeLive::onSourceChanged() {
     beginRequest();
     channels.clear();
     selectedGroup.clear();
-    episodes.clear();
     if (tsvitch::isXtreamMode()) {
         showHub();
     } else {
@@ -300,36 +295,6 @@ void HomeLive::load(bool forceRefresh) {
         });
 }
 
-void HomeLive::openSeries(const tsvitch::LiveM3u8& item, bool forceRefresh) {
-    const tsvitch::LiveM3u8 selected = item;  // it may belong to a list that is replaced below
-    const int id                     = beginRequest();
-    if (!forceRefresh && page == Page::EPISODES) return;
-    page      = Page::EPISODES;
-    series    = selected;
-    searching = false;
-    loading   = true;
-    episodes.clear();
-    updateLabels();
-    brls::Application::giveFocus(backButton);
-    grid()->showSkeleton();
-    groupGrid->setVisibility(brls::Visibility::INVISIBLE);
-
-    std::weak_ptr<int> request = requestId;
-    tsvitch::fetchEpisodes(
-        selected,
-        [this, request, id](tsvitch::SeasonList seasons) {
-            if (!isCurrent(request, id)) return;
-            loading = false;
-            for (auto& season : seasons)
-                episodes.insert(episodes.end(), season.second.begin(), season.second.end());
-            this->showItems();
-        },
-        [this, request, id](const std::string& message) {
-            if (!isCurrent(request, id)) return;
-            this->showError(message);
-        });
-}
-
 void HomeLive::showError(const std::string& message) {
     loading = false;
     groupGrid->setVisibility(brls::Visibility::INVISIBLE);
@@ -339,7 +304,6 @@ void HomeLive::showError(const std::string& message) {
 
 const tsvitch::LiveM3u8ListResult& HomeLive::items() const {
     static const tsvitch::LiveM3u8ListResult none;
-    if (page == Page::EPISODES) return episodes;
     auto it = channels.find(contentType);
     return it == channels.end() ? none : it->second;
 }
@@ -353,35 +317,30 @@ void HomeLive::showItems() {
     if (categories.empty()) {
         groupGrid->setVisibility(brls::Visibility::INVISIBLE);
         setListOpen(true);
-        grid()->setEmpty(page == Page::EPISODES ? "tsvitch/xtream/series/empty"_i18n
-                                                       : "tsvitch/home/live/empty"_i18n);
+        grid()->setEmpty("tsvitch/home/live/empty"_i18n);
         return;
     }
 
-    if (page != Page::EPISODES) {  // seasons are already in the right order
-        std::sort(categories.begin(), categories.end(), [](const std::string& a, const std::string& b) {
-            return a.empty() != b.empty() ? b.empty() : a < b;  // channels without a group at the end
-        });
-        ProgramConfig::instance().addKnownCategories(categories);
-    }
+    std::sort(categories.begin(), categories.end(), [](const std::string& a, const std::string& b) {
+        return a.empty() != b.empty() ? b.empty() : a < b;  // channels without a group at the end
+    });
+    ProgramConfig::instance().addKnownCategories(categories);
 
     const auto groups = buildGroups(categories);
     auto* source = new GroupDataSource(groups, isLiveLayout(), [this](size_t index) { this->selectGroup(index); });
     size_t selected = 0;
-    if (page != Page::EPISODES) {
-        auto saved = selectedGroup.find(contentType);
-        if (saved != selectedGroup.end()) {
-            selected = saved->second;
-        } else if (!tsvitch::isXtreamMode()) {
-            // The setting counts from the first category
-            const int first = source->firstCategory();
-            selected        = std::max(
-                0, first + ProgramConfig::instance().getSettingItem(SettingItem::GROUP_SELECTED_INDEX, -first));
-        }
-        if (selected >= groups.size()) selected = 0;
-        // Do not ask for the PIN without the user having chosen the category
-        for (size_t i = 0; i < groups.size() && isLocked(groups[selected]); i++) selected = i;
+    auto saved = selectedGroup.find(contentType);
+    if (saved != selectedGroup.end()) {
+        selected = saved->second;
+    } else if (!tsvitch::isXtreamMode()) {
+        // The setting counts from the first category
+        const int first = source->firstCategory();
+        selected        = std::max(
+            0, first + ProgramConfig::instance().getSettingItem(SettingItem::GROUP_SELECTED_INDEX, -first));
     }
+    if (selected >= groups.size()) selected = 0;
+    // Do not ask for the PIN without the user having chosen the category
+    for (size_t i = 0; i < groups.size() && isLocked(groups[selected]); i++) selected = i;
 
     groupGrid->setVisibility(groups.size() > 1 ? brls::Visibility::VISIBLE : brls::Visibility::INVISIBLE);
     setListOpen(groups.size() == 1);
@@ -436,7 +395,7 @@ void HomeLive::updateGroupCounts() {
 }
 
 bool HomeLive::isLocked(const std::string& category) const {
-    return page != Page::EPISODES && !unlockedGroups.count(category) &&
+    return !unlockedGroups.count(category) &&
            ProgramConfig::instance().isCategoryLocked(category);
 }
 
@@ -477,8 +436,11 @@ void HomeLive::showCards(tsvitch::LiveM3u8ListResult result) {
     grid()->setDataSource(
         new ChannelDataSource(std::move(result), [this](const tsvitch::LiveM3u8ListResult& list, size_t index) {
             const auto& item = list[index];
-            if (tsvitch::isXtreamSeriesPlaceholder(item.url)) {
-                this->openSeries(item, false);
+            if (tsvitch::hasDetails(item)) {
+                std::weak_ptr<int> alive = requestId;
+                Intent::openDetails(item, [this, alive]() {
+                    if (!alive.expired()) this->updateFavorites();
+                });
                 return;
             }
             if (isLiveLayout() && tsvitch::isLiveStream(item)) {
@@ -486,8 +448,7 @@ void HomeLive::showCards(tsvitch::LiveM3u8ListResult result) {
                 return;
             }
             // Adult content is not added to the history
-            const auto& group = page == Page::EPISODES ? series.groupTitle : item.groupTitle;
-            if (!ProgramConfig::instance().isAdultCategory(group)) HistoryManager::get()->add(item);
+            if (!ProgramConfig::instance().isAdultCategory(item.groupTitle)) HistoryManager::get()->add(item);
             preview->stop();
             Intent::openLive(list, index, nullptr);
         }));
@@ -638,17 +599,13 @@ void HomeLive::cancelSearch() {
 }
 
 void HomeLive::refresh() {
-    if (page == Page::EPISODES) {
-        openSeries(series, true);
-    } else {
-        load(true);
-    }
+    load(true);
 }
 
 void HomeLive::updateLabels() {
     const char* names[] = {"live", "movies", "series"};
     const std::string kind(names[std::clamp(contentType, 0, 2)]);
-    const std::string noun = brls::getStr("tsvitch/xtream/noun/" + (page == Page::EPISODES ? "episodes" : kind));
+    const std::string noun = brls::getStr("tsvitch/xtream/noun/" + kind);
     // Some languages write what to search before the verb: "{} suchen"
     std::string search = "tsvitch/xtream/action/search"_i18n;
     if (auto pos = search.find("{}"); pos != std::string::npos)
@@ -660,7 +617,7 @@ void HomeLive::updateLabels() {
     // In the live list "back" returns to the categories
     auto* groups          = dynamic_cast<GroupDataSource*>(groupGrid->getDataSource());
     const bool inCategory = isLiveLayout() && listOpen && !loading && !searching && groups && groups->groups.size() > 1;
-    std::string place     = page == Page::EPISODES ? series.title : brls::getStr("tsvitch/xtream/content/" + kind);
+    std::string place     = brls::getStr("tsvitch/xtream/content/" + kind);
     if (inCategory) place = groupLabel(groups->groups[groups->selected]);
     backLabel->setText(place);
     backButton->setVisibility(tsvitch::isXtreamMode() || inCategory ? brls::Visibility::VISIBLE
@@ -671,9 +628,6 @@ void HomeLive::goBack() {
     auto* groups = dynamic_cast<GroupDataSource*>(groupGrid->getDataSource());  // none before the first load
     if (searching) {
         cancelSearch();
-    } else if (page == Page::EPISODES) {
-        brls::Application::giveFocus(backButton);
-        showChannels(tsvitch::CONTENT_SERIES);
     } else if (groups && isLiveLayout() && listOpen && !loading && groups->groups.size() > 1) {
         updateGroupCounts();
         setListOpen(false);

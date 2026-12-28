@@ -273,8 +273,15 @@
       "h12": "12시간",
       "h24": "24시간"
     },
+    "details": {
+      "play": "재생",
+      "add_favorite": "즐겨찾기에 추가",
+      "remove_favorite": "즐겨찾기에서 제거",
+      "director": "감독",
+      "cast": "출연",
+      "episode": "에피소드"
+    },
     "series": {
-      "loading": "에피소드를 불러오는 중…",
       "load_error": "에피소드를 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
       "empty": "이 시리즈에는 시청할 수 있는 에피소드가 없습니다.",
       "season": "시즌"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "채널",
       "movies": "영화",
-      "series": "시리즈",
-      "episodes": "에피소드"
+      "series": "시리즈"
     }
   },
   "support": {

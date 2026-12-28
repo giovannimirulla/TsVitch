@@ -273,8 +273,15 @@
       "h12": "12 ore",
       "h24": "24 de ore"
     },
+    "details": {
+      "play": "Redă",
+      "add_favorite": "Adaugă la favorite",
+      "remove_favorite": "Elimină din favorite",
+      "director": "Regia",
+      "cast": "Distribuția",
+      "episode": "Episodul"
+    },
     "series": {
-      "loading": "Se încarcă episoadele…",
       "load_error": "Episoadele nu au putut fi încărcate. Verifică conexiunea și încearcă din nou.",
       "empty": "Acest serial nu are episoade disponibile.",
       "season": "Sezon"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "canale",
       "movies": "filme",
-      "series": "seriale",
-      "episodes": "episoade"
+      "series": "seriale"
     }
   },
   "support": {

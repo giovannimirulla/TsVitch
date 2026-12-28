@@ -273,8 +273,15 @@
       "h12": "12 horas",
       "h24": "24 horas"
     },
+    "details": {
+      "play": "Ver",
+      "add_favorite": "Adicionar aos favoritos",
+      "remove_favorite": "Remover dos favoritos",
+      "director": "Realização",
+      "cast": "Elenco",
+      "episode": "Episódio"
+    },
     "series": {
-      "loading": "A carregar episódios…",
       "load_error": "Não foi possível carregar os episódios. Verifique a ligação e tente novamente.",
       "empty": "Esta série não tem episódios disponíveis.",
       "season": "Temporada"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "canais",
       "movies": "filmes",
-      "series": "séries",
-      "episodes": "episódios"
+      "series": "séries"
     }
   },
   "support": {

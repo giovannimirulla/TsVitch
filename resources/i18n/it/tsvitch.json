@@ -576,8 +576,7 @@
     "noun": {
       "live": "canali",
       "movies": "film",
-      "series": "serie",
-      "episodes": "episodi"
+      "series": "serie"
     },
     "cache": {
       "ttl": "Validità cache (Xtream)",
@@ -587,9 +586,16 @@
       "h12": "12 ore",
       "h24": "24 ore"
     },
+    "details": {
+      "play": "Guarda",
+      "add_favorite": "Aggiungi ai preferiti",
+      "remove_favorite": "Rimuovi dai preferiti",
+      "director": "Regia",
+      "cast": "Cast",
+      "episode": "Episodio"
+    },
     "series": {
       "not_configured": "Configura il tuo account Xtream nelle Impostazioni per aprire questa serie.",
-      "loading": "Caricamento episodi…",
       "load_error": "Impossibile caricare gli episodi. Controlla la connessione e riprova.",
       "empty": "Nessun episodio disponibile per questa serie.",
       "season": "Stagione"

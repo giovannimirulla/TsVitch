@@ -273,8 +273,15 @@
       "h12": "12 timer",
       "h24": "24 timer"
     },
+    "details": {
+      "play": "Afspil",
+      "add_favorite": "Føj til favoritter",
+      "remove_favorite": "Fjern fra favoritter",
+      "director": "Instruktør",
+      "cast": "Medvirkende",
+      "episode": "Afsnit"
+    },
     "series": {
-      "loading": "Indlæser afsnit…",
       "load_error": "Afsnittene kunne ikke indlæses. Tjek forbindelsen, og prøv igen.",
       "empty": "Serien har ingen tilgængelige afsnit.",
       "season": "Sæson"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanaler",
       "movies": "film",
-      "series": "serier",
-      "episodes": "afsnit"
+      "series": "serier"
     }
   },
   "support": {

@@ -273,8 +273,15 @@
       "h12": "12 Stunden",
       "h24": "24 Stunden"
     },
+    "details": {
+      "play": "Abspielen",
+      "add_favorite": "Zu Favoriten",
+      "remove_favorite": "Aus Favoriten entfernen",
+      "director": "Regie",
+      "cast": "Besetzung",
+      "episode": "Folge"
+    },
     "series": {
-      "loading": "Folgen werden geladen…",
       "load_error": "Die Folgen konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
       "empty": "Für diese Serie sind keine Folgen verfügbar.",
       "season": "Staffel"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "Kanäle",
       "movies": "Filme",
-      "series": "Serien",
-      "episodes": "Folgen"
+      "series": "Serien"
     }
   },
   "support": {

@@ -1,0 +1,74 @@
+#pragma once
+
+#include <borealis/core/activity.hpp>
+#include <borealis/core/bind.hpp>
+#include <borealis/views/image.hpp>
+#include <borealis/views/label.hpp>
+#include <functional>
+#include <memory>
+
+#include "core/playlist_parser.hpp"
+
+class CustomButton;
+class RecyclingGrid;
+class SVGImage;
+class TextBox;
+
+// Page of a movie or a series of the Xtream account: what it is about, and the buttons to play it.
+// A series also has the list of its seasons and episodes.
+class VodDetailActivity : public brls::Activity {
+public:
+    CONTENT_FROM_XML_RES("activity/vod_detail_activity.xml");
+
+    explicit VodDetailActivity(tsvitch::LiveM3u8 item, std::function<void()> onClose = nullptr);
+    ~VodDetailActivity() override;
+
+    void onContentAvailable() override;
+    void onResume() override;
+
+private:
+    void setupLayout();
+    void setupButtons();
+    void setupActions();
+
+    void loadMovie();
+    void loadSeries();
+    void showDetails(const tsvitch::VodDetails& details);
+    void showSeasons();
+    void selectSeason(size_t index);
+
+    // The list may hold what follows the chosen item, that the player can move to
+    void play(const tsvitch::LiveM3u8ListResult& list, size_t index);
+    void playEpisode(size_t indexInSeason);
+
+    // The episode with the focus, or else the movie or the series
+    const tsvitch::LiveM3u8& focusedItem();
+    void toggleFavorite();
+    void updateFavorites();
+
+    bool isSeries() const;
+
+    tsvitch::LiveM3u8 item;
+    std::function<void()> onCloseCallback;
+    tsvitch::SeriesDetails series;
+    size_t selectedSeason = 0;
+
+    // Changes at every request and expires with the activity: late answers are ignored
+    std::shared_ptr<int> requestToken = std::make_shared<int>(0);
+
+    BRLS_BIND(brls::Image, cover, "vod/cover");
+    BRLS_BIND(brls::Label, title, "vod/title");
+    BRLS_BIND(brls::Label, facts, "vod/facts");
+    BRLS_BIND(TextBox, plot, "vod/plot");
+    BRLS_BIND(brls::Box, directorRow, "vod/director/row");
+    BRLS_BIND(brls::Label, director, "vod/director");
+    BRLS_BIND(brls::Box, castRow, "vod/cast/row");
+    BRLS_BIND(brls::Label, cast, "vod/cast");
+    BRLS_BIND(CustomButton, playButton, "vod/play");
+    BRLS_BIND(CustomButton, favoriteButton, "vod/favorite");
+    BRLS_BIND(brls::Label, favoriteLabel, "vod/favorite/label");
+    BRLS_BIND(CustomButton, refreshButton, "vod/refresh");
+    BRLS_BIND(brls::Box, episodesBox, "vod/episodes/box");
+    BRLS_BIND(RecyclingGrid, seasonGrid, "vod/seasons");
+    BRLS_BIND(RecyclingGrid, episodeGrid, "vod/episodes");
+};

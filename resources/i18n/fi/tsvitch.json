@@ -273,8 +273,15 @@
       "h12": "12 tuntia",
       "h24": "24 tuntia"
     },
+    "details": {
+      "play": "Toista",
+      "add_favorite": "Lisää suosikkeihin",
+      "remove_favorite": "Poista suosikeista",
+      "director": "Ohjaus",
+      "cast": "Näyttelijät",
+      "episode": "Jakso"
+    },
     "series": {
-      "loading": "Ladataan jaksoja…",
       "load_error": "Jaksoja ei voitu ladata. Tarkista yhteys ja yritä uudelleen.",
       "empty": "Tästä sarjasta ei ole saatavilla jaksoja.",
       "season": "Kausi"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanavia",
       "movies": "elokuvia",
-      "series": "sarjoja",
-      "episodes": "jaksoja"
+      "series": "sarjoja"
     }
   },
   "support": {

@@ -1,0 +1,59 @@
+<brls:Box
+        width="auto"
+        height="auto"
+        axis="row"
+        alignItems="center"
+        paddingLeft="10"
+        paddingRight="16"
+        backgroundColor="@theme/color/grey_1"
+        cornerRadius="14"
+        highlightCornerRadius="16">
+        <brls:Box
+                id="video/card/pic_box"
+                width="142"
+                height="80"
+                marginRight="18">
+                <brls:Image
+                        id="video/card/picture"
+                        width="142"
+                        height="80"
+                        cornerRadius="8"
+                        scalingType="fill"
+                        image="@res/pictures/video-card-bg.png" />
+        </brls:Box>
+        <brls:Box
+                axis="column"
+                grow="1"
+                width="auto"
+                height="auto">
+                <brls:Label
+                        id="video/card/label/title"
+                        width="auto"
+                        fontSize="20"
+                        singleLine="true" />
+                <brls:Label
+                        id="episode/info"
+                        width="auto"
+                        marginTop="6"
+                        fontSize="16"
+                        singleLine="true"
+                        textColor="@theme/font/grey" />
+        </brls:Box>
+        <SVGImage
+                id="video/card/ico/favorite"
+                width="22"
+                height="22"
+                marginLeft="8"
+                visibility="gone"
+                SVG="@res/svg/ico-favorite-on.svg" />
+        <brls:Box
+                id="video/card/hint"
+                visibility="gone">
+                <brls:Label
+                        id="video/card/label/group"
+                        visibility="gone" />
+                <brls:Box id="video/card/chno_box">
+                        <brls:Label id="video/card/label/chno" />
+                </brls:Box>
+        </brls:Box>
+</brls:Box>

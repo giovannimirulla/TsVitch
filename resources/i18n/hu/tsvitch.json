@@ -273,8 +273,15 @@
       "h12": "12 óra",
       "h24": "24 óra"
     },
+    "details": {
+      "play": "Lejátszás",
+      "add_favorite": "Hozzáadás a kedvencekhez",
+      "remove_favorite": "Eltávolítás a kedvencekből",
+      "director": "Rendező",
+      "cast": "Szereplők",
+      "episode": "Epizód"
+    },
     "series": {
-      "loading": "Epizódok betöltése…",
       "load_error": "Nem sikerült betölteni az epizódokat. Ellenőrizd a kapcsolatot, és próbáld újra.",
       "empty": "Ehhez a sorozathoz nincs elérhető epizód.",
       "season": "Évad"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "Csatornák",
       "movies": "Filmek",
-      "series": "Sorozatok",
-      "episodes": "Epizódok"
+      "series": "Sorozatok"
     }
   },
   "support": {

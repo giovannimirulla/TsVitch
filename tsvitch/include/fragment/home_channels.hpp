@@ -22,6 +22,8 @@ protected:
 
 private:
     void toggleFavorite();
+    // Updates the list and gives the focus to the item, or to the one that took its place
+    void returnTo(const std::string& url, size_t index);
 
     std::string emptyMessage;
     BRLS_BIND(RecyclingGrid, recyclingGrid, "home/channels/recyclingGrid");

@@ -1,0 +1,305 @@
+#include "activity/vod_detail_activity.hpp"
+
+#include <borealis/core/application.hpp>
+#include <borealis/core/i18n.hpp>
+#include <borealis/core/touch/tap_gesture.hpp>
+
+#include "api/playlist_client.hpp"
+#include "core/FavoriteManager.hpp"
+#include "core/HistoryManager.hpp"
+#include "fragment/home_live.hpp"
+#include "utils/activity_helper.hpp"
+#include "utils/config_helper.hpp"
+#include "utils/download_helper.hpp"
+#include "utils/image_helper.hpp"
+#include "utils/stream_helper.hpp"
+#include "view/custom_button.hpp"
+#include "view/recycling_grid.hpp"
+#include "view/svg_image.hpp"
+#include "view/text_box.hpp"
+#include "view/video_card.hpp"
+
+using namespace brls::literals;
+
+// The lists of a series need the room that a movie gives to its cover and its plot
+static constexpr float SERIES_COVER_WIDTH  = 140;
+static constexpr float SERIES_COVER_HEIGHT = 210;
+static constexpr size_t SERIES_PLOT_ROWS   = 2;
+
+static const std::string FACT_SEPARATOR = "  •  ";
+
+static std::string joinFacts(std::initializer_list<std::string> facts) {
+    std::string text;
+    for (const auto& fact : facts) {
+        if (fact.empty()) continue;
+        if (!text.empty()) text += FACT_SEPARATOR;
+        text += fact;
+    }
+    return text;
+}
+
+class EpisodeCell : public RecyclingGridItemLiveVideoCard {
+public:
+    EpisodeCell() : RecyclingGridItemLiveVideoCard("xml/views/episode_row.xml") {}
+
+    void setEpisode(const tsvitch::LiveM3u8& episode, const std::string& duration) {
+        this->setChannel(episode);
+        const std::string number = episode.chno.empty() ? "" : "tsvitch/xtream/details/episode"_i18n + " " + episode.chno;
+        info->setText(joinFacts({number, duration}));
+    }
+
+private:
+    BRLS_BIND(brls::Label, info, "episode/info");
+};
+
+class SeasonDataSource : public RecyclingGridDataSource {
+public:
+    SeasonDataSource(const tsvitch::SeasonList& seasons, std::function<void(size_t)> onSelected)
+        : onSelected(std::move(onSelected)) {
+        for (const auto& season : seasons) rows.emplace_back(season.first, std::to_string(season.second.size()));
+    }
+
+    RecyclingGridItem* cellForRow(RecyclingGrid* recycler, size_t index) override {
+        auto* cell = (GroupCell*)recycler->dequeueReusableCell("Cell");
+        cell->setData(rows[index].first, rows[index].second, index == selected);
+        return cell;
+    }
+
+    size_t getItemCount() override { return rows.size(); }
+
+    void onItemSelected(RecyclingGrid*, size_t index) override {
+        if (index < rows.size()) onSelected(index);
+    }
+
+    void clearData() override { rows.clear(); }
+
+    size_t selected = 0;
+
+private:
+    std::vector<std::pair<std::string, std::string>> rows;  // name, number of episodes
+    std::function<void(size_t)> onSelected;
+};
+
+class EpisodeDataSource : public RecyclingGridDataSource {
+public:
+    EpisodeDataSource(tsvitch::LiveM3u8ListResult episodes, std::map<std::string, std::string> durations,
+                      std::function<void(size_t)> onSelected)
+        : episodes(std::move(episodes)), durations(std::move(durations)), onSelected(std::move(onSelected)) {}
+
+    RecyclingGridItem* cellForRow(RecyclingGrid* recycler, size_t index) override {
+        auto* cell          = (EpisodeCell*)recycler->dequeueReusableCell("Cell");
+        const auto duration = durations.find(episodes[index].id);
+        cell->setEpisode(episodes[index], duration == durations.end() ? "" : duration->second);
+        return cell;
+    }
+
+    size_t getItemCount() override { return episodes.size(); }
+
+    void onItemSelected(RecyclingGrid*, size_t index) override {
+        if (index < episodes.size()) onSelected(index);
+    }
+
+    void clearData() override { episodes.clear(); }
+
+private:
+    tsvitch::LiveM3u8ListResult episodes;
+    std::map<std::string, std::string> durations;
+    std::function<void(size_t)> onSelected;
+};
+
+VodDetailActivity::VodDetailActivity(tsvitch::LiveM3u8 item, std::function<void()> onClose)
+    : item(std::move(item)), onCloseCallback(std::move(onClose)) {}
+
+VodDetailActivity::~VodDetailActivity() {
+    ImageHelper::clear(cover);
+    if (onCloseCallback) onCloseCallback();
+}
+
+bool VodDetailActivity::isSeries() const { return tsvitch::isXtreamSeriesPlaceholder(item.url); }
+
+void VodDetailActivity::onContentAvailable() {
+    setupLayout();
+    setupButtons();
+    setupActions();
+    title->setText(item.title);
+    if (!item.logo.empty()) ImageHelper::with(cover)->load(item.logo);
+    showDetails({});
+    updateFavorites();
+    if (isSeries()) {
+        loadSeries();
+    } else {
+        loadMovie();
+    }
+}
+
+// The player can change the favorites
+void VodDetailActivity::onResume() {
+    Activity::onResume();
+    updateFavorites();
+}
+
+void VodDetailActivity::setupLayout() {
+    if (!isSeries()) {
+        refreshButton->setVisibility(brls::Visibility::GONE);
+        episodesBox->setVisibility(brls::Visibility::GONE);
+        return;
+    }
+    playButton->setVisibility(brls::Visibility::GONE);
+    cover->setDimensions(SERIES_COVER_WIDTH, SERIES_COVER_HEIGHT);
+    plot->setMaxRows(SERIES_PLOT_ROWS);
+    seasonGrid->registerCell("Cell", []() { return new GroupCell(); });
+    episodeGrid->registerCell("Cell", []() { return new EpisodeCell(); });
+}
+
+void VodDetailActivity::setupButtons() {
+    // The focused button is filled with the main colour
+    auto setup = [](CustomButton* button, const std::string& icon, const std::string& focusedIcon,
+                    std::function<void()> action) {
+        auto* image = dynamic_cast<SVGImage*>(button->getChildren()[0]);
+        auto* label = dynamic_cast<brls::Label*>(button->getChildren()[1]);
+        button->getFocusEvent()->subscribe([=](bool focused) {
+            auto theme = brls::Application::getTheme();
+            button->setBackgroundColor(theme[focused ? "color/tsvitch" : "color/grey_1"]);
+            label->setTextColor(theme[focused ? "color/on_tsvitch" : "brls/text"]);
+            image->setImageFromSVGRes("svg/" + (focused ? focusedIcon : icon));
+        });
+        button->registerClickAction([action](brls::View*) {
+            action();
+            return true;
+        });
+        button->addGestureRecognizer(new brls::TapGestureRecognizer(button));
+    };
+    setup(playButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->play({item}, 0); });
+    setup(favoriteButton, "ico-favorites.svg", "ico-favorites-activate.svg", [this]() {
+        FavoriteManager::get()->toggle(item);
+        this->updateFavorites();
+    });
+    refreshButton->registerClickAction([this](brls::View*) {
+        this->loadSeries();
+        return true;
+    });
+    refreshButton->addGestureRecognizer(new brls::TapGestureRecognizer(refreshButton));
+}
+
+void VodDetailActivity::setupActions() {
+    this->registerAction("hints/toggle_favorite"_i18n, brls::BUTTON_X, [this](...) {
+        this->toggleFavorite();
+        return true;
+    });
+    this->registerAction("tsvitch/download/action"_i18n, brls::BUTTON_RT, [this](...) {
+        tsvitch::startChannelDownload(this->focusedItem());
+        return true;
+    });
+}
+
+void VodDetailActivity::loadMovie() {
+    std::weak_ptr<int> token = requestToken;
+    tsvitch::fetchMovie(
+        item,
+        [this, token](const tsvitch::VodDetails& details) {
+            if (!token.expired()) this->showDetails(details);
+        },
+        [](const std::string&) {});  // already logged: the movie can be played all the same
+}
+
+void VodDetailActivity::loadSeries() {
+    const int id             = ++*requestToken;
+    std::weak_ptr<int> token = requestToken;
+    auto isCurrent           = [token, id]() {
+        auto current = token.lock();
+        return current && *current == id;
+    };
+    // The focus cannot stay on a row that is about to be removed
+    if (seasonGrid->getFocusedItem() || episodeGrid->getFocusedItem()) brls::Application::giveFocus(refreshButton);
+    seasonGrid->clearData();
+    seasonGrid->setVisibility(brls::Visibility::INVISIBLE);
+    episodeGrid->showSkeleton();
+    tsvitch::fetchSeries(
+        item,
+        [this, isCurrent](const tsvitch::SeriesDetails& details) {
+            if (!isCurrent()) return;
+            series = details;
+            this->showDetails(series.about);
+            this->showSeasons();
+        },
+        [this, isCurrent](const std::string& message) {
+            if (isCurrent()) episodeGrid->setError(message);
+        });
+}
+
+void VodDetailActivity::showDetails(const tsvitch::VodDetails& details) {
+    facts->setText(joinFacts({details.year, details.genre, details.duration,
+                              details.rating.empty() ? "" : "★ " + details.rating}));
+    plot->setText(details.plot);
+    plot->setVisibility(details.plot.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    director->setText(details.director);
+    cast->setText(details.cast);
+    const bool showPeople = !isSeries();
+    directorRow->setVisibility(showPeople && !details.director.empty() ? brls::Visibility::VISIBLE
+                                                                       : brls::Visibility::GONE);
+    castRow->setVisibility(showPeople && !details.cast.empty() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    if (item.logo.empty() && !details.cover.empty()) ImageHelper::with(cover)->load(details.cover);
+}
+
+void VodDetailActivity::showSeasons() {
+    if (series.seasons.empty()) {
+        episodeGrid->setEmpty("tsvitch/xtream/series/empty"_i18n);
+        return;
+    }
+    // The season is kept when the page is refreshed
+    if (selectedSeason >= series.seasons.size()) selectedSeason = 0;
+    seasonGrid->setVisibility(brls::Visibility::VISIBLE);
+    seasonGrid->setDefaultCellFocus(selectedSeason);
+    seasonGrid->setDataSource(new SeasonDataSource(series.seasons, [this](size_t index) { this->selectSeason(index); }));
+    selectSeason(selectedSeason);
+    if (brls::Application::getCurrentFocus() == favoriteButton.getView()) brls::Application::giveFocus(episodeGrid);
+}
+
+void VodDetailActivity::selectSeason(size_t index) {
+    if (index >= series.seasons.size()) return;
+    selectedSeason = index;
+    if (auto* source = dynamic_cast<SeasonDataSource*>(seasonGrid->getDataSource())) source->selected = index;
+    for (auto* row : seasonGrid->getGridItems())
+        if (auto* cell = dynamic_cast<GroupCell*>(row)) cell->setSelected(cell->getIndex() == index);
+    episodeGrid->setDefaultCellFocus(0);
+    episodeGrid->setDataSource(new EpisodeDataSource(series.seasons[index].second, series.durations,
+                                                     [this](size_t episode) { this->playEpisode(episode); }));
+}
+
+void VodDetailActivity::play(const tsvitch::LiveM3u8ListResult& list, size_t index) {
+    // Adult content is not added to the history. The group of an episode is its season.
+    if (!ProgramConfig::instance().isAdultCategory(item.groupTitle)) HistoryManager::get()->add(list[index]);
+    Intent::openLive(list, index, nullptr);
+}
+
+void VodDetailActivity::playEpisode(size_t indexInSeason) {
+    // The next episode of the last one of a season is in the following season
+    tsvitch::LiveM3u8ListResult all;
+    size_t first = 0;
+    for (size_t i = 0; i < series.seasons.size(); i++) {
+        if (i == selectedSeason) first = all.size();
+        const auto& episodes = series.seasons[i].second;
+        all.insert(all.end(), episodes.begin(), episodes.end());
+    }
+    play(all, first + indexInSeason);
+}
+
+const tsvitch::LiveM3u8& VodDetailActivity::focusedItem() {
+    auto* cell = isSeries() ? dynamic_cast<EpisodeCell*>(episodeGrid->getFocusedItem()) : nullptr;
+    return cell ? cell->getChannel() : item;
+}
+
+void VodDetailActivity::toggleFavorite() {
+    FavoriteManager::get()->toggle(focusedItem());
+    updateFavorites();
+}
+
+void VodDetailActivity::updateFavorites() {
+    const auto* favorites = FavoriteManager::get();
+    favoriteLabel->setText(favorites->isFavorite(item.url) ? "tsvitch/xtream/details/remove_favorite"_i18n
+                                                           : "tsvitch/xtream/details/add_favorite"_i18n);
+    if (!isSeries()) return;
+    for (auto* row : episodeGrid->getGridItems())
+        if (auto* cell = dynamic_cast<EpisodeCell*>(row))
+            cell->setFavoriteIcon(favorites->isFavorite(cell->getChannel().url));
+}

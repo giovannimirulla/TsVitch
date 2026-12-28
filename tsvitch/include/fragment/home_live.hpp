@@ -9,13 +9,28 @@
 #include "core/playlist_parser.hpp"
 #include "utils/activity_helper.hpp"
 #include "view/auto_tab_frame.hpp"
+#include "view/recycling_grid.hpp"
 
-class RecyclingGrid;
 class CustomButton;
 class LivePreview;
 
+// Row of a list of categories or seasons
+class GroupCell : public RecyclingGridItem {
+public:
+    GroupCell();
+
+    void setData(const std::string& name, const std::string& channelCount, bool selected);
+    void setSelected(bool selected);
+
+    void prepareForReuse() override;
+
+private:
+    BRLS_BIND(brls::Label, title, "title");
+    BRLS_BIND(brls::Label, count, "count");
+};
+
 // Main tab. With a M3U playlist it shows its channels; with an Xtream account it starts from three
-// cards (Live TV / Movies / Series), and a series opens the list of its episodes.
+// cards (Live TV / Movies / Series).
 class HomeLive : public AttachedView {
 public:
     HomeLive();
@@ -27,14 +42,13 @@ public:
     static View* create();
 
 private:
-    enum class Page { HUB, CHANNELS, EPISODES };
+    enum class Page { HUB, CHANNELS };
 
     void onSourceChanged();
     void setChannelActions(bool available);
     void showHub();
     void showChannels(int contentType);
     void load(bool forceRefresh);
-    void openSeries(const tsvitch::LiveM3u8& series, bool forceRefresh);
     void showError(const std::string& message);
 
     // Starts a request: results of the previous ones are ignored from now on
@@ -74,6 +88,8 @@ private:
     void goBack();
     void confirmExit();
     void toggleFavorite();
+    // Shows again which items are favorites, after they changed outside of this page
+    void updateFavorites();
     void updateLabels();
 
     Page page       = Page::CHANNELS;
@@ -86,8 +102,6 @@ private:
     std::map<int, tsvitch::LiveM3u8ListResult> channels;  // by content type
     std::map<int, size_t> selectedGroup;
     long long loadedAt = 0;
-    tsvitch::LiveM3u8 series;  // the one shown in the episodes page
-    tsvitch::LiveM3u8ListResult episodes;
     tsvitch::LiveM3u8ListResult previewList;  // the channels that the fullscreen player can move to
     size_t previewIndex = 0;
     bool listOpen       = false;              // the channels are shown instead of the categories

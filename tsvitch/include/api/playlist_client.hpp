@@ -22,7 +22,12 @@ void fetchPlaylist(int contentType, bool forceRefresh, std::function<void(Playli
 
 void fetchCategories(int contentType, std::function<void(std::vector<std::string>)> callback, FetchError error);
 
-void fetchEpisodes(const LiveM3u8& series, std::function<void(SeasonList)> callback, FetchError error);
+// Whether there is something to show about a movie or a series before playing it
+bool hasDetails(const LiveM3u8& item);
+
+void fetchMovie(const LiveM3u8& movie, std::function<void(VodDetails)> callback, FetchError error);
+
+void fetchSeries(const LiveM3u8& series, std::function<void(SeriesDetails)> callback, FetchError error);
 
 // Checks the configured source; the message tells the result in both cases
 void testSource(std::function<void(bool ok, const std::string& message)> callback);

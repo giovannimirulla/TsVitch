@@ -273,8 +273,15 @@
       "h12": "12 giờ",
       "h24": "24 giờ"
     },
+    "details": {
+      "play": "Phát",
+      "add_favorite": "Thêm vào yêu thích",
+      "remove_favorite": "Xóa khỏi yêu thích",
+      "director": "Đạo diễn",
+      "cast": "Diễn viên",
+      "episode": "Tập"
+    },
     "series": {
-      "loading": "Đang tải các tập phim…",
       "load_error": "Không thể tải các tập phim. Hãy kiểm tra kết nối và thử lại.",
       "empty": "Phim bộ này chưa có tập nào.",
       "season": "Mùa"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kênh",
       "movies": "phim lẻ",
-      "series": "phim bộ",
-      "episodes": "tập phim"
+      "series": "phim bộ"
     }
   },
   "support": {

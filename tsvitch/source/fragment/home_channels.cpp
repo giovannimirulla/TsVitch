@@ -1,8 +1,10 @@
 #include "fragment/home_channels.hpp"
 
+#include <algorithm>
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
 
+#include "api/playlist_client.hpp"
 #include "core/FavoriteManager.hpp"
 #include "core/HistoryManager.hpp"
 #include "utils/activity_helper.hpp"
@@ -36,11 +38,31 @@ void HomeChannels::refresh() {
     }
     recyclingGrid->setDataSource(
         new ChannelDataSource(channels, [this](const tsvitch::LiveM3u8ListResult& list, size_t index) {
+            if (tsvitch::hasDetails(list[index])) {
+                const std::string url = list[index].url;
+                Intent::openDetails(list[index], [this, url, index]() { this->returnTo(url, index); });
+                return;
+            }
             // Adult content is not added to the history
             if (!ProgramConfig::instance().isAdultCategory(list[index].groupTitle))
                 HistoryManager::get()->add(list[index]);
             Intent::openLive(list, index, [this]() { this->refresh(); });
         }));
+}
+
+void HomeChannels::returnTo(const std::string& url, size_t index) {
+    const auto& channels = getChannels();
+    const auto it        = std::find_if(channels.begin(), channels.end(),
+                                        [&url](const tsvitch::LiveM3u8& channel) { return channel.url == url; });
+    if (it != channels.end())
+        index = it - channels.begin();
+    else if (!channels.empty())
+        index = std::min(index, channels.size() - 1);
+    // The cards are reused for other items: the focus would move with them
+    brls::Application::giveFocus(this->getTabBar());
+    recyclingGrid->setDefaultCellFocus(channels.empty() ? 0 : index);
+    refresh();
+    if (!channels.empty()) brls::Application::giveFocus(recyclingGrid);
 }
 
 void HomeChannels::toggleFavorite() {

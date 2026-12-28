@@ -273,8 +273,15 @@
       "h12": "12 uur",
       "h24": "24 uur"
     },
+    "details": {
+      "play": "Speel",
+      "add_favorite": "Voeg by gunstelinge",
+      "remove_favorite": "Verwyder uit gunstelinge",
+      "director": "Regie",
+      "cast": "Rolverdeling",
+      "episode": "Episode"
+    },
     "series": {
-      "loading": "Laai tans episodes…",
       "load_error": "Kon nie die episodes laai nie. Gaan jou verbinding na en probeer weer.",
       "empty": "Hierdie reeks het geen beskikbare episodes nie.",
       "season": "Seisoen"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanale",
       "movies": "flieks",
-      "series": "reekse",
-      "episodes": "episodes"
+      "series": "reekse"
     }
   },
   "support": {

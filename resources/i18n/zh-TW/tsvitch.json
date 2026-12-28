@@ -273,8 +273,15 @@
       "h12": "12 小時",
       "h24": "24 小時"
     },
+    "details": {
+      "play": "播放",
+      "add_favorite": "加入收藏",
+      "remove_favorite": "取消收藏",
+      "director": "導演",
+      "cast": "演員",
+      "episode": "集"
+    },
     "series": {
-      "loading": "正在載入單集…",
       "load_error": "無法載入單集，請檢查連線後再試一次。",
       "empty": "此影集目前沒有可觀看的單集。",
       "season": "季"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "頻道",
       "movies": "電影",
-      "series": "影集",
-      "episodes": "單集"
+      "series": "影集"
     }
   },
   "support": {

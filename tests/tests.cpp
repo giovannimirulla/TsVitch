@@ -119,33 +119,103 @@ static void testTrim() {
     EQUAL(trim(""), "");
 }
 
-static void testEpisodes() {
-    XtreamAccount account{"http://h", "u", "p"};
-    LiveM3u8 series;
-    series.logo = "logo";
-    SeasonList seasons;
-    EQUAL(parseXtreamEpisodes(R"({"info":{"cover":""},"seasons":[{"season_number":3}],"episodes":{
-        "10":[{"id":"5","title":"Ten","season":10,"container_extension":"mp4"}],
-        "2":[{"id":6,"episode_num":1,"title":""},{"title":"no id"}], "3":[]}})",
-                              account, series, "Season", seasons),
+static void testMovieDetails() {
+    VodDetails movie;
+    EQUAL(parseXtreamMovie(R"({"info":{"movie_image":"http://i/1.jpg","genre":"Terror / Crime","plot":" Two\n lines ",
+        "cast":"A, B","director":"C","rating":"8.378","releasedate":"2024-07-10","duration":"01:41:00","duration_secs":6060},
+        "movie_data":{"stream_id":1}})",
+                           movie),
           true);
-    EQUAL(seasons.size(), 2u);
-    if (seasons.size() == 2) {
-        EQUAL(seasons[0].first, "Season 2");
-        EQUAL(seasons[0].second.size(), 1u);
-        EQUAL(seasons[0].second[0].title, "Season 2 - 1");
-        EQUAL(seasons[0].second[0].logo, "logo");
-        EQUAL(seasons[0].second[0].url, "http://h/series/u/p/6.mkv");
-        EQUAL(seasons[1].first, "Season 10");
-        EQUAL(seasons[1].second[0].url, "http://h/series/u/p/5.mp4");
+    EQUAL(movie.cover, "http://i/1.jpg");
+    EQUAL(movie.genre, "Terror / Crime");
+    EQUAL(movie.plot, "Two lines");
+    EQUAL(movie.cast, "A, B");
+    EQUAL(movie.director, "C");
+    EQUAL(movie.rating, "8.4");
+    EQUAL(movie.year, "2024");
+    EQUAL(movie.duration, "01:41:00");
+
+    // Other names of the same fields, and values that mean nothing
+    movie = {};
+    EQUAL(parseXtreamMovie(R"({"info":{"cover_big":"b","description":"d","actors":"a","rating":0,"release_date":"",
+        "year":1999,"duration":"00:00:00","duration_secs":5025}})",
+                           movie),
+          true);
+    EQUAL(movie.cover, "b");
+    EQUAL(movie.plot, "d");
+    EQUAL(movie.cast, "a");
+    EQUAL(movie.rating, "");
+    EQUAL(movie.year, "1999");
+    EQUAL(movie.duration, "01:23:45");
+
+    movie = {};
+    EQUAL(parseXtreamMovie(R"({"info":{"rating":"N/A","releasedate":"soon","duration":"","duration_secs":0}})", movie), true);
+    EQUAL(movie.rating, "");
+    EQUAL(movie.year, "");
+    EQUAL(movie.duration, "");
+
+    // A movie without details has an empty list in place of the object
+    EQUAL(parseXtreamMovie(R"({"info":[],"movie_data":{}})", movie), true);
+    EQUAL(movie.plot, "");
+    EQUAL(parseXtreamMovie("<html>", movie), false);
+    EQUAL(parseXtreamMovie("[]", movie), false);
+}
+
+static void testIsXtreamMovie() {
+    XtreamAccount account{"http://h", "u", "p"};
+    LiveM3u8 movie;
+    movie.id  = "7";
+    movie.url = "http://h/movie/u/p/7.mkv";
+    EQUAL(isXtreamMovie(movie, account), true);
+    EQUAL(isXtreamMovie(movie, {"http://other", "u", "p"}), false);
+    EQUAL(isXtreamMovie(movie, {}), false);
+    movie.url = "http://h/movie/u/p/71.mkv";
+    EQUAL(isXtreamMovie(movie, account), false);
+    movie.url = "file:///downloads/7.mkv";
+    EQUAL(isXtreamMovie(movie, account), false);
+    movie.id  = "";
+    movie.url = "http://h/movie/u/p/.mkv";
+    EQUAL(isXtreamMovie(movie, account), false);
+}
+
+static void testSeriesDetails() {
+    XtreamAccount account{"http://h", "u", "p"};
+    LiveM3u8 item;
+    item.logo = "logo";
+    SeriesDetails series;
+    EQUAL(parseXtreamSeries(R"({"info":{"cover":"","plot":"About","releaseDate":"2005-03-27","rating":"8"},
+        "seasons":[{"season_number":3}],"episodes":{
+        "10":[{"id":"5","title":"Ten","season":10,"container_extension":"mp4",
+               "info":{"movie_image":"http://i/5.jpg","duration":"00:43:00"}}],
+        "2":[{"id":6,"episode_num":1,"title":"","info":[]},{"title":"no id"}], "3":[]}})",
+                            account, item, "Season", series),
+          true);
+    EQUAL(series.about.plot, "About");
+    EQUAL(series.about.year, "2005");
+    EQUAL(series.about.rating, "8.0");
+    EQUAL(series.seasons.size(), 2u);
+    if (series.seasons.size() == 2) {
+        const auto& second = series.seasons[0].second;
+        const auto& tenth  = series.seasons[1].second;
+        EQUAL(series.seasons[0].first, "Season 2");
+        EQUAL(second.size(), 1u);
+        EQUAL(second[0].title, "Season 2 - 1");
+        EQUAL(second[0].logo, "logo");
+        EQUAL(second[0].url, "http://h/series/u/p/6.mkv");
+        EQUAL(series.seasons[1].first, "Season 10");
+        EQUAL(tenth[0].url, "http://h/series/u/p/5.mp4");
+        EQUAL(tenth[0].logo, "http://i/5.jpg");
     }
-    seasons.clear();
-    EQUAL(parseXtreamEpisodes(R"({"episodes":[[{"id":"1"}],[{"id":"2"}]]})", account, series, "S", seasons), true);
-    EQUAL(seasons.size(), 2u);
-    seasons.clear();
-    EQUAL(parseXtreamEpisodes(R"({"episodes":null})", account, series, "S", seasons), true);
-    EQUAL(parseXtreamEpisodes("[]", account, series, "S", seasons), false);
-    EQUAL(seasons.size(), 0u);
+    EQUAL(series.durations["5"], "00:43:00");
+    EQUAL(series.durations.count("6"), 0u);
+
+    series = {};
+    EQUAL(parseXtreamSeries(R"({"episodes":[[{"id":"1"}],[{"id":"2"}]]})", account, item, "S", series), true);
+    EQUAL(series.seasons.size(), 2u);
+    series = {};
+    EQUAL(parseXtreamSeries(R"({"episodes":null})", account, item, "S", series), true);
+    EQUAL(parseXtreamSeries("[]", account, item, "S", series), false);
+    EQUAL(series.seasons.size(), 0u);
 }
 
 static void testRedact() {
@@ -304,7 +374,9 @@ int main() {
     testM3u();
     testXtream();
     testTrim();
-    testEpisodes();
+    testMovieDetails();
+    testIsXtreamMovie();
+    testSeriesDetails();
     testRedact();
     testEpg();
     testUpcomingProgrammes();

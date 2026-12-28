@@ -55,9 +55,33 @@ bool parseXtreamItems(const std::string& body, int contentType, const XtreamAcco
 // Episodes grouped by season, in broadcast order: (season label, episodes)
 typedef std::vector<std::pair<std::string, LiveM3u8ListResult>> SeasonList;
 
+// What is known about a movie or a series, ready to be shown. Every field may be empty.
+struct VodDetails {
+    std::string cover;
+    std::string year;
+    std::string genre;
+    std::string duration;
+    std::string rating;
+    std::string plot;
+    std::string director;
+    std::string cast;
+};
+
+struct SeriesDetails {
+    VodDetails about;
+    SeasonList seasons;
+    std::map<std::string, std::string> durations;  // of the episodes that have one, by id
+};
+
+// Whether the url is the one that the account gives to this movie: only then the server can tell more about it
+bool isXtreamMovie(const LiveM3u8& item, const XtreamAccount& account);
+
+// Parses get_vod_info. Returns false on malformed input.
+bool parseXtreamMovie(const std::string& body, VodDetails& out);
+
 // Parses get_series_info. seasonWord is the localized "Season" used for the labels.
 // Returns false on malformed input.
-bool parseXtreamEpisodes(const std::string& body, const XtreamAccount& account, const LiveM3u8& series,
-                         const std::string& seasonWord, SeasonList& out);
+bool parseXtreamSeries(const std::string& body, const XtreamAccount& account, const LiveM3u8& series,
+                       const std::string& seasonWord, SeriesDetails& out);
 
 }  // namespace tsvitch

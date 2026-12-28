@@ -273,8 +273,15 @@
       "h12": "12 saat",
       "h24": "24 saat"
     },
+    "details": {
+      "play": "Oynat",
+      "add_favorite": "Favorilere ekle",
+      "remove_favorite": "Favorilerden çıkar",
+      "director": "Yönetmen",
+      "cast": "Oyuncular",
+      "episode": "Bölüm"
+    },
     "series": {
-      "loading": "Bölümler yükleniyor…",
       "load_error": "Bölümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
       "empty": "Bu dizinin mevcut bölümü yok.",
       "season": "Sezon"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "Kanal",
       "movies": "Film",
-      "series": "Dizi",
-      "episodes": "Bölüm"
+      "series": "Dizi"
     }
   },
   "support": {

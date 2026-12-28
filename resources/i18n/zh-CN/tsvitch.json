@@ -273,8 +273,15 @@
       "h12": "12 小时",
       "h24": "24 小时"
     },
+    "details": {
+      "play": "播放",
+      "add_favorite": "添加到收藏",
+      "remove_favorite": "取消收藏",
+      "director": "导演",
+      "cast": "演员",
+      "episode": "集"
+    },
     "series": {
-      "loading": "正在加载单集…",
       "load_error": "无法加载单集，请检查网络连接后重试。",
       "empty": "该剧集暂无可用单集。",
       "season": "季"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "频道",
       "movies": "电影",
-      "series": "剧集",
-      "episodes": "单集"
+      "series": "剧集"
     }
   },
   "support": {

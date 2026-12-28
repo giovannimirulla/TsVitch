@@ -273,8 +273,15 @@
       "h12": "12 timer",
       "h24": "24 timer"
     },
+    "details": {
+      "play": "Spill av",
+      "add_favorite": "Legg til i favoritter",
+      "remove_favorite": "Fjern fra favoritter",
+      "director": "Regi",
+      "cast": "Rollebesetning",
+      "episode": "Episode"
+    },
     "series": {
-      "loading": "Laster inn episoder…",
       "load_error": "Kunne ikke laste inn episodene. Sjekk tilkoblingen og prøv igjen.",
       "empty": "Denne serien har ingen tilgjengelige episoder.",
       "season": "Sesong"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanaler",
       "movies": "filmer",
-      "series": "serier",
-      "episodes": "episoder"
+      "series": "serier"
     }
   },
   "support": {

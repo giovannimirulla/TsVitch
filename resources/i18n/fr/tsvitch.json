@@ -273,8 +273,15 @@
       "h12": "12 heures",
       "h24": "24 heures"
     },
+    "details": {
+      "play": "Lire",
+      "add_favorite": "Ajouter aux favoris",
+      "remove_favorite": "Retirer des favoris",
+      "director": "Réalisation",
+      "cast": "Distribution",
+      "episode": "Épisode"
+    },
     "series": {
-      "loading": "Chargement des épisodes…",
       "load_error": "Impossible de charger les épisodes. Vérifiez votre connexion et réessayez.",
       "empty": "Aucun épisode disponible pour cette série.",
       "season": "Saison"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "chaînes",
       "movies": "films",
-      "series": "séries",
-      "episodes": "épisodes"
+      "series": "séries"
     }
   },
   "support": {

@@ -273,8 +273,15 @@
       "h12": "12 hores",
       "h24": "24 hores"
     },
+    "details": {
+      "play": "Reprodueix",
+      "add_favorite": "Afegeix a preferits",
+      "remove_favorite": "Treu de preferits",
+      "director": "Direcció",
+      "cast": "Repartiment",
+      "episode": "Episodi"
+    },
     "series": {
-      "loading": "S'estan carregant els episodis…",
       "load_error": "No s'han pogut carregar els episodis. Comprova la connexió i torna-ho a provar.",
       "empty": "Aquesta sèrie no té episodis disponibles.",
       "season": "Temporada"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "canals",
       "movies": "pel·lícules",
-      "series": "sèries",
-      "episodes": "episodis"
+      "series": "sèries"
     }
   },
   "support": {

@@ -273,8 +273,15 @@
       "h12": "12 hodin",
       "h24": "24 hodin"
     },
+    "details": {
+      "play": "Přehrát",
+      "add_favorite": "Přidat do oblíbených",
+      "remove_favorite": "Odebrat z oblíbených",
+      "director": "Režie",
+      "cast": "Obsazení",
+      "episode": "Epizoda"
+    },
     "series": {
-      "loading": "Načítání dílů…",
       "load_error": "Díly se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
       "empty": "Tento seriál nemá žádné dostupné díly.",
       "season": "Série"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanály",
       "movies": "filmy",
-      "series": "seriály",
-      "episodes": "díly"
+      "series": "seriály"
     }
   },
   "support": {

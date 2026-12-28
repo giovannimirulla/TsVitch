@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <functional>
+#include <initializer_list>
 #include <string_view>
 
 namespace tsvitch {
@@ -286,14 +288,77 @@ static std::string scalar(const nlohmann::json& object, const char* key) {
     return value.is_number() ? value.dump() : "";
 }
 
-bool parseXtreamEpisodes(const std::string& body, const XtreamAccount& account, const LiveM3u8& series,
-                         const std::string& seasonWord, SeasonList& out) {
-    auto data = nlohmann::json::parse(body, nullptr, false);
+// The first of the keys that has a value: the names change from one panel to another
+static std::string firstScalar(const nlohmann::json& object, std::initializer_list<const char*> keys) {
+    for (const char* key : keys) {
+        std::string value = sanitizeText(scalar(object, key));
+        if (!value.empty()) return value;
+    }
+    return "";
+}
+
+static std::string readYear(const nlohmann::json& info) {
+    const std::string date = firstScalar(info, {"releasedate", "releaseDate", "release_date", "year"});
+    const std::string year = date.substr(0, 4);
+    const bool valid       = year.size() == 4 && year.find_first_not_of("0123456789") == std::string::npos;
+    return valid && year != "0000" ? year : "";
+}
+
+// With one decimal; no rating is sent as zero
+static std::string readRating(const nlohmann::json& info) {
+    const double rating = std::atof(scalar(info, "rating").c_str());
+    if (!(rating > 0 && rating <= 10)) return "";
+    char text[8];
+    std::snprintf(text, sizeof(text), "%.1f", rating);
+    return text;
+}
+
+static std::string readDuration(const nlohmann::json& info) {
+    const std::string duration = firstScalar(info, {"duration"});
+    if (duration.find_first_of("123456789") != std::string::npos) return duration;
+    const int seconds = std::atoi(scalar(info, "duration_secs").c_str());
+    if (seconds <= 0) return "";
+    char text[32];
+    std::snprintf(text, sizeof(text), "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+    return text;
+}
+
+static VodDetails readDetails(const nlohmann::json& data) {
+    if (!data.contains("info")) return {};
+    const auto& info = data["info"];
+    VodDetails details;
+    details.cover    = firstScalar(info, {"movie_image", "cover_big", "cover"});
+    details.year     = readYear(info);
+    details.genre    = firstScalar(info, {"genre"});
+    details.duration = readDuration(info);
+    details.rating   = readRating(info);
+    details.plot     = firstScalar(info, {"plot", "description"});
+    details.director = firstScalar(info, {"director"});
+    details.cast     = firstScalar(info, {"cast", "actors"});
+    return details;
+}
+
+bool isXtreamMovie(const LiveM3u8& item, const XtreamAccount& account) {
+    if (item.id.empty() || !account.isComplete()) return false;
+    const std::string start = account.streamUrl("movie", item.id, "");  // ends with the dot of the extension
+    return item.url.rfind(start, 0) == 0;
+}
+
+bool parseXtreamMovie(const std::string& body, VodDetails& out) {
+    const auto data = nlohmann::json::parse(body, nullptr, false);
     if (!data.is_object()) return false;
+    out = readDetails(data);
+    return true;
+}
+
+bool parseXtreamSeries(const std::string& body, const XtreamAccount& account, const LiveM3u8& series,
+                       const std::string& seasonWord, SeriesDetails& out) {
+    const auto data = nlohmann::json::parse(body, nullptr, false);
+    if (!data.is_object()) return false;
+    out.about = readDetails(data);
     if (!data.contains("episodes")) return true;
 
-    std::string cover = data.contains("info") ? scalar(data["info"], "cover") : "";
-    if (cover.empty()) cover = series.logo;
+    const std::string cover = out.about.cover.empty() ? series.logo : out.about.cover;
 
     // Either {"1": [episodes], ...} or [[episodes], ...]
     std::map<int, LiveM3u8ListResult> seasons;
@@ -314,6 +379,11 @@ bool parseXtreamEpisodes(const std::string& body, const XtreamAccount& account, 
             item.title      = sanitizeText(scalar(episode, "title"));
             if (item.title.empty()) item.title = item.groupTitle + " - " + item.chno;
             item.logo = cover;
+            if (episode.contains("info")) {
+                const auto details = readDetails(episode);
+                if (!details.cover.empty()) item.logo = details.cover;
+                if (!details.duration.empty()) out.durations[item.id] = details.duration;
+            }
             item.type = CONTENT_SERIES;
             item.url  = scalar(episode, "direct_source");
             if (item.url.find("://") == std::string::npos) {
@@ -325,7 +395,7 @@ bool parseXtreamEpisodes(const std::string& body, const XtreamAccount& account, 
     }
     for (auto& season : seasons) {
         const std::string label = season.second.front().groupTitle;
-        out.emplace_back(label, std::move(season.second));
+        out.seasons.emplace_back(label, std::move(season.second));
     }
     return true;
 }

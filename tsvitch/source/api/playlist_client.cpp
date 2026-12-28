@@ -13,6 +13,7 @@
 #include "api/tsvitch/util/http.hpp"
 #include "core/channel_cache.hpp"
 #include "utils/config_helper.hpp"
+#include "utils/stream_helper.hpp"
 
 using namespace brls::literals;
 
@@ -154,17 +155,35 @@ void fetchCategories(int contentType, std::function<void(std::vector<std::string
         std::move(error));
 }
 
-void fetchEpisodes(const LiveM3u8& series, std::function<void(SeasonList)> callback, FetchError error) {
+bool hasDetails(const LiveM3u8& item) {
+    return isXtreamSeriesPlaceholder(item.url) || (isXtreamMode() && isXtreamMovie(item, currentXtreamAccount()));
+}
+
+void fetchMovie(const LiveM3u8& movie, std::function<void(VodDetails)> callback, FetchError error) {
+    const auto account = currentXtreamAccount();
+    background(
+        [=]() {
+            requireAccount(account);
+            const auto response = get(account.apiUrl("get_vod_info&vod_id=" + urlEncode(movie.id)));
+            VodDetails details;
+            if (response.status_code != HTTP_OK || !parseXtreamMovie(response.text, details))
+                throw std::runtime_error(describe(response));
+            brls::sync([callback, details]() { callback(details); });
+        },
+        std::move(error));
+}
+
+void fetchSeries(const LiveM3u8& series, std::function<void(SeriesDetails)> callback, FetchError error) {
     const auto account = currentXtreamAccount();
     const auto season  = "tsvitch/xtream/series/season"_i18n;
     background(
         [=]() {
             requireAccount(account);
             auto response = get(account.apiUrl("get_series_info&series_id=" + urlEncode(series.id)));
-            SeasonList seasons;
-            if (response.status_code != 200 || !parseXtreamEpisodes(response.text, account, series, season, seasons))
+            SeriesDetails details;
+            if (response.status_code != HTTP_OK || !parseXtreamSeries(response.text, account, series, season, details))
                 throw std::runtime_error("tsvitch/xtream/series/load_error"_i18n);
-            brls::sync([callback, seasons]() { callback(seasons); });
+            brls::sync([callback, details]() { callback(details); });
         },
         std::move(error));
 }

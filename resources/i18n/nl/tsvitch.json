@@ -273,8 +273,15 @@
       "h12": "12 uur",
       "h24": "24 uur"
     },
+    "details": {
+      "play": "Afspelen",
+      "add_favorite": "Toevoegen aan favorieten",
+      "remove_favorite": "Verwijderen uit favorieten",
+      "director": "Regie",
+      "cast": "Cast",
+      "episode": "Aflevering"
+    },
     "series": {
-      "loading": "Afleveringen laden…",
       "load_error": "Kan de afleveringen niet laden. Controleer je verbinding en probeer het opnieuw.",
       "empty": "Er zijn geen afleveringen beschikbaar voor deze serie.",
       "season": "Seizoen"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "zenders",
       "movies": "films",
-      "series": "series",
-      "episodes": "afleveringen"
+      "series": "series"
     }
   },
   "support": {

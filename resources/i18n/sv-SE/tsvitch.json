@@ -273,8 +273,15 @@
       "h12": "12 timmar",
       "h24": "24 timmar"
     },
+    "details": {
+      "play": "Spela",
+      "add_favorite": "Lägg till i favoriter",
+      "remove_favorite": "Ta bort från favoriter",
+      "director": "Regi",
+      "cast": "Medverkande",
+      "episode": "Avsnitt"
+    },
     "series": {
-      "loading": "Läser in avsnitt…",
       "load_error": "Det gick inte att läsa in avsnitten. Kontrollera anslutningen och försök igen.",
       "empty": "Serien har inga tillgängliga avsnitt.",
       "season": "Säsong"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanaler",
       "movies": "filmer",
-      "series": "serier",
-      "episodes": "avsnitt"
+      "series": "serier"
     }
   },
   "support": {

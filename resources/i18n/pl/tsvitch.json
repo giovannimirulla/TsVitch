@@ -273,8 +273,15 @@
       "h12": "12 godzin",
       "h24": "24 godziny"
     },
+    "details": {
+      "play": "Odtwórz",
+      "add_favorite": "Dodaj do ulubionych",
+      "remove_favorite": "Usuń z ulubionych",
+      "director": "Reżyseria",
+      "cast": "Obsada",
+      "episode": "Odcinek"
+    },
     "series": {
-      "loading": "Wczytywanie odcinków…",
       "load_error": "Nie udało się wczytać odcinków. Sprawdź połączenie i spróbuj ponownie.",
       "empty": "Ten serial nie ma dostępnych odcinków.",
       "season": "Sezon"
@@ -285,8 +292,7 @@
     "noun": {
       "live": "kanałów",
       "movies": "filmów",
-      "series": "seriali",
-      "episodes": "odcinków"
+      "series": "seriali"
     }
   },
   "support": {
