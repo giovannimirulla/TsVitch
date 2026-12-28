@@ -375,6 +375,12 @@ build_ffmpeg_from_source() {
         switch-libass switch-libfribidi switch-freetype switch-harfbuzz \
         switch-mbedtls switch-dav1d || { echo "❌ Failed to install ffmpeg build dependencies"; return 1; }
 
+    # makepkg needs fakeroot (and the base build tools); not all present in the devkitPro image
+    if ! command -v fakeroot >/dev/null 2>&1; then
+        pacman -Sy --needed --noconfirm fakeroot make patch gzip || {
+            echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+    fi
+
     ( cd "$dir" && rm -f ./*.pkg.tar.* )
 
     # makepkg refuses to run as root, so build as an unprivileged user when we are root (CI docker).
