@@ -249,6 +249,7 @@
       "dialog": "Channels",
       "default": "Channel: Explore",
       "empty": "No channels found. Check the playlist or the account in Settings.",
+      "all": "All",
       "no_group": "Uncategorized",
       "not_found": "No results"
     },
@@ -493,8 +494,15 @@
       "end": "No more comments.",
       "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
     },
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "position": "{} of {}",
     "guide": {
-      "next": "Next:"
+      "open": "Guide",
+      "now": "Now",
+      "empty": "No programme information for this channel.",
+      "next": "Next"
     }
   },
   "dialog": {
@@ -563,8 +571,7 @@
     "noun": {
       "live": "channels",
       "movies": "movies",
-      "series": "series",
-      "episodes": "episodes"
+      "series": "series"
     },
     "cache": {
       "ttl": "Cache validity (Xtream)",
@@ -574,9 +581,16 @@
       "h12": "12 hours",
       "h24": "24 hours"
     },
+    "details": {
+      "play": "Play",
+      "add_favorite": "Add to favorites",
+      "remove_favorite": "Remove from favorites",
+      "director": "Director",
+      "cast": "Cast",
+      "episode": "Episode"
+    },
     "series": {
       "not_configured": "Set up your Xtream account in Settings to open this series.",
-      "loading": "Loading episodes…",
       "load_error": "Could not load the episodes. Check your connection and try again.",
       "empty": "This series has no episodes available.",
       "season": "Season"
