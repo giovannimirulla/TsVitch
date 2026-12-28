@@ -155,8 +155,11 @@ void VodDetailActivity::setupButtons() {
     // The focused button is filled with the main colour
     auto setup = [](CustomButton* button, const std::string& icon, const std::string& focusedIcon,
                     std::function<void()> action) {
-        auto* image = dynamic_cast<SVGImage*>(button->getChildren()[0]);
-        auto* label = dynamic_cast<brls::Label*>(button->getChildren()[1]);
+        if (!button) return;
+        const auto& children = button->getChildren();
+        auto* image = children.size() > 0 ? dynamic_cast<SVGImage*>(children[0]) : nullptr;
+        auto* label = children.size() > 1 ? dynamic_cast<brls::Label*>(children[1]) : nullptr;
+        if (!image || !label) return;
         button->getFocusEvent()->subscribe([=](bool focused) {
             auto theme = brls::Application::getTheme();
             button->setBackgroundColor(theme[focused ? "color/tsvitch" : "color/grey_1"]);

@@ -259,6 +259,10 @@ static long long xtreamEpgPausedUntil = 0;
 
 void setGuide(const Playlist& playlist) {
     if (playlist.epgUrl == guide->url && !guide->url.empty()) return;
+    // A new playlist (or a different Xtream account) invalidates the per-channel EPG cache,
+    // which is keyed by stream url; also keeps it from growing for a whole session.
+    xtreamEpgs.clear();
+    xtreamEpgPausedUntil = 0;
     guide      = std::make_shared<Guide>();
     guide->url = playlist.epgUrl;
     if (guide->url.empty()) return;

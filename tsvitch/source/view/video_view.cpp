@@ -951,12 +951,13 @@ void VideoView::showNowNext() {
         return !isLiveMode || programme.title.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE;
     };
     nowBox->setVisibility(visibility(guide.now));
-    nowTitle->setText(guide.now.title);
-    nowTime->setText(tsvitch::formatPeriod(guide.now));
-    nowProgress->setWidth(PROGRAMME_BAR_WIDTH * tsvitch::programmeProgress(guide.now, tsvitch::unix_time()));
+    if (nowTitle) nowTitle->setText(guide.now.title);
+    if (nowTime) nowTime->setText(tsvitch::formatPeriod(guide.now));
+    if (nowProgress)
+        nowProgress->setWidth(PROGRAMME_BAR_WIDTH * tsvitch::programmeProgress(guide.now, tsvitch::unix_time()));
     nextBox->setVisibility(visibility(guide.next));
-    nextTitle->setText(guide.next.title);
-    nextTime->setText(tsvitch::formatClock(guide.next.start));
+    if (nextTitle) nextTitle->setText(guide.next.title);
+    if (nextTime) nextTime->setText(tsvitch::formatClock(guide.next.start));
 }
 
 void VideoView::setDetails(const std::string& picture, const std::string& text) {
@@ -1057,8 +1058,9 @@ void VideoView::setupControl(Control& control, const std::string& id, const std:
                              std::function<void()> action) {
     control.view = dynamic_cast<CustomButton*>(this->getView(id));
     if (!control.view) return;
-    control.image = dynamic_cast<SVGImage*>(control.view->getChildren()[0]);
-    control.label = dynamic_cast<brls::Label*>(control.view->getChildren()[1]);
+    const auto& children = control.view->getChildren();
+    control.image = children.size() > 0 ? dynamic_cast<SVGImage*>(children[0]) : nullptr;
+    control.label = children.size() > 1 ? dynamic_cast<brls::Label*>(children[1]) : nullptr;
     control.icon        = icon;
     control.focusedIcon = icon + "-activate";
     control.view->getFocusEvent()->subscribe([&control](bool focused) {
@@ -1076,8 +1078,9 @@ void VideoView::paintControl(const Control& control) {
     if (!control.view) return;
     auto theme = brls::Application::getTheme();
     control.view->setBackgroundColor(theme[control.focused ? "color/tsvitch" : "color/grey_1"]);
-    control.label->setTextColor(theme[control.focused ? "color/on_tsvitch" : "brls/text"]);
-    control.image->setImageFromSVGRes("svg/" + (control.focused ? control.focusedIcon : control.icon) + ".svg");
+    if (control.label) control.label->setTextColor(theme[control.focused ? "color/on_tsvitch" : "brls/text"]);
+    if (control.image)
+        control.image->setImageFromSVGRes("svg/" + (control.focused ? control.focusedIcon : control.icon) + ".svg");
 }
 
 void VideoView::refreshControls() {
@@ -1195,10 +1198,14 @@ brls::View* VideoView::getFullscreenIcon() { return btnFullscreenIcon; }
 
 void VideoView::setFavoriteIcon(bool fs) {
     if (favoriteControl.view) {
-        isFavorite           = fs;
-        favoriteControl.icon = fs ? "ico-favorite-on" : "ico-favorites";
-        favoriteControl.label->setText(fs ? "tsvitch/xtream/details/remove_favorite"_i18n
-                                          : "tsvitch/xtream/details/add_favorite"_i18n);
+        isFavorite                  = fs;
+        favoriteControl.icon        = fs ? "ico-favorite-on" : "ico-favorites";
+        // Keep the focused icon in step with the state: no "-activate" variant of the filled
+        // star exists, so reuse the filled star when focused (the focus is shown by the background).
+        favoriteControl.focusedIcon = fs ? "ico-favorite-on" : "ico-favorites-activate";
+        if (favoriteControl.label)
+            favoriteControl.label->setText(fs ? "tsvitch/xtream/details/remove_favorite"_i18n
+                                              : "tsvitch/xtream/details/add_favorite"_i18n);
         paintControl(favoriteControl);
         return;
     }
@@ -1229,7 +1236,8 @@ void VideoView::refreshToggleIcon() {
         const bool resumable      = mpvCore->isPaused() || mpvCore->isStopped();
         toggleControl.icon        = resumable ? "ico-play" : "ico-pause";
         toggleControl.focusedIcon = toggleControl.icon + "-activate";
-        toggleControl.label->setText(resumable ? "tsvitch/player/resume"_i18n : "tsvitch/player/pause"_i18n);
+        if (toggleControl.label)
+            toggleControl.label->setText(resumable ? "tsvitch/player/resume"_i18n : "tsvitch/player/pause"_i18n);
         paintControl(toggleControl);
         return;
     }
