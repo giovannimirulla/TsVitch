@@ -246,6 +246,7 @@
       "dialog": "Canais",
       "default": "Canal: Explorar",
       "empty": "Nenhum canal encontrado. Verifique a playlist ou a conta nas Configurações.",
+      "all": "Todos",
       "no_group": "Sem categoria",
       "not_found": "Nenhum resultado"
     },

@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Geen zenders gevonden. Controleer de afspeellijst of het account in Instellingen.",
+      "all": "Alles",
       "no_group": "Zonder categorie",
       "not_found": "Geen resultaten"
     }

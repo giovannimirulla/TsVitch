@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "No se han encontrado canales. Revisa la lista o la cuenta en Ajustes.",
+      "all": "Todos",
       "no_group": "Sin categoría",
       "not_found": "Sin resultados"
     }

@@ -28,6 +28,9 @@ public:
     void play(const tsvitch::LiveM3u8& channel);
     void stop();
 
+    // No channel was chosen, or it was stopped
+    bool isEmpty() const { return channel.url.empty(); }
+
     // The channel is on air here, or is being opened: it can be expanded
     bool isShowing(const tsvitch::LiveM3u8& channel) const;
 

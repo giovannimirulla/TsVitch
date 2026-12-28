@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Kanavia ei löytynyt. Tarkista soittolista tai tili asetuksista.",
+      "all": "Kaikki",
       "no_group": "Ei luokkaa",
       "not_found": "Ei tuloksia"
     }

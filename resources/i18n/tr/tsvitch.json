@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Kanal bulunamadı. Ayarlar'dan oynatma listesini veya hesabı kontrol edin.",
+      "all": "Tümü",
       "no_group": "Kategorisiz",
       "not_found": "Sonuç yok"
     }

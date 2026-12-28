@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Nebyly nalezeny žádné kanály. Zkontrolujte playlist nebo účet v Nastavení.",
+      "all": "Vše",
       "no_group": "Bez kategorie",
       "not_found": "Žádné výsledky"
     }

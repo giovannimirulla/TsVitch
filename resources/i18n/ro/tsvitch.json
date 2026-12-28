@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Nu s-au găsit canale. Verifică lista de redare sau contul în Setări.",
+      "all": "Toate",
       "no_group": "Fără categorie",
       "not_found": "Niciun rezultat"
     }

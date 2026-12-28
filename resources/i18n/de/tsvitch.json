@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Keine Kanäle gefunden. Prüfe die Playlist oder das Konto in den Einstellungen.",
+      "all": "Alle",
       "no_group": "Ohne Kategorie",
       "not_found": "Keine Ergebnisse"
     }

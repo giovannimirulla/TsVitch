@@ -9,6 +9,7 @@ set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
 add_executable(tsvitch_tests
         tests.cpp
         ${ROOT}/tsvitch/source/core/channel_cache.cpp
+        ${ROOT}/tsvitch/source/core/channel_groups.cpp
         ${ROOT}/tsvitch/source/core/epg_parser.cpp
         ${ROOT}/tsvitch/source/core/playlist_parser.cpp
         ${ROOT}/tsvitch/source/utils/file_helper.cpp)

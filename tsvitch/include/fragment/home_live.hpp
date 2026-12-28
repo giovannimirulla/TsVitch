@@ -5,6 +5,7 @@
 #include <memory>
 #include <set>
 
+#include "core/channel_groups.hpp"
 #include "core/playlist_parser.hpp"
 #include "utils/activity_helper.hpp"
 #include "view/auto_tab_frame.hpp"
@@ -44,7 +45,10 @@ private:
     // Builds the category list and selects one of them
     void showItems();
     void selectGroup(size_t index, bool open = true);
-    void showGroup(const std::string& group);
+    void showGroup(const tsvitch::ChannelGroup& group);
+    std::vector<tsvitch::ChannelGroup> buildGroups(const std::vector<std::string>& categories) const;
+    // The favorites and the locked categories may have changed
+    void updateGroupCounts();
     void showCards(tsvitch::LiveM3u8ListResult channels);
     // Live channels have a layout of their own: one list on the left, first of the categories and then of
     // the channels of the chosen one, and the small player on the right
@@ -56,8 +60,12 @@ private:
     // The first press plays the channel in the preview, the second one expands it
     void previewChannel(const tsvitch::LiveM3u8ListResult& list, size_t index);
     void expandPreview();
-    bool isLocked(const std::string& group) const;
-    void askPin(const std::string& group);
+    // Plays the last channel of the history, unless there is one already or the page is not on screen
+    void resumeLastChannel();
+    bool isOnScreen();
+    bool isLocked(const std::string& category) const;
+    bool isLocked(const tsvitch::ChannelGroup& group) const;
+    void askPin(const tsvitch::ChannelGroup& group);
 
     void search();
     void filter(const std::string& key);
@@ -73,6 +81,7 @@ private:
     bool searching  = false;
     bool loading    = false;
     bool ready      = false;  // actions registered and first load started
+    bool tabShown   = false;
 
     std::map<int, tsvitch::LiveM3u8ListResult> channels;  // by content type
     std::map<int, size_t> selectedGroup;

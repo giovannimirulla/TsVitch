@@ -6,6 +6,7 @@
 #include <iostream>
 
 #include "core/channel_cache.hpp"
+#include "core/channel_groups.hpp"
 #include "core/epg_parser.hpp"
 #include "core/playlist_parser.hpp"
 #include "utils/file_helper.hpp"
@@ -203,6 +204,55 @@ static void testUpcomingProgrammes() {
     EQUAL(upcomingProgrammes({}, 0, 3).size(), 0u);
 }
 
+static LiveM3u8 channelOf(const std::string& group, const std::string& url) {
+    LiveM3u8 channel;
+    channel.groupTitle = group;
+    channel.url        = url;
+    return channel;
+}
+
+static void testChannelGroups() {
+    const LiveM3u8ListResult channels = {channelOf("News", "n1"), channelOf("Adults", "a1"), channelOf("News", "n2"),
+                                         channelOf("", "x1")};
+    // Saved with an old category, and with a channel that is not in the playlist any more
+    const LiveM3u8ListResult favorites = {channelOf("Old", "n2"), channelOf("News", "gone"), channelOf("Adults", "a1")};
+    const auto locked                  = [](const std::string& category) { return category == "Adults"; };
+    const auto unlocked                = [](const std::string&) { return false; };
+
+    auto groups = liveGroups(channels, {"Adults", "News", ""}, favorites, locked);
+    EQUAL(groups.size(), 5u);
+    EQUAL(groups[0].kind == GroupKind::ALL, true);
+    EQUAL(groups[0].count, 3u);
+    EQUAL(groups[1].kind == GroupKind::FAVORITES, true);
+    EQUAL(groups[1].count, 1u);
+    EQUAL(groups[2].name, "Adults");
+    EQUAL(groups[2].count, 1u);
+    EQUAL(groups[3].count, 2u);
+    EQUAL(groups[4].kind == GroupKind::CATEGORY, true);
+    EQUAL(groups[4].count, 1u);
+    EQUAL(liveGroups(channels, {"Adults", "News", ""}, favorites, unlocked)[1].count, 2u);
+
+    auto favorite = channelsOfGroup(channels, groups[1], favorites, locked);
+    EQUAL(favorite.size(), 1u);
+    EQUAL(favorite[0].groupTitle, "News");
+    EQUAL(channelsOfGroup(channels, groups[0], favorites, locked)[2].url, "x1");
+    EQUAL(channelsOfGroup(channels, groups[3], favorites, locked)[1].url, "n2");
+}
+
+static void testLastWatched() {
+    const LiveM3u8ListResult channels = {channelOf("News", "n1"), channelOf("Adults", "a1"), channelOf("News", "n2")};
+    const auto hidden                 = [](const LiveM3u8& channel) { return channel.groupTitle == "Adults"; };
+
+    // The category is the current one: the history may have an older name
+    const LiveM3u8ListResult history = {channelOf("News", "gone"), channelOf("Old", "a1"), channelOf("Old", "n2"),
+                                        channelOf("News", "n1")};
+    const auto* last = lastWatched(history, channels, hidden);
+    EQUAL(last != nullptr, true);
+    if (last) EQUAL(last->url, "n2");
+    EQUAL(lastWatched({}, channels, hidden) == nullptr, true);
+    EQUAL(lastWatched({channelOf("News", "a1")}, channels, hidden) == nullptr, true);
+}
+
 static void testCache() {
     auto folder = std::filesystem::temp_directory_path() / "tsvitch-tests";
     std::filesystem::remove_all(folder);
@@ -258,6 +308,8 @@ int main() {
     testRedact();
     testEpg();
     testUpcomingProgrammes();
+    testChannelGroups();
+    testLastWatched();
     testCache();
     testVersions();
     if (failures) {

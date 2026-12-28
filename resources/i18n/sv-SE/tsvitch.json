@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Inga kanaler hittades. Kontrollera spellistan eller kontot i Inställningar.",
+      "all": "Allt",
       "no_group": "Okategoriserat",
       "not_found": "Inga resultat"
     }

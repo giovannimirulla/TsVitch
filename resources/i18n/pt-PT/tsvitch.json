@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Nenhum canal encontrado. Verifique a lista ou a conta nas Definições.",
+      "all": "Todos",
       "no_group": "Sem categoria",
       "not_found": "Sem resultados"
     }

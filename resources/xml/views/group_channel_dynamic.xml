@@ -34,4 +34,13 @@
             fontSize="18"
             text="title"/>
 
+    <brls:Label
+            id="count"
+            marginRight="16"
+            width="auto"
+            height="auto"
+            singleLine="true"
+            fontSize="16"
+            visibility="gone"/>
+
 </brls:Box>

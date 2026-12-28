@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "No s'ha trobat cap canal. Comprova la llista o el compte a Configuració.",
+      "all": "Tots",
       "no_group": "Sense categoria",
       "not_found": "Cap resultat"
     }

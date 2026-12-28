@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Fant ingen kanaler. Sjekk spillelisten eller kontoen i Innstillinger.",
+      "all": "Alt",
       "no_group": "Uten kategori",
       "not_found": "Ingen resultater"
     }

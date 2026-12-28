@@ -249,6 +249,7 @@
       "dialog": "Channels",
       "default": "Channel: Explore",
       "empty": "No channels found. Check the playlist or the account in Settings.",
+      "all": "All",
       "no_group": "Uncategorized",
       "not_found": "No results"
     },

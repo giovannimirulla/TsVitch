@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Aucune chaîne trouvée. Vérifiez la playlist ou le compte dans les Réglages.",
+      "all": "Toutes",
       "no_group": "Sans catégorie",
       "not_found": "Aucun résultat"
     }

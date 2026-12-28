@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Nem található csatorna. Ellenőrizd a lejátszási listát vagy a fiókot a Beállításokban.",
+      "all": "Összes",
       "no_group": "Kategória nélkül",
       "not_found": "Nincs találat"
     }

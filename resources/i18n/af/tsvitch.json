@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Geen kanale gevind nie. Gaan die snitlys of die rekening in Instellings na.",
+      "all": "Alles",
       "no_group": "Sonder kategorie",
       "not_found": "Geen resultate nie"
     }

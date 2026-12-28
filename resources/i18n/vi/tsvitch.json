@@ -170,6 +170,7 @@
     },
     "live": {
       "empty": "Không tìm thấy kênh nào. Hãy kiểm tra danh sách phát hoặc tài khoản trong Cài đặt.",
+      "all": "Tất cả",
       "no_group": "Chưa phân loại",
       "not_found": "Không có kết quả"
     }
