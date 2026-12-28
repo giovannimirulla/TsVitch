@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.0.2]
+
+### 🐛 Fixes
+
+- **Switch: fixed the crash when opening a channel or a video.** The hardware H.264 decoder could follow a null reference on streams that use long-term references, crashing the app as playback started (it hit live channels like Rai 1 too). The patched FFmpeg is now compiled into the official Switch build.
+- **Switch: fixed a graphics crash** by waiting for the GPU before freeing memory in the deko3d renderer.
+- The interface no longer takes focus from hidden lists.
+
+### ✨ New (thanks to ratk)
+
+- **Live preview and TV guide beside the channel list**, with "All" and "Favorites" categories and resume of the last watched channel.
+- **A page about movies and series** before playing them.
+- **Reworked player controls.**
+
 ## [1.0.1]
 
 - **28 languages**: the interface is now really translated, before only Italian and Brazilian Portuguese were. New: Afrikaans, Catalan, Chinese (simplified and traditional), Czech, Danish, Dutch, European Portuguese, Finnish, French, German, Greek, Hungarian, Japanese, Korean, Norwegian, Polish, Romanian, Russian, Serbian, Spanish, Swedish, Turkish, Ukrainian and Vietnamese. They are machine translations: corrections from native speakers are welcome.
