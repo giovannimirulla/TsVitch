@@ -204,8 +204,15 @@
         "subtitle": "Ondertiteling"
       }
     },
+    "pause": "Pauzeren",
+    "resume": "Hervatten",
+    "paused": "Gepauzeerd",
+    "position": "{} van {}",
     "guide": {
-      "next": "Straks:"
+      "open": "Gids",
+      "now": "Nu",
+      "empty": "Geen programma-informatie voor deze zender.",
+      "next": "Straks"
     }
   },
   "dialog": {

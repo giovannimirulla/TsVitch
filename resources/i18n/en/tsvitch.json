@@ -494,8 +494,15 @@
       "end": "No more comments.",
       "delete": "After deleting the comment, all replies under the comment will be deleted\n\nDo you want to continue?"
     },
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "position": "{} of {}",
     "guide": {
-      "next": "Next:"
+      "open": "Guide",
+      "now": "Now",
+      "empty": "No programme information for this channel.",
+      "next": "Next"
     }
   },
   "dialog": {

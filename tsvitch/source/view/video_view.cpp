@@ -1,5 +1,6 @@
 #include <limits>
 
+#include <borealis/views/image.hpp>
 #include <borealis/views/label.hpp>
 #include <borealis/views/progress_spinner.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
@@ -15,6 +16,7 @@
 #include "utils/switch_helper.hpp"
 
 #include "utils/gesture_helper.hpp"
+#include "utils/image_helper.hpp"
 #include "utils/activity_helper.hpp"
 
 #include "fragment/player_setting.hpp"
@@ -23,6 +25,7 @@
 
 #include "view/video_progress_slider.hpp"
 #include "view/svg_image.hpp"
+#include "view/custom_button.hpp"
 #include "view/grid_dropdown.hpp"
 #include "view/video_profile.hpp"
 
@@ -31,6 +34,15 @@
 #include <switch.h>
 #endif
 using namespace brls::literals;
+
+static constexpr int SEEK_STEP_SECONDS = 10;
+// Holding the button does not run past the end, that would close the player
+static constexpr int SEEK_END_MARGIN_SECONDS = 5;
+
+// Of the whole bar, as in video_view.xml
+static constexpr float PROGRAMME_BAR_WIDTH = 220;
+
+static const std::string DETAIL_SEPARATOR = "  •  ";
 
 enum ClickState { IDLE = 0, PRESS = 1, FAST_RELEASE = 3, FAST_PRESS = 4, CLICK_DOUBLE = 5 };
 
@@ -49,6 +61,8 @@ VideoView::VideoView() {
     mpvCore = &MPVCore::instance();
     this->inflateFromXMLRes("xml/views/video_view.xml");
     androidInitialized = true;
+    this->findOptionalViews();
+    this->setupControls();
     this->setHideHighlightBackground(true);
     this->setHideClickAnimation(true);
 
@@ -118,7 +132,7 @@ VideoView::VideoView() {
                 this->requestVolume((int)MPVCore::instance().volume + 5, 400);
                 return true;
             }
-            return false;
+            return this->onUp();
         },
         true, true);
 
@@ -132,7 +146,23 @@ VideoView::VideoView() {
                 this->requestVolume((int)MPVCore::instance().volume - 5, 400);
                 return true;
             }
-            return false;
+            return this->onDown();
+        },
+        true, true);
+
+    this->registerAction(
+        "seekBackward", brls::ControllerButton::BUTTON_NAV_LEFT,
+        [this](brls::View* view) -> bool {
+            CHECK_OSD(true);
+            return this->seekStep(-SEEK_STEP_SECONDS);
+        },
+        true, true);
+
+    this->registerAction(
+        "seekForward", brls::ControllerButton::BUTTON_NAV_RIGHT,
+        [this](brls::View* view) -> bool {
+            CHECK_OSD(true);
+            return this->seekStep(SEEK_STEP_SECONDS);
         },
         true, true);
 #endif // !__ANDROID__
@@ -225,8 +255,8 @@ VideoView::VideoView() {
 #endif // !__ANDROID__
 
     brls::Logger::info("VideoView: about to access btnToggle");
-    // Register play/pause toggle — works on all platforms
-    if (this->btnToggle) {
+    // Otherwise done by setupControls
+    if (this->btnToggle && !toggleControl.view) {
         this->btnToggle->addGestureRecognizer(
             new brls::TapGestureRecognizer(this->btnToggle, [this]() { this->togglePlay(); }));
         this->btnToggle->registerClickAction([this](...) {
@@ -290,15 +320,6 @@ VideoView::VideoView() {
         this->btnFullscreenIcon->getParent()->addGestureRecognizer(
             new brls::TapGestureRecognizer(this->btnFullscreenIcon->getParent()));
     }
-    if (this->btnFavoriteIcon) {
-        this->btnFavoriteIcon->getParent()->registerClickAction([this](...) {
-            this->toggleFavorite();
-            return true;
-        });
-        this->btnFavoriteIcon->getParent()->addGestureRecognizer(
-            new brls::TapGestureRecognizer(this->btnFavoriteIcon->getParent()));
-    }
-
     if (this->btnSettingIcon) {
         this->btnSettingIcon->getParent()->registerClickAction([](...) {
             auto setting = new PlayerSetting();
@@ -397,7 +418,7 @@ VideoView::VideoView() {
     // Favorite button → toggle favorite on Android
     {
         brls::Box* favBox = static_cast<brls::Box*>(this->getView("video/osd/favorite"));
-        if (favBox) {
+        if (favBox && !favoriteControl.view) {
             favBox->registerClickAction([this](...) {
                 this->toggleFavorite();
                 return true;
@@ -443,6 +464,7 @@ VideoView::VideoView() {
                 return true;
             }
             if (this->isFullscreen()) {
+                if (this->leaveControls()) return true;
                 if (isTvControlMode && isOSDShown()) {
                     this->toggleOSD();
                     return true;
@@ -560,6 +582,7 @@ void VideoView::requestSeeking(int seek, int delay) {
             this->hideCenterHint();
             seeking_range = 0;
             is_seeking    = false;
+            if (!mpvCore->isPaused()) this->showOSD(true);
             if (seek == 0) return;
             mpvCore->seekRelative(seek);
         });
@@ -588,6 +611,7 @@ void VideoView::willAppear(bool resetState) {
 VideoView::~VideoView() {    brls::Logger::debug("trying delete VideoView...");
     this->unRegisterMpvEvent();
     APP_E->unsubscribe(customEventSubscribeID);
+    if (logo) ImageHelper::clear(logo);
 #ifdef __SWITCH__
     HidsysNotificationLedPattern pattern = SwitchHelper::getClearPattern();
     SwitchHelper::sendLedPattern(pattern);
@@ -762,7 +786,16 @@ void VideoView::resume() { mpvCore->resume(); }
 
 void VideoView::pause() { mpvCore->pause(); }
 
-void VideoView::stop() { mpvCore->stop(); }
+void VideoView::stop() {
+    // A seek still waiting would be applied to what is played next, even an ad
+    if (is_seeking) {
+        brls::cancelDelay(seeking_iter);
+        hideCenterHint();
+        seeking_range = 0;
+        is_seeking    = false;
+    }
+    mpvCore->stop();
+}
 
 void VideoView::togglePlay() {
     if (customToggleAction != nullptr) return customToggleAction();
@@ -870,52 +903,107 @@ void VideoView::hideOSDLockButton() {
     hide_lock_button = true;
 }
 
-void VideoView::hideStatusLabel() {
-    leftStatusLabel->setVisibility(brls::Visibility::GONE);
-    centerStatusLabel->setVisibility(brls::Visibility::GONE);
-    rightStatusLabel->setVisibility(brls::Visibility::GONE);
+void VideoView::setStatusVisible(bool visible) {
+    const auto visibility = visible ? brls::Visibility::VISIBLE : brls::Visibility::GONE;
+    leftStatusLabel->setVisibility(visibility);
+    if (centerStatusLabel) centerStatusLabel->setVisibility(visibility);
+    rightStatusLabel->setVisibility(visibility);
 }
+
+void VideoView::hideStatusLabel() { setStatusVisible(false); }
 
 void VideoView::setLiveMode() {
     isLiveMode = true;
-    leftStatusLabel->setVisibility(brls::Visibility::GONE);
-    liveInfoLabel->setText(liveInfo);
-    liveInfoLabel->setVisibility(liveInfo.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
-    centerStatusLabel->setVisibility(brls::Visibility::GONE);
-    rightStatusLabel->setVisibility(brls::Visibility::GONE);
+    isAdMode   = false;
+    setStatusVisible(false);
 #ifndef __ANDROID__
     if (osdSlider) osdSlider->setPointerVisible(false);
 #endif
     _setTvControlMode(false);
+    refreshControls();
+    showNowNext();
+    showDetails();
 }
 
-void VideoView::setLiveInfo(const std::string& text) {
-    liveInfo = text;
-    if (isLiveMode) setLiveMode();
+void VideoView::setNowNext(const tsvitch::NowNext& value) {
+    guide = value;
+    showNowNext();
 }
+
+static std::string describeNowNext(const tsvitch::NowNext& guide) {
+    std::string text;
+    if (!guide.now.title.empty()) text = tsvitch::formatPeriod(guide.now) + "  " + guide.now.title;
+    if (!guide.next.title.empty()) {
+        if (!text.empty()) text += "   |   ";
+        text += "tsvitch/player/guide/next"_i18n + " " + tsvitch::formatClock(guide.next.start) + "  " + guide.next.title;
+    }
+    return text;
+}
+
+void VideoView::showNowNext() {
+    if (liveInfoLabel) {
+        const std::string text = isLiveMode ? describeNowNext(guide) : "";
+        liveInfoLabel->setText(text);
+        liveInfoLabel->setVisibility(text.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    }
+    if (!nowBox || !nextBox) return;
+    const auto visibility = [this](const tsvitch::Programme& programme) {
+        return !isLiveMode || programme.title.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE;
+    };
+    nowBox->setVisibility(visibility(guide.now));
+    nowTitle->setText(guide.now.title);
+    nowTime->setText(tsvitch::formatPeriod(guide.now));
+    nowProgress->setWidth(PROGRAMME_BAR_WIDTH * tsvitch::programmeProgress(guide.now, tsvitch::unix_time()));
+    nextBox->setVisibility(visibility(guide.next));
+    nextTitle->setText(guide.next.title);
+    nextTime->setText(tsvitch::formatClock(guide.next.start));
+}
+
+void VideoView::setDetails(const std::string& picture, const std::string& text) {
+    details = text;
+    showDetails();
+    if (!logo) return;
+    ImageHelper::clear(logo);
+    logo->setVisibility(picture.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    if (!picture.empty()) ImageHelper::with(logo)->load(picture);
+}
+
+void VideoView::showDetails() {
+    if (!detailsLabel) return;
+    std::string text = details;
+    if (!isLiveMode && mpvCore->isPaused()) {
+        if (!text.empty()) text += DETAIL_SEPARATOR;
+        text += "tsvitch/player/paused"_i18n;
+    }
+    detailsLabel->setText(text);
+}
+
+void VideoView::setGuideCallback(std::function<void()> callback) { this->guideCallback = std::move(callback); }
 
 void VideoView::setVideoMode() {
     isLiveMode = false;
-    liveInfoLabel->setVisibility(brls::Visibility::GONE);
-    leftStatusLabel->setVisibility(brls::Visibility::VISIBLE);
-    centerStatusLabel->setVisibility(brls::Visibility::VISIBLE);
-    rightStatusLabel->setVisibility(brls::Visibility::VISIBLE);
+    isAdMode   = false;
+    setStatusVisible(true);
 #ifndef __ANDROID__
     if (osdSlider) osdSlider->setPointerVisible(true);
 #endif
     _setTvControlMode(isTvControlMode && !isLiveMode);
+    refreshControls();
+    showNowNext();
+    showDetails();
 }
 
 void VideoView::setAdMode() {
     isLiveMode = false;
-    liveInfoLabel->setVisibility(brls::Visibility::GONE);
-    leftStatusLabel->setVisibility(brls::Visibility::VISIBLE);
-    centerStatusLabel->setVisibility(brls::Visibility::VISIBLE);
-    rightStatusLabel->setVisibility(brls::Visibility::VISIBLE);
+    isAdMode   = true;
+    setStatusVisible(true);
 #ifndef __ANDROID__
     if (osdSlider) osdSlider->setPointerVisible(false);
 #endif
     _setTvControlMode(false);
+    refreshControls();
+    showNowNext();
+    showDetails();
 }
 
 void VideoView::setTvControlMode(bool state) {
@@ -927,17 +1015,131 @@ void VideoView::setTvControlMode(bool state) {
 bool VideoView::getTvControlMode() const { return isTvControlMode; }
 
 void VideoView::_setTvControlMode(bool state) {
-    if (!btnToggle || !osdSlider || !iconBox || !btnVolumeIcon || !osdLockBox || !btnFullscreenIcon || !btnFavoriteIcon) return;
-    btnToggle->setCustomNavigationRoute(brls::FocusDirection::RIGHT, state ? osdSlider : iconBox);
-    btnVolumeIcon->setCustomNavigationRoute(brls::FocusDirection::UP, state ? osdSlider : osdLockBox);
-
-    btnFullscreenIcon->setCustomNavigationRoute(brls::FocusDirection::UP, state ? osdSlider : osdLockBox);
-    btnFavoriteIcon->setCustomNavigationRoute(brls::FocusDirection::UP, state ? osdSlider : osdLockBox);
-
-    osdLockBox->setCustomNavigationRoute(brls::FocusDirection::DOWN, state ? osdSlider : iconBox);
 #ifndef __ANDROID__
-    osdSlider->setFocusable(state);
+    // The bar is then reached with up from the buttons, see onUp
+    if (osdSlider) osdSlider->setFocusable(state);
+#else
+    (void)state;
 #endif
+}
+
+void VideoView::findOptionalViews() {
+    logo              = dynamic_cast<brls::Image*>(this->getView("video/osd/logo"));
+    detailsLabel      = dynamic_cast<brls::Label*>(this->getView("video/osd/details"));
+    nowBox            = dynamic_cast<brls::Box*>(this->getView("video/live/now"));
+    nowTitle          = dynamic_cast<brls::Label*>(this->getView("video/live/now/title"));
+    nowTime           = dynamic_cast<brls::Label*>(this->getView("video/live/now/time"));
+    nowProgress       = dynamic_cast<brls::Box*>(this->getView("video/live/now/progress"));
+    nextBox           = dynamic_cast<brls::Box*>(this->getView("video/live/next"));
+    nextTitle         = dynamic_cast<brls::Label*>(this->getView("video/live/next/title"));
+    nextTime          = dynamic_cast<brls::Label*>(this->getView("video/live/next/time"));
+    liveInfoLabel     = dynamic_cast<brls::Label*>(this->getView("video/live/info"));
+    centerStatusLabel = dynamic_cast<brls::Label*>(this->getView("video/center/status"));
+}
+
+void VideoView::setupControls() {
+    setupControl(toggleControl, "video/osd/toggle", "ico-pause", [this]() { this->togglePlay(); });
+    setupControl(guideControl, "video/osd/guide", "ico-guide", [this]() {
+        if (guideCallback) guideCallback();
+    });
+    setupControl(audioControl, "video/osd/audio", "ico-audio", [this]() {
+        this->showOSD(false);
+        PlayerSetting::chooseTrack(PlayerSetting::TrackKind::AUDIO);
+    });
+    setupControl(subtitleControl, "video/osd/subtitle", "ico-subtitle", [this]() {
+        this->showOSD(false);
+        PlayerSetting::chooseTrack(PlayerSetting::TrackKind::SUBTITLE);
+    });
+    setupControl(favoriteControl, "video/osd/favorite", "ico-favorites", [this]() { this->toggleFavorite(); });
+}
+
+void VideoView::setupControl(Control& control, const std::string& id, const std::string& icon,
+                             std::function<void()> action) {
+    control.view = dynamic_cast<CustomButton*>(this->getView(id));
+    if (!control.view) return;
+    control.image = dynamic_cast<SVGImage*>(control.view->getChildren()[0]);
+    control.label = dynamic_cast<brls::Label*>(control.view->getChildren()[1]);
+    control.icon        = icon;
+    control.focusedIcon = icon + "-activate";
+    control.view->getFocusEvent()->subscribe([&control](bool focused) {
+        control.focused = focused;
+        paintControl(control);
+    });
+    control.view->registerClickAction([action](...) {
+        action();
+        return true;
+    });
+    control.view->addGestureRecognizer(new brls::TapGestureRecognizer(control.view));
+}
+
+void VideoView::paintControl(const Control& control) {
+    if (!control.view) return;
+    auto theme = brls::Application::getTheme();
+    control.view->setBackgroundColor(theme[control.focused ? "color/tsvitch" : "color/grey_1"]);
+    control.label->setTextColor(theme[control.focused ? "color/on_tsvitch" : "brls/text"]);
+    control.image->setImageFromSVGRes("svg/" + (control.focused ? control.focusedIcon : control.icon) + ".svg");
+}
+
+void VideoView::refreshControls() {
+    const auto show = [](const Control& control, bool visible) {
+        if (control.view) control.view->setVisibility(visible ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    };
+    using Track = PlayerSetting::TrackKind;
+    show(toggleControl, !isLiveMode);
+    show(guideControl, isLiveMode);
+    show(audioControl, !isAdMode && PlayerSetting::hasTrackChoice(Track::AUDIO));
+    show(subtitleControl, !isAdMode && PlayerSetting::hasTrackChoice(Track::SUBTITLE));
+    show(favoriteControl, !isAdMode);
+
+    for (const auto* control : {&toggleControl, &guideControl, &audioControl, &subtitleControl, &favoriteControl})
+        if (control->focused && !control->view->isFocusable()) leaveControls();
+}
+
+void VideoView::focusControls() {
+    this->showOSD(!mpvCore->isPaused());
+    // The next frame would do it, but a hidden view cannot get the focus
+    is_osd_shown = true;
+    osdBottomBox->setVisibility(brls::Visibility::VISIBLE);
+    for (const auto* control : {&toggleControl, &guideControl, &favoriteControl}) {
+        if (!control->view || !control->view->isFocusable()) continue;
+        brls::Application::giveFocus(control->view);
+        return;
+    }
+}
+
+bool VideoView::leaveControls() {
+    if (!this->isChildFocused()) return false;
+    brls::Application::giveFocus(this);
+    return true;
+}
+
+bool VideoView::onUp() {
+    if (!this->isFullscreen()) return false;
+    const bool onSlider = osdSlider && osdSlider->isChildFocused();
+    if (this->isChildFocused() && !onSlider && osdSlider && osdSlider->isFocusable()) {
+        brls::Application::giveFocus(osdSlider);
+        return true;
+    }
+    leaveControls();
+    return true;
+}
+
+bool VideoView::onDown() {
+    if (!this->isFullscreen()) return false;
+    const bool onSlider = osdSlider && osdSlider->isChildFocused();
+    if (!this->isChildFocused() || onSlider || osdLockBox->isFocused()) focusControls();
+    return true;
+}
+
+bool VideoView::seekStep(int seconds) {
+    if (!this->isFullscreen() || this->isChildFocused()) return false;
+    // An ad cannot be skipped
+    if (isLiveMode || isAdMode || disabledSliderGesture || getRealDuration() <= 0) return true;
+    const int position  = static_cast<int>(mpvCore->playback_time);
+    const int remaining = static_cast<int>(getRealDuration()) - position - SEEK_END_MARGIN_SECONDS;
+    seeking_range       = std::clamp(seeking_range + seconds, -position, std::max(remaining, 0));
+    this->requestSeeking(seeking_range);
+    return true;
 }
 
 void VideoView::setStatusLabelLeft(const std::string& value) { leftStatusLabel->setText(value); }
@@ -992,6 +1194,14 @@ void VideoView::setFullscreenIcon(bool fs) {
 brls::View* VideoView::getFullscreenIcon() { return btnFullscreenIcon; }
 
 void VideoView::setFavoriteIcon(bool fs) {
+    if (favoriteControl.view) {
+        isFavorite           = fs;
+        favoriteControl.icon = fs ? "ico-favorite-on" : "ico-favorites";
+        favoriteControl.label->setText(fs ? "tsvitch/xtream/details/remove_favorite"_i18n
+                                          : "tsvitch/xtream/details/add_favorite"_i18n);
+        paintControl(favoriteControl);
+        return;
+    }
     if (!btnFavoriteIcon) return;
     brls::Logger::debug("Set favorite icon: {}", fs);
     if (fs) {
@@ -1015,6 +1225,14 @@ void VideoView::toggleFavorite() {
 brls::View* VideoView::getFavoriteIcon() { return btnFavoriteIcon; }
 
 void VideoView::refreshToggleIcon() {
+    if (toggleControl.view) {
+        const bool resumable      = mpvCore->isPaused() || mpvCore->isStopped();
+        toggleControl.icon        = resumable ? "ico-play" : "ico-pause";
+        toggleControl.focusedIcon = toggleControl.icon + "-activate";
+        toggleControl.label->setText(resumable ? "tsvitch/player/resume"_i18n : "tsvitch/player/pause"_i18n);
+        paintControl(toggleControl);
+        return;
+    }
     if (!btnToggleIcon) return;
     if (!mpvCore->isPlaying()) {
         if (showReplay) {
@@ -1121,15 +1339,12 @@ void VideoView::setFullScreen(bool fs) {
     }
 }
 
-brls::View* VideoView::getDefaultFocus() {
-    if (isFullscreen() && isOSDShown())
-        return this->btnToggle;
-    else
-        return this;
-}
+// The buttons get the focus only when asked for, see onDown
+brls::View* VideoView::getDefaultFocus() { return this; }
 
 brls::View* VideoView::getNextFocus(brls::FocusDirection direction, View* currentView) {
-    if (this->isFullscreen()) return this;
+    // Past the ends of the row of buttons there is nothing to move to
+    if (this->isFullscreen()) return this->isChildFocused() ? nullptr : this;
     return brls::Box::getNextFocus(direction, currentView);
 }
 
@@ -1155,13 +1370,19 @@ void VideoView::registerMpvEvent() {
                 break;
             case MpvEventEnum::MPV_RESUME:
                 this->showReplay = false;
+                refreshToggleIcon();
+                showDetails();
                 this->showOSD(true);
                 this->hideLoading();
                 break;
             case MpvEventEnum::MPV_PAUSE:
+                refreshToggleIcon();
+                showDetails();
                 this->showOSD(false);
                 break;
             case MpvEventEnum::START_FILE:
+                refreshToggleIcon();
+                refreshControls();
                 this->showOSD(false);
                 break;
             case MpvEventEnum::LOADING_START:
@@ -1171,6 +1392,7 @@ void VideoView::registerMpvEvent() {
                 this->hideLoading();
                 break;
             case MpvEventEnum::MPV_STOP:
+                refreshToggleIcon();
                 this->hideLoading();
                 this->showOSD(false);
                 break;
@@ -1187,6 +1409,7 @@ void VideoView::registerMpvEvent() {
                 break;
             }
             case MpvEventEnum::MPV_LOADED:
+                refreshControls();
                 this->setPlaybackTime(tsvitch::sec2Time(this->mpvCore->video_progress));
                 if (lastPlayedPosition <= 0) break;
                 if (abs(getRealDuration() - lastPlayedPosition) <= 5) {
@@ -1202,6 +1425,8 @@ void VideoView::registerMpvEvent() {
                 this->setProgress((float)mpvCore->playback_time / getRealDuration());
                 break;
             case MpvEventEnum::UPDATE_PROGRESS:
+                // No event tells that the list of tracks has changed
+                refreshControls();
                 this->setPlaybackTime(tsvitch::sec2Time(this->mpvCore->video_progress));
                 this->setProgress((float)mpvCore->playback_time / getRealDuration());
                 break;
@@ -1260,14 +1485,6 @@ void VideoView::onChildFocusGained(View* directChild, View* focusedView) {
         if (focusedView->getParent()->getVisibility() == brls::Visibility::GONE) {
             brls::Application::giveFocus(this);
         }
-        static View* lastFocusedView = nullptr;
-
-        if (focusedView == this->btnSettingIcon) {
-            this->btnSettingIcon->setCustomNavigationRoute(
-                brls::FocusDirection::DOWN,
-                lastFocusedView == this->btnToggle ? "video/osd/toggle" : "video/osd/lock/box");
-        }
-        lastFocusedView = focusedView;
         return;
     }
     brls::Application::giveFocus(this);

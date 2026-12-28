@@ -8,6 +8,10 @@ public:
 
     static void openLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t index, std::function<void()> onClose);
 
+    // The same for the episodes of a series, that the player shows with its title and category
+    static void openEpisodes(const std::vector<tsvitch::LiveM3u8>& episodes, size_t index,
+                             const tsvitch::LiveM3u8& series);
+
     // The page of a movie or a series, from where it is played: see tsvitch::hasDetails
     static void openDetails(const tsvitch::LiveM3u8& item, std::function<void()> onClose);
 

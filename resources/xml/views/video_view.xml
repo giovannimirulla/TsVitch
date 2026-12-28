@@ -2,49 +2,19 @@
         width="100%"
         height="100%"
         axis="column"
-        justifyContent="spaceBetween"
+        justifyContent="center"
         alignItems="center">
 
         <brls:Box
                 id="video/osd/top/box"
+                positionType="absolute"
+                positionTop="0"
+                positionLeft="0"
                 width="100%"
                 height="80"
                 backgroundStartColor="#000000CC"
                 backgroundEndColor="#00000000"
                 background="vertical_linear">
-                <brls:Label
-                        id="video/osd/title"
-                        height="100%"
-                        marginLeft="20"
-                        marginRight="120"
-                        singleLine="true"
-                        textColor="#FFFFFF" />
-
-
-                <brls:Box
-                        wireframe="false"
-                        id="video/osd/setting"
-                        hideClickAnimation="true"
-                        positionType="absolute"
-                        positionRight="10"
-                        positionTop="10"
-                        alignItems="center"
-                        justifyContent="center"
-                        height="60"
-                        width="60">
-                        <SVGImage
-                                id="video/osd/setting/icon"
-                                focusable="true"
-                                focusUp="video/osd/setting/icon"
-                                focusLeft="video/osd/cast/icon"
-                                focusRight="video/osd/setting/icon"
-                                focusDown="video/osd/lock/box"
-                                hideHighlightBackground="true"
-                                highlightCornerRadius="30"
-                                height="30"
-                                width="30"
-                                SVG="@res/svg/bpx-svg-sprite-setting.svg" />
-                </brls:Box>
                 <brls:Box
                         id="video/speed/hint/box"
                         width="100%"
@@ -115,169 +85,348 @@
 
         <brls:Box
                 id="video/osd/bottom/box"
+                positionType="absolute"
+                positionBottom="0"
+                positionLeft="0"
                 width="100%"
-                height="120"
-                alignItems="center"
-                axis="row"
+                height="auto"
+                axis="column"
+                paddingTop="70"
+                paddingLeft="50"
+                paddingRight="50"
+                paddingBottom="22"
+                backgroundStartColor="#00000000"
+                backgroundEndColor="#000000F0"
                 background="vertical_linear">
                 <brls:Box
-                        id="video/osd/toggle"
-                        wireframe="false"
-                        focusable="true"
-                        focusUp="video/osd/setting/icon"
-                        focusLeft="video/osd/toggle"
-                        focusRight="video/osd/icon/box"
-                        hideHighlightBackground="true"
-                        highlightCornerRadius="100"
-                        hideClickAnimation="true"
-                        alignItems="center"
-                        justifyContent="center"
-                        marginLeft="20"
-                        marginBottom="20"
-                        height="100"
-                        width="100">
-                        <SVGImage
-                                id="video/osd/toggle/icon"
-                                wireframe="false"
-                                height="100"
-                                width="100"
-                                SVG="@res/svg/bpx-svg-sprite-play.svg" />
+                        axis="row"
+                        width="100%"
+                        height="auto"
+                        marginBottom="12"
+                        alignItems="center">
+                        <brls:Image
+                                id="video/osd/logo"
+                                width="130"
+                                height="84"
+                                marginRight="24"
+                                cornerRadius="6"
+                                visibility="gone"
+                                scalingType="fit" />
+                        <brls:Box
+                                axis="column"
+                                grow="1"
+                                shrink="1"
+                                width="auto"
+                                height="auto">
+                                <brls:Label
+                                        id="video/osd/title"
+                                        width="auto"
+                                        fontSize="32"
+                                        singleLine="true"
+                                        textColor="#FFFFFF" />
+                                <brls:Label
+                                        id="video/osd/details"
+                                        width="auto"
+                                        marginTop="8"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="#B4BCC2" />
+                        </brls:Box>
                 </brls:Box>
+                        <brls:Box
+                                axis="row"
+                                width="100%"
+                                height="32"
+                                alignItems="center"
+                                visibility="gone"
+                                id="video/live/now">
+                                <brls:Label
+                                        width="130"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="@theme/color/tsvitch"
+                                        text="@i18n/tsvitch/player/guide/now" />
+                                <brls:Label
+                                        id="video/live/now/title"
+                                        width="auto"
+                                        shrink="1"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="#FFFFFF" />
+                                <brls:Label
+                                        id="video/live/now/time"
+                                        width="auto"
+                                        marginLeft="20"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="#B4BCC2" />
+                                <brls:Box
+                                        width="220"
+                                        height="6"
+                                        marginLeft="20"
+                                        cornerRadius="3"
+                                        backgroundColor="#FFFFFF40">
+                                        <brls:Box
+                                                id="video/live/now/progress"
+                                                width="0"
+                                                height="6"
+                                                cornerRadius="3"
+                                                backgroundColor="@theme/color/tsvitch" />
+                                </brls:Box>
+                        </brls:Box>
+                        <brls:Box
+                                axis="row"
+                                width="100%"
+                                height="32"
+                                alignItems="center"
+                                visibility="gone"
+                                id="video/live/next">
+                                <brls:Label
+                                        width="130"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="@theme/color/tsvitch"
+                                        text="@i18n/tsvitch/player/guide/next" />
+                                <brls:Label
+                                        id="video/live/next/title"
+                                        width="auto"
+                                        shrink="1"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="#FFFFFF" />
+                                <brls:Label
+                                        id="video/live/next/time"
+                                        width="auto"
+                                        marginLeft="20"
+                                        fontSize="20"
+                                        singleLine="true"
+                                        textColor="#B4BCC2" />
+                        </brls:Box>
                 <brls:Box
-                        width="auto"
-                        grow="1"
-                        height="130"
-                        axis="column">
-                        <!-- VideoProgressSlider: simplified on Android to avoid heap corruption -->
+                        axis="row"
+                        width="100%"
+                        height="auto"
+                        alignItems="center">
+                        <brls:Label
+                                id="video/left/status"
+                                width="90"
+                                fontSize="20"
+                                horizontalAlign="left"
+                                textColor="#FFFFFF"
+                                text="00:00" />
                         <VideoProgressSlider
                                 focusable="false"
                                 disabledPointerGesture="false"
                                 id="video/osd/bottom/progress"
-                                focusUp="video/osd/lock/box"
-                                focusRight="video/osd/bottom/progress"
-                                width="100%"
+                                width="auto"
                                 height="50"
-                                marginTop="10"
                                 grow="1" />
-                        <brls:Box
-                                width="100%"
-                                height="80"
+                        <brls:Label
+                                id="video/right/status"
+                                width="90"
+                                fontSize="20"
+                                horizontalAlign="right"
+                                textColor="#FFFFFF"
+                                text="00:00" />
+                </brls:Box>
+                <brls:Box
+                        id="video/osd/controls"
+                        axis="row"
+                        width="100%"
+                        height="60"
+                        marginTop="8"
+                        alignItems="center">
+                        <CustomButton
+                                id="video/osd/toggle"
+                                focusable="true"
+                                hideHighlightBackground="true"
+                                highlightCornerRadius="26"
+                                cornerRadius="24"
+                                width="auto"
+                                height="48"
+                                marginRight="14"
+                                paddingLeft="24"
+                                paddingRight="24"
                                 alignItems="center"
-                                grow="1">
+                                justifyContent="center"
+                                backgroundColor="@theme/color/grey_1">
+                                <SVGImage
+                                        width="20"
+                                        height="20"
+                                        marginRight="10"
+                                        SVG="@res/svg/ico-pause.svg" />
                                 <brls:Label
-                                        wireframe="false"
-                                        horizontalAlign="right"
-                                        id="video/left/status"
-                                        height="100%"
-                                        width="100"
-                                        textColor="#FFFFFF"
-                                        text="00:00" />
+                                        width="auto"
+                                        fontSize="18"
+                                        text="@i18n/tsvitch/player/pause" />
+                        </CustomButton>
+                        <CustomButton
+                                id="video/osd/guide"
+                                focusable="true"
+                                hideHighlightBackground="true"
+                                highlightCornerRadius="26"
+                                cornerRadius="24"
+                                width="auto"
+                                height="48"
+                                marginRight="14"
+                                paddingLeft="24"
+                                paddingRight="24"
+                                alignItems="center"
+                                justifyContent="center"
+                                backgroundColor="@theme/color/grey_1">
+                                <SVGImage
+                                        width="20"
+                                        height="20"
+                                        marginRight="10"
+                                        SVG="@res/svg/ico-guide.svg" />
                                 <brls:Label
-                                        id="video/live/info"
-                                        visibility="gone"
-                                        singleLine="true"
-                                        height="100%"
-                                        width="800"
-                                        marginLeft="35"
-                                        textColor="#FFFFFF" />
+                                        width="auto"
+                                        fontSize="18"
+                                        text="@i18n/tsvitch/player/guide/open" />
+                        </CustomButton>
+                        <CustomButton
+                                id="video/osd/audio"
+                                focusable="true"
+                                hideHighlightBackground="true"
+                                highlightCornerRadius="26"
+                                cornerRadius="24"
+                                width="auto"
+                                height="48"
+                                marginRight="14"
+                                paddingLeft="24"
+                                paddingRight="24"
+                                alignItems="center"
+                                justifyContent="center"
+                                backgroundColor="@theme/color/grey_1">
+                                <SVGImage
+                                        width="20"
+                                        height="20"
+                                        marginRight="10"
+                                        SVG="@res/svg/ico-audio.svg" />
                                 <brls:Label
-                                        id="video/center/status"
-                                        horizontalAlign="center"
-                                        height="100%"
-                                        textColor="#FFFFFF"
-                                        text="/" />
+                                        width="auto"
+                                        fontSize="18"
+                                        text="@i18n/tsvitch/player/setting/track/audio" />
+                        </CustomButton>
+                        <CustomButton
+                                id="video/osd/subtitle"
+                                focusable="true"
+                                hideHighlightBackground="true"
+                                highlightCornerRadius="26"
+                                cornerRadius="24"
+                                width="auto"
+                                height="48"
+                                marginRight="14"
+                                paddingLeft="24"
+                                paddingRight="24"
+                                alignItems="center"
+                                justifyContent="center"
+                                backgroundColor="@theme/color/grey_1">
+                                <SVGImage
+                                        width="20"
+                                        height="20"
+                                        marginRight="10"
+                                        SVG="@res/svg/ico-subtitle.svg" />
                                 <brls:Label
-                                        wireframe="false"
-                                        horizontalAlign="left"
-                                        id="video/right/status"
-                                        height="100%"
-                                        width="100"
-                                        textColor="#FFFFFF"
-                                        text="00:00" />
+                                        width="auto"
+                                        fontSize="18"
+                                        text="@i18n/tsvitch/player/setting/track/subtitle" />
+                        </CustomButton>
+                        <CustomButton
+                                id="video/osd/favorite"
+                                focusable="true"
+                                hideHighlightBackground="true"
+                                highlightCornerRadius="26"
+                                cornerRadius="24"
+                                width="auto"
+                                height="48"
+                                marginRight="14"
+                                paddingLeft="24"
+                                paddingRight="24"
+                                alignItems="center"
+                                justifyContent="center"
+                                backgroundColor="@theme/color/grey_1">
+                                <SVGImage
+                                        width="20"
+                                        height="20"
+                                        marginRight="10"
+                                        SVG="@res/svg/ico-favorites.svg" />
+                                <brls:Label
+                                        width="auto"
+                                        fontSize="18"
+                                        text="@i18n/tsvitch/xtream/details/add_favorite" />
+                        </CustomButton>
+                        <brls:Box
+                                id="video/osd/icon/box"
+                                positionType="absolute"
+                                positionRight="0">
                                 <brls:Box
-                                        id="video/osd/icon/box"
-                                        positionType="absolute"
-                                        positionRight="20">
-
-                                        <brls:Box
-                                                id="video/osd/danmaku/box/volume"
-                                                hideClickAnimation="true"
-                                                alignItems="center"
-                                                justifyContent="center"
-                                                height="60"
-                                                width="60">
-                                                <SVGImage
-                                                        id="video/osd/danmaku/volume/icon"
-                                                        focusable="true"
-                                                        focusUp="video/osd/lock/box"
-                                                        focusDown="video/osd/danmaku/volume/icon"
-                                                        hideHighlightBackground="true"
-                                                        highlightCornerRadius="30"
-                                                        wireframe="false"
-                                                        height="30"
-                                                        width="30"
-                                                        SVG="@res/svg/bpx-svg-sprite-volume.svg" />
-                                        </brls:Box>
-                                        
-                                        <brls:Box
-                                                id="video/osd/favorite"
-                                                hideClickAnimation="true"
-                                                alignItems="center"
-                                                justifyContent="center"
-                                                height="60"
-                                                width="60">
-                                                <SVGImage
-                                                        id="video/osd/favorite/icon"
-                                                        wireframe="false"
-                                                        focusable="true"
-                                                        focusUp="video/osd/lock/box"
-                                                        focusDown="video/osd/favorite/icon"
-                                                        hideHighlightBackground="true"
-                                                        highlightCornerRadius="30"
-                                                        height="30"
-                                                        width="30"
-                                                        SVG="@res/svg/ico-favorites.svg" />
-                                        </brls:Box>
-
-                                        <brls:Box
-                                                id="video/osd/fullscreen"
-                                                hideClickAnimation="true"
-                                                alignItems="center"
-                                                justifyContent="center"
-                                                height="60"
-                                                width="60">
-                                                <SVGImage
-                                                        id="video/osd/fullscreen/icon"
-                                                        wireframe="false"
-                                                        focusable="true"
-                                                        focusUp="video/osd/lock/box"
-                                                        focusDown="video/osd/fullscreen/icon"
-                                                        focusRight="video/osd/fullscreen/icon"
-                                                        hideHighlightBackground="true"
-                                                        highlightCornerRadius="30"
-                                                        height="30"
-                                                        width="30"
-                                                        SVG="@res/svg/bpx-svg-sprite-fullscreen.svg" />
-                                        </brls:Box>
+                                        id="video/osd/danmaku/box/volume"
+                                        hideClickAnimation="true"
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        height="60"
+                                        width="60">
+                                        <SVGImage
+                                                id="video/osd/danmaku/volume/icon"
+                                                focusable="true"
+                                                hideHighlightBackground="true"
+                                                highlightCornerRadius="30"
+                                                height="30"
+                                                width="30"
+                                                SVG="@res/svg/bpx-svg-sprite-volume.svg" />
+                                </brls:Box>
+                                <brls:Box
+                                        id="video/osd/setting"
+                                        hideClickAnimation="true"
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        height="60"
+                                        width="60">
+                                        <SVGImage
+                                                id="video/osd/setting/icon"
+                                                focusable="true"
+                                                hideHighlightBackground="true"
+                                                highlightCornerRadius="30"
+                                                height="30"
+                                                width="30"
+                                                SVG="@res/svg/bpx-svg-sprite-setting.svg" />
+                                </brls:Box>
+                                <brls:Box
+                                        id="video/osd/fullscreen"
+                                        hideClickAnimation="true"
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        height="60"
+                                        width="60">
+                                        <SVGImage
+                                                id="video/osd/fullscreen/icon"
+                                                focusable="true"
+                                                hideHighlightBackground="true"
+                                                highlightCornerRadius="30"
+                                                height="30"
+                                                width="30"
+                                                SVG="@res/svg/bpx-svg-sprite-fullscreen.svg" />
                                 </brls:Box>
                         </brls:Box>
-                        <brls:Box
-                                cornerRadius="4"
-                                backgroundColor="@theme/brls/backdrop"
-                                detachedX="30"
-                                detachedY="-20"
-                                visibility="gone"
-                                height="32"
-                                id="video/osd/hint/box">
-                                <brls:Label
-                                        id="video/osd/hint/label"
-                                        marginLeft="10"
-                                        marginRight="10"
-                                        marginTop="4"
-                                        marginBottom="4"
-                                        maxWidth="600"
-                                        textColor="#FFFFFF" />
-                        </brls:Box>
+                </brls:Box>
+                <brls:Box
+                        cornerRadius="4"
+                        backgroundColor="@theme/brls/backdrop"
+                        positionType="absolute"
+                        positionTop="20"
+                        positionLeft="50"
+                        visibility="gone"
+                        height="32"
+                        id="video/osd/hint/box">
+                        <brls:Label
+                                id="video/osd/hint/label"
+                                marginLeft="10"
+                                marginRight="10"
+                                marginTop="4"
+                                marginBottom="4"
+                                maxWidth="600"
+                                textColor="#FFFFFF" />
                 </brls:Box>
         </brls:Box>
 
@@ -296,8 +445,6 @@
                 highlightCornerRadius="10"
                 backgroundColor="#303030A0"
                 focusable="true"
-                focusUp="video/osd/setting/icon"
-                focusDown="video/osd/icon/box"
                 focusRight="video/osd/lock/box"
                 focusLeft="video/osd/lock/box"
                 cornerRadius="8"

@@ -204,8 +204,15 @@
         "subtitle": "Feliratok"
       }
     },
+    "pause": "Szünet",
+    "resume": "Folytatás",
+    "paused": "Szüneteltetve",
+    "position": "{} / {}",
     "guide": {
-      "next": "Következik:"
+      "open": "Műsor",
+      "now": "Most",
+      "empty": "Ehhez a csatornához nincs műsorinformáció.",
+      "next": "Következik"
     }
   },
   "dialog": {

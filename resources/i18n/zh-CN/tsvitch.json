@@ -204,8 +204,15 @@
         "subtitle": "字幕"
       }
     },
+    "pause": "暂停",
+    "resume": "继续",
+    "paused": "已暂停",
+    "position": "{} / {}",
     "guide": {
-      "next": "接下来："
+      "open": "节目单",
+      "now": "正在播出",
+      "empty": "该频道暂无节目信息。",
+      "next": "接下来"
     }
   },
   "dialog": {

@@ -204,8 +204,15 @@
         "subtitle": "字幕"
       }
     },
+    "pause": "暫停",
+    "resume": "繼續",
+    "paused": "已暫停",
+    "position": "{} / {}",
     "guide": {
-      "next": "接下來："
+      "open": "節目表",
+      "now": "正在播出",
+      "empty": "此頻道沒有節目資訊。",
+      "next": "接下來"
     }
   },
   "dialog": {

@@ -269,7 +269,11 @@ void VodDetailActivity::selectSeason(size_t index) {
 void VodDetailActivity::play(const tsvitch::LiveM3u8ListResult& list, size_t index) {
     // Adult content is not added to the history. The group of an episode is its season.
     if (!ProgramConfig::instance().isAdultCategory(item.groupTitle)) HistoryManager::get()->add(list[index]);
-    Intent::openLive(list, index, nullptr);
+    if (isSeries()) {
+        Intent::openEpisodes(list, index, item);
+    } else {
+        Intent::openLive(list, index, nullptr);
+    }
 }
 
 void VodDetailActivity::playEpisode(size_t indexInSeason) {

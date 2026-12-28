@@ -4,14 +4,17 @@
 #include <borealis/core/box.hpp>
 #include <borealis/core/application.hpp>
 
+#include "core/epg_parser.hpp"
 #include "utils/event_helper.hpp"
 
 namespace brls {
 class Label;
 class ProgressSpinner;
+class Image;
 }  // namespace brls
 class MPVCore;
 class VideoProgressSlider;
+class CustomButton;
 class SVGImage;
 class VideoProfile;
 
@@ -200,8 +203,16 @@ public:
 
     bool isLive() const { return isLiveMode; }
 
-    // Text shown next to the controls in live mode (what is on air)
-    void setLiveInfo(const std::string& text);
+    // The programme on air and the following one, with their times
+    void setNowNext(const tsvitch::NowNext& value);
+
+    // Picture and text shown next to the title
+    void setDetails(const std::string& picture, const std::string& text);
+
+    void setGuideCallback(std::function<void()> callback);
+
+    // Gives the focus back to the video. Returns false when it was not on the controls.
+    bool leaveControls();
 
     void setOnLiveBehindChanged(std::function<void(bool)> cb);
     void goLive();
@@ -248,6 +259,8 @@ private:
 
     bool isLiveMode = false;
 
+    bool isAdMode = false;
+
     bool isTvControlMode = false;
 
     bool isFavorite = false;
@@ -262,8 +275,49 @@ private:
     brls::InputManager* input;
     std::function<void()> onEndCallback = nullptr;
     std::function<bool()> onErrorCallback = nullptr;
-    std::string liveInfo;
+    std::function<void()> guideCallback = nullptr;
+    std::string details;
+    tsvitch::NowNext guide;
     NVGcolor bottomBarColor             = brls::Application::getTheme().getColor("color/tsvitch");
+
+    // Button with an icon and a text, filled while it has the focus. The view is missing on Android.
+    struct Control {
+        CustomButton* view = nullptr;
+        SVGImage* image    = nullptr;
+        brls::Label* label = nullptr;
+        std::string icon;
+        std::string focusedIcon;
+        bool focused = false;
+    };
+    Control toggleControl, guideControl, audioControl, subtitleControl, favoriteControl;
+
+    void setupControls();
+    void setupControl(Control& control, const std::string& id, const std::string& icon, std::function<void()> action);
+    static void paintControl(const Control& control);
+    // Shows the ones that can be used with what is playing
+    void refreshControls();
+    void focusControls();
+    void showDetails();
+    void showNowNext();
+    void setStatusVisible(bool visible);
+
+    bool onUp();
+    bool onDown();
+    bool seekStep(int seconds);
+
+    // Not in every layout: video_view_android.xml does not have them, and BRLS_BIND throws for a missing view
+    void findOptionalViews();
+    brls::Image* logo = nullptr;
+    brls::Label* detailsLabel = nullptr;
+    brls::Box* nowBox = nullptr;
+    brls::Label* nowTitle = nullptr;
+    brls::Label* nowTime = nullptr;
+    brls::Box* nowProgress = nullptr;
+    brls::Box* nextBox = nullptr;
+    brls::Label* nextTitle = nullptr;
+    brls::Label* nextTime = nullptr;
+    brls::Label* liveInfoLabel = nullptr;  // only without the boxes above
+    brls::Label* centerStatusLabel = nullptr;
 
     BRLS_BIND(brls::Label, videoTitleLabel, "video/osd/title");
     BRLS_BIND(brls::Box, osdTopBox, "video/osd/top/box");
@@ -279,8 +333,6 @@ private:
 
     BRLS_BIND(VideoProgressSlider, osdSlider, "video/osd/bottom/progress");
     BRLS_BIND(brls::Label, leftStatusLabel, "video/left/status");
-    BRLS_BIND(brls::Label, liveInfoLabel, "video/live/info");
-    BRLS_BIND(brls::Label, centerStatusLabel, "video/center/status");
     BRLS_BIND(brls::Label, rightStatusLabel, "video/right/status");
 
     BRLS_BIND(brls::Box, btnToggle, "video/osd/toggle");

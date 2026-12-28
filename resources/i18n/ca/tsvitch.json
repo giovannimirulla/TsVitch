@@ -204,8 +204,15 @@
         "subtitle": "Subtítols"
       }
     },
+    "pause": "Pausa",
+    "resume": "Continua",
+    "paused": "En pausa",
+    "position": "{} de {}",
     "guide": {
-      "next": "A continuació:"
+      "open": "Guia",
+      "now": "Ara",
+      "empty": "Aquest canal no té programació disponible.",
+      "next": "A continuació"
     }
   },
   "dialog": {

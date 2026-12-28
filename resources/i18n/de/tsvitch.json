@@ -204,8 +204,15 @@
         "subtitle": "Untertitel"
       }
     },
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "paused": "Pausiert",
+    "position": "{} von {}",
     "guide": {
-      "next": "Danach:"
+      "open": "Programm",
+      "now": "Jetzt",
+      "empty": "Für diesen Sender ist kein Programm verfügbar.",
+      "next": "Danach"
     }
   },
   "dialog": {

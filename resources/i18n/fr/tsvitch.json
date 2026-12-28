@@ -204,8 +204,15 @@
         "subtitle": "Sous-titres"
       }
     },
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "paused": "En pause",
+    "position": "{} sur {}",
     "guide": {
-      "next": "À suivre :"
+      "open": "Guide",
+      "now": "Maintenant",
+      "empty": "Aucun programme disponible pour cette chaîne.",
+      "next": "À suivre"
     }
   },
   "dialog": {

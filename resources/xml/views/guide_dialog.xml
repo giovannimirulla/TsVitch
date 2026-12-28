@@ -1,0 +1,62 @@
+<brls:Box
+        width="100%"
+        height="100%"
+        axis="column"
+        alignItems="center"
+        justifyContent="center"
+        backgroundColor="@theme/brls/backdrop">
+        <brls:Box
+                id="guide/outside"
+                positionType="absolute"
+                positionTop="0"
+                positionLeft="0"
+                hideClickAnimation="true"
+                width="100%"
+                height="100%" />
+        <brls:Box
+                id="guide/panel"
+                axis="column"
+                width="960"
+                height="auto"
+                padding="32"
+                focusable="true"
+                hideHighlight="true"
+                cornerRadius="16"
+                backgroundColor="@theme/brls/background">
+                <brls:Label
+                        id="guide/title"
+                        width="100%"
+                        marginBottom="18"
+                        fontSize="28"
+                        singleLine="true" />
+                <brls:Label
+                        id="guide/empty"
+                        width="100%"
+                        fontSize="20"
+                        textColor="@theme/font/grey"
+                        text="@i18n/tsvitch/player/guide/empty" />
+                <brls:ScrollingFrame
+                        id="guide/frame"
+                        width="100%"
+                        height="auto"
+                        grow="1"
+                        visibility="gone">
+                        <brls:Box
+                                id="guide/rows"
+                                axis="column"
+                                width="100%"
+                                height="auto"
+                                padding="6" />
+                </brls:ScrollingFrame>
+                <TextBox
+                        id="guide/description"
+                        width="100%"
+                        height="112"
+                        marginTop="16"
+                        fontSize="19"
+                        lineHeight="1.4"
+                        maxRows="4"
+                        visibility="gone"
+                        textColor="@theme/font/grey" />
+        </brls:Box>
+</brls:Box>

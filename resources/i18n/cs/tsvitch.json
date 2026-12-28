@@ -204,8 +204,15 @@
         "subtitle": "Titulky"
       }
     },
+    "pause": "Pozastavit",
+    "resume": "Pokračovat",
+    "paused": "Pozastaveno",
+    "position": "{} z {}",
     "guide": {
-      "next": "Následuje:"
+      "open": "Program",
+      "now": "Nyní",
+      "empty": "Pro tento kanál není k dispozici program.",
+      "next": "Následuje"
     }
   },
   "dialog": {

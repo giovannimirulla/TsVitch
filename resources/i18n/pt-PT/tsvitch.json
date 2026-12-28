@@ -204,8 +204,15 @@
         "subtitle": "Legendas"
       }
     },
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "paused": "Em pausa",
+    "position": "{} de {}",
     "guide": {
-      "next": "A seguir:"
+      "open": "Guia",
+      "now": "Agora",
+      "empty": "Este canal não tem programação disponível.",
+      "next": "A seguir"
     }
   },
   "dialog": {

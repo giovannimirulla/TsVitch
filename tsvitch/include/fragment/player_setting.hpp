@@ -2,6 +2,9 @@
 
 #pragma once
 
+#include <functional>
+#include <string>
+
 #include <borealis/core/box.hpp>
 #include <borealis/core/bind.hpp>
 
@@ -34,6 +37,14 @@ public:
     static View* create();
 
     void setupCommonSetting();
+
+    enum class TrackKind { AUDIO, SUBTITLE };
+
+    // The current video has more than one option
+    static bool hasTrackChoice(TrackKind kind);
+
+    // Lets the user pick a track. The callback receives the name of the chosen one.
+    static void chooseTrack(TrackKind kind, std::function<void(const std::string& label)> onChosen = nullptr);
 
 private:
     BRLS_BIND(ButtonClose, closebtn, "button/close");

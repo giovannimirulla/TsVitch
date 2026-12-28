@@ -204,8 +204,15 @@
         "subtitle": "Undertexter"
       }
     },
+    "pause": "Pausa",
+    "resume": "Fortsätt",
+    "paused": "Pausad",
+    "position": "{} av {}",
     "guide": {
-      "next": "Härnäst:"
+      "open": "Guide",
+      "now": "Nu",
+      "empty": "Ingen programinformation för den här kanalen.",
+      "next": "Härnäst"
     }
   },
   "dialog": {

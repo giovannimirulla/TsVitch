@@ -204,8 +204,15 @@
         "subtitle": "Tekstitykset"
       }
     },
+    "pause": "Tauko",
+    "resume": "Jatka",
+    "paused": "Tauolla",
+    "position": "{}/{}",
     "guide": {
-      "next": "Seuraavaksi:"
+      "open": "Opas",
+      "now": "Nyt",
+      "empty": "Tälle kanavalle ei ole ohjelmatietoja.",
+      "next": "Seuraavaksi"
     }
   },
   "dialog": {

@@ -204,8 +204,15 @@
         "subtitle": "자막"
       }
     },
+    "pause": "일시정지",
+    "resume": "계속",
+    "paused": "일시정지됨",
+    "position": "{} / {}",
     "guide": {
-      "next": "다음:"
+      "open": "편성표",
+      "now": "지금",
+      "empty": "이 채널의 편성 정보가 없습니다.",
+      "next": "다음"
     }
   },
   "dialog": {

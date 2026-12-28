@@ -204,8 +204,15 @@
         "subtitle": "Altyazılar"
       }
     },
+    "pause": "Duraklat",
+    "resume": "Devam et",
+    "paused": "Duraklatıldı",
+    "position": "{} / {}",
     "guide": {
-      "next": "Sıradaki:"
+      "open": "Rehber",
+      "now": "Şimdi",
+      "empty": "Bu kanal için yayın akışı yok.",
+      "next": "Sıradaki"
     }
   },
   "dialog": {

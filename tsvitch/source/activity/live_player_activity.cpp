@@ -19,6 +19,7 @@
 #include "utils/playback_position_manager.hpp"
 #include "utils/shader_helper.hpp"
 #include "utils/stream_helper.hpp"
+#include "view/guide_dialog.hpp"
 #include "view/mpv_core.hpp"
 #include "view/video_view.hpp"
 
@@ -50,6 +51,7 @@ LiveActivity::~LiveActivity() {
         video->setOnEndCallback(nullptr);
         video->setOnErrorCallback(nullptr);
         video->setCustomToggleAction(nullptr);
+        video->setGuideCallback(nullptr);
     }
     const bool keepPlaying = onReturnCallback && !isAd && tsvitch::isLiveStream(liveData);
     if (video && !keepPlaying) video->stop();
@@ -60,6 +62,17 @@ LiveActivity::~LiveActivity() {
 void LiveActivity::continuePlayback(OnReturn callback) {
     alreadyPlaying   = true;
     onReturnCallback = std::move(callback);
+}
+
+void LiveActivity::setSeries(const std::string& title, const std::string& category) {
+    seriesTitle    = title;
+    seriesCategory = category;
+}
+
+// Back from a window over the video, that kept the controls visible
+void LiveActivity::onResume() {
+    Activity::onResume();
+    if (video && !video->isOSDLock()) video->showOSD(!MPVCore::instance().isPaused());
 }
 
 void LiveActivity::onContentAvailable() {
@@ -81,6 +94,8 @@ void LiveActivity::onContentAvailable() {
     video->disableCloseOnEndOfFile();
     video->setFullscreenIcon(true);
     video->setFavoriteCallback([this](bool) { FavoriteManager::get()->toggle(this->liveData); });
+
+    video->setGuideCallback([this]() { this->openGuide(); });
 
     video->setOnErrorCallback([this]() {
         if (!isAd) return false;
@@ -113,8 +128,12 @@ void LiveActivity::onContentAvailable() {
     mpvSubscribed   = true;
 
     guideTimer.setCallback([this]() {
-        // The programme shown has ended
-        if (guide.now.stop && std::time(nullptr) >= guide.now.stop) this->loadGuide();
+        const bool ended = guide.now.stop && std::time(nullptr) >= guide.now.stop;
+        if (ended) {
+            this->loadGuide();
+        } else {
+            this->showGuide();  // moves the progress of the programme on
+        }
     });
     guideTimer.start(30000);
 
@@ -162,11 +181,28 @@ void LiveActivity::registerActions() {
 }
 
 void LiveActivity::goBack() {
+    if (!video->isOSDLock() && video->leaveControls()) return;
     if (video->isOSDLock() || (video->getTvControlMode() && video->isOSDShown())) {
         video->toggleOSD();
     } else {
         brls::Application::popActivity();
     }
+}
+
+static std::string joinDetails(const std::string& first, const std::string& second) {
+    return first.empty() || second.empty() ? first + second : first + "  •  " + second;
+}
+
+void LiveActivity::showDetails() {
+    const bool isEpisode = !seriesTitle.empty();
+    // The title of an episode often begins with the one of the series
+    const bool addSeries = isEpisode && liveData.title.rfind(seriesTitle, 0) != 0;
+    video->setTitle(addSeries ? seriesTitle + " - " + liveData.title : liveData.title);
+
+    std::string position;
+    if (channelList.size() > 1 && (isEpisode || tsvitch::isLiveStream(liveData)))
+        position = brls::getStr("tsvitch/player/position", currentChannelIndex + 1, channelList.size());
+    video->setDetails(liveData.logo, joinDetails(isEpisode ? seriesCategory : liveData.groupTitle, position));
 }
 
 void LiveActivity::switchChannel(int step) {
@@ -195,8 +231,8 @@ void LiveActivity::switchChannel(int step) {
 void LiveActivity::showChannel() {
     ++*requestToken;
     guide = {};
-    video->setLiveInfo("");
-    video->setTitle(liveData.title);
+    showGuide();
+    showDetails();
     video->setFavoriteIcon(FavoriteManager::get()->isFavorite(liveData.url));
     video->setStatusLabelLeft("");
     if (alreadyPlaying) {
@@ -314,20 +350,23 @@ void LiveActivity::loadGuide() {
     });
 }
 
-static std::string formatTime(long long time) {
-    std::time_t value = time;
-    char text[16];
-    std::strftime(text, sizeof(text), "%H:%M", std::localtime(&value));
-    return text;
-}
+void LiveActivity::showGuide() { video->setNowNext(guide); }
 
-void LiveActivity::showGuide() {
-    std::string text;
-    if (!guide.now.title.empty())
-        text = formatTime(guide.now.start) + " - " + formatTime(guide.now.stop) + "  " + guide.now.title;
-    if (!guide.next.title.empty()) {
-        if (!text.empty()) text += "   |   ";
-        text += "tsvitch/player/guide/next"_i18n + " " + formatTime(guide.next.start) + "  " + guide.next.title;
-    }
-    video->setLiveInfo(text);
+void LiveActivity::openGuide() {
+    if (guideDialog) return;
+    std::weak_ptr<int> token = requestToken;
+    const int id             = *requestToken;
+    guideDialog              = new GuideDialog(liveData.title);
+    guideDialog->setOnClose([this, token]() {
+        if (!token.expired()) guideDialog = nullptr;
+    });
+    video->showOSD(false);
+    brls::Application::pushActivity(new brls::Activity(guideDialog), brls::TransitionAnimation::NONE);
+    tsvitch::fetchProgrammes(liveData, [this, token, id](const std::vector<tsvitch::Programme>& programmes) {
+        auto current = token.lock();
+        if (!current || *current != id) return;
+        guide = tsvitch::findNowNext(programmes, std::time(nullptr));
+        this->showGuide();
+        if (guideDialog) guideDialog->setProgrammes(programmes);
+    });
 }

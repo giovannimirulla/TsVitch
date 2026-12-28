@@ -74,46 +74,76 @@ std::vector<Track> getTracks(const std::string& type) {
     return tracks;
 }
 
+struct TrackType {
+    std::string title;
+    std::string type;
+    std::string property;
+    bool canDisable;
+};
+
+TrackType getTrackType(PlayerSetting::TrackKind kind) {
+    if (kind == PlayerSetting::TrackKind::AUDIO)
+        return {"tsvitch/player/setting/track/audio"_i18n, "audio", "aid", false};
+    return {"tsvitch/player/setting/track/subtitle"_i18n, "sub", "sid", true};
+}
+
+std::vector<Track> getTrackOptions(const TrackType& type) {
+    auto tracks = getTracks(type.type);
+    if (type.canDisable && !tracks.empty()) {
+        bool none = std::none_of(tracks.begin(), tracks.end(), [](const Track& t) { return t.selected; });
+        tracks.insert(tracks.begin(), Track{"no", "hints/off"_i18n, none});
+    }
+    return tracks;
+}
+
 }  // namespace
+
+bool PlayerSetting::hasTrackChoice(TrackKind kind) {
+    // Called often while playing: the names of the options are not needed
+    const auto type    = getTrackType(kind);
+    const auto& tracks = MPVCore::instance().tracks;
+    const auto count = std::count_if(tracks.begin(), tracks.end(), [&](const auto& t) { return t.type == type.type; });
+    return count + (type.canDisable ? 1 : 0) > 1;
+}
+
+void PlayerSetting::chooseTrack(TrackKind kind, std::function<void(const std::string& label)> onChosen) {
+    const auto type   = getTrackType(kind);
+    const auto tracks = getTrackOptions(type);
+    std::vector<std::string> labels;
+    int selected = -1;
+    for (size_t i = 0; i < tracks.size(); i++) {
+        labels.push_back(tracks[i].label);
+        if (tracks[i].selected) selected = (int)i;
+    }
+    BaseDropdown::text(
+        type.title, labels,
+        [type, tracks, onChosen](int index) {
+            if (index < 0 || index >= (int)tracks.size()) return;
+            MPVCore::instance().command_async("set", type.property, tracks[index].id);
+            if (onChosen) onChosen(tracks[index].label);
+        },
+        selected);
+}
 
 // Idea from NX Media, the fork by YusufGuntekin95
 void PlayerSetting::setupTrackSetting() {
-    auto setup = [](brls::DetailCell* cell, const std::string& title, const std::string& type,
-                    const std::string& property, bool canDisable) {
-        auto tracks = getTracks(type);
-        if (canDisable && !tracks.empty()) {
-            bool none = std::none_of(tracks.begin(), tracks.end(), [](const Track& t) { return t.selected; });
-            tracks.insert(tracks.begin(), Track{"no", "hints/off"_i18n, none});
-        }
-        cell->setText(title);
-        // Nothing to choose from
-        if (tracks.size() < 2) {
+    auto setup = [](brls::DetailCell* cell, TrackKind kind) {
+        const auto type = getTrackType(kind);
+        cell->setText(type.title);
+        if (!hasTrackChoice(kind)) {
             cell->setVisibility(brls::Visibility::GONE);
             return;
         }
-        for (const auto& track : tracks)
+        for (const auto& track : getTrackOptions(type))
             if (track.selected) cell->setDetailText(track.label);
 
-        cell->registerClickAction([cell, title, property, tracks](brls::View*) {
-            std::vector<std::string> labels;
-            int selected = -1;
-            for (size_t i = 0; i < tracks.size(); i++) {
-                labels.push_back(tracks[i].label);
-                if (tracks[i].label == cell->detail->getFullText()) selected = (int)i;
-            }
-            BaseDropdown::text(
-                title, labels,
-                [cell, property, tracks](int index) {
-                    if (index < 0 || index >= (int)tracks.size()) return;
-                    MPVCore::instance().command_async("set", property, tracks[index].id);
-                    cell->setDetailText(tracks[index].label);
-                },
-                selected);
+        cell->registerClickAction([cell, kind](brls::View*) {
+            chooseTrack(kind, [cell](const std::string& label) { cell->setDetailText(label); });
             return true;
         });
     };
-    setup(btnAudioTrack, "tsvitch/player/setting/track/audio"_i18n, "audio", "aid", false);
-    setup(btnSubtitleTrack, "tsvitch/player/setting/track/subtitle"_i18n, "sub", "sid", true);
+    setup(btnAudioTrack, TrackKind::AUDIO);
+    setup(btnSubtitleTrack, TrackKind::SUBTITLE);
 }
 
 void PlayerSetting::setupCommonSetting() {

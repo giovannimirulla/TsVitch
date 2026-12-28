@@ -204,8 +204,15 @@
         "subtitle": "Onderskrifte"
       }
     },
+    "pause": "Wag",
+    "resume": "Hervat",
+    "paused": "Onderbreek",
+    "position": "{} van {}",
     "guide": {
-      "next": "Volgende:"
+      "open": "Gids",
+      "now": "Nou",
+      "empty": "Geen programinligting vir hierdie kanaal nie.",
+      "next": "Volgende"
     }
   },
   "dialog": {

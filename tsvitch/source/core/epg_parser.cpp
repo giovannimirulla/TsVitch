@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <ctime>
 #include <nlohmann/json.hpp>
 
 #include "core/playlist_parser.hpp"
@@ -29,6 +30,23 @@ std::vector<Programme> upcomingProgrammes(std::vector<Programme> programmes, lon
               [](const Programme& a, const Programme& b) { return a.start < b.start; });
     if (programmes.size() > limit) programmes.resize(limit);
     return programmes;
+}
+
+float programmeProgress(const Programme& programme, long long time) {
+    if (programme.stop <= programme.start) return 0;
+    const float progress = static_cast<float>(time - programme.start) / static_cast<float>(programme.stop - programme.start);
+    return std::clamp(progress, 0.0f, 1.0f);
+}
+
+std::string formatClock(long long time) {
+    const std::time_t value = time;
+    char text[16];
+    std::strftime(text, sizeof(text), "%H:%M", std::localtime(&value));
+    return text;
+}
+
+std::string formatPeriod(const Programme& programme) {
+    return formatClock(programme.start) + " – " + formatClock(programme.stop);
 }
 
 long long parseXmltvTime(const std::string& text) {
@@ -73,6 +91,15 @@ std::string decodeBase64(const std::string& text) {
     return out;
 }
 
+static std::string cleanDescription(const std::string& text) {
+    std::string result = sanitizeText(text);
+    if (result.size() <= MAX_DESCRIPTION_BYTES) return result;
+    size_t end = MAX_DESCRIPTION_BYTES;
+    // Not in the middle of a UTF-8 character
+    while (end > 0 && (static_cast<unsigned char>(result[end]) & 0xC0) == 0x80) end--;
+    return result.substr(0, end) + "…";
+}
+
 static long long jsonNumber(const nlohmann::json& item, const char* key) {
     if (!item.contains(key)) return 0;
     const auto& value = item[key];
@@ -90,6 +117,8 @@ std::vector<Programme> parseXtreamEpg(const std::string& body) {
         programme.start = jsonNumber(item, "start_timestamp");
         programme.stop  = jsonNumber(item, "stop_timestamp");
         programme.title = sanitizeText(decodeBase64(item["title"].get<std::string>()));
+        if (item.contains("description") && item["description"].is_string())
+            programme.description = cleanDescription(decodeBase64(item["description"].get<std::string>()));
         if (programme.start && programme.stop > programme.start && !programme.title.empty())
             programmes.push_back(std::move(programme));
     }
@@ -150,6 +179,13 @@ static std::string unescapeXml(std::string_view text) {
     return out;
 }
 
+static std::string_view elementText(std::string_view parent, const std::string& name) {
+    const size_t open  = parent.find("<" + name);
+    const size_t begin = open == std::string_view::npos ? open : parent.find('>', open);
+    const size_t end   = begin == std::string_view::npos ? begin : parent.find("</" + name + ">", begin);
+    return end == std::string_view::npos ? std::string_view() : parent.substr(begin + 1, end - begin - 1);
+}
+
 void XmltvReader::readProgramme(std::string_view element) {
     std::string_view tag = element.substr(0, element.find('>'));
     std::string channel  = unescapeXml(attribute(tag, "channel"));
@@ -160,11 +196,8 @@ void XmltvReader::readProgramme(std::string_view element) {
     programme.stop  = parseXmltvTime(attribute(tag, "stop"));
     if (!programme.start || programme.stop <= from || programme.start >= to) return;
 
-    size_t open  = element.find("<title");
-    size_t begin = open == std::string_view::npos ? open : element.find('>', open);
-    size_t end   = begin == std::string_view::npos ? begin : element.find("</title>", begin);
-    if (end == std::string_view::npos) return;
-    programme.title = sanitizeText(unescapeXml(element.substr(begin + 1, end - begin - 1)));
+    programme.title       = sanitizeText(unescapeXml(elementText(element, "title")));
+    programme.description = cleanDescription(unescapeXml(elementText(element, "desc")));
     if (!programme.title.empty()) programmes[channel].push_back(std::move(programme));
 }
 

@@ -491,8 +491,15 @@
       "end": "Não há mais comentários.",
       "delete": "Após excluir o comentário, todas as respostas abaixo dele serão excluídas\n\nDeseja continuar?"
     },
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "paused": "Pausado",
+    "position": "{} de {}",
     "guide": {
-      "next": "A seguir:"
+      "open": "Guia",
+      "now": "Agora",
+      "empty": "Este canal não tem programação disponível.",
+      "next": "A seguir"
     }
   },
   "dialog": {

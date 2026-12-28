@@ -204,8 +204,15 @@
         "subtitle": "Subtítulos"
       }
     },
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "paused": "En pausa",
+    "position": "{} de {}",
     "guide": {
-      "next": "Después:"
+      "open": "Guía",
+      "now": "Ahora",
+      "empty": "Este canal no tiene programación disponible.",
+      "next": "Después"
     }
   },
   "dialog": {

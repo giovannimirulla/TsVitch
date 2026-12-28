@@ -204,8 +204,15 @@
         "subtitle": "Napisy"
       }
     },
+    "pause": "Wstrzymaj",
+    "resume": "Wznów",
+    "paused": "Wstrzymano",
+    "position": "{} z {}",
     "guide": {
-      "next": "Następnie:"
+      "open": "Program",
+      "now": "Teraz",
+      "empty": "Brak programu dla tego kanału.",
+      "next": "Następnie"
     }
   },
   "dialog": {

@@ -22,7 +22,7 @@ static void equal(const A& actual, const B& expected, int line) {
     std::cerr << "tests.cpp:" << line << ": got '" << actual << "', expected '" << expected << "'\n";
     failures++;
 }
-#define EQUAL(actual, expected) equal(actual, expected, __LINE__)
+#define EQUAL(actual, expected) ::equal(actual, expected, __LINE__)
 
 static void testM3u() {
     auto list = parseM3u(
@@ -257,6 +257,55 @@ static void testEpg() {
     EQUAL(parseXtreamEpg("[]").size(), 0u);
 }
 
+static void testProgrammeDescription() {
+    // "Ciao!" and "Line one\nline two" in base64
+    auto listings = parseXtreamEpg(
+        R"({"epg_listings":[
+            {"title":"Q2lhbyE=","description":"TGluZSBvbmUKbGluZSB0d28=","start_timestamp":1,"stop_timestamp":2},
+            {"title":"Q2lhbyE=","description":null,"start_timestamp":2,"stop_timestamp":3},
+            {"title":"Q2lhbyE=","start_timestamp":3,"stop_timestamp":4}]})");
+    EQUAL(listings.size(), 3u);
+    EQUAL(listings[0].description, "Line one line two");
+    EQUAL(listings[1].description, "");
+    EQUAL(listings[2].description, "");
+
+    auto readXmltv = [](const std::string& elements) {
+        XmltvReader reader({"a"}, 0, 86400 * 2);
+        reader.feed("<programme start=\"19700101010000\" stop=\"19700102000000\" channel=\"a\"><title>T</title>" +
+                    elements + "</programme>");
+        return reader.programmes["a"].at(0);
+    };
+    EQUAL(readXmltv("<desc lang=\"it\">Tom &amp; Jerry</desc>").description, "Tom & Jerry");
+    EQUAL(readXmltv("<desc><![CDATA[A <b>]]></desc>").description, "A <b>");
+    EQUAL(readXmltv("").description, "");
+    EQUAL(readXmltv("<desc/>").description, "");
+    EQUAL(readXmltv("<desc/>").title, "T");
+
+    // Every offset of the two-byte characters around the limit
+    for (const std::string prefix : {"", "x"}) {
+        std::string text = prefix;
+        while (text.size() < MAX_DESCRIPTION_BYTES * 2) text += "\xC3\xA8";
+        const auto cut = readXmltv("<desc>" + text + "</desc>").description;
+        const std::string ellipsis = "\xE2\x80\xA6";
+        EQUAL(cut.size() <= MAX_DESCRIPTION_BYTES + ellipsis.size(), true);
+        EQUAL(cut.size() > MAX_DESCRIPTION_BYTES - 2, true);
+        EQUAL(cut.substr(cut.size() - ellipsis.size()), ellipsis);
+        EQUAL((cut.size() - ellipsis.size() - prefix.size()) % 2, 0u);
+    }
+    const std::string exact(MAX_DESCRIPTION_BYTES, 'x');
+    EQUAL(readXmltv("<desc>" + exact + "</desc>").description, exact);
+}
+
+static void testProgrammeProgress() {
+    const Programme programme{100, 300, "P", ""};
+    EQUAL(programmeProgress(programme, 50), 0.0f);
+    EQUAL(programmeProgress(programme, 100), 0.0f);
+    EQUAL(programmeProgress(programme, 150), 0.25f);
+    EQUAL(programmeProgress(programme, 300), 1.0f);
+    EQUAL(programmeProgress(programme, 900), 1.0f);
+    EQUAL(programmeProgress({}, 900), 0.0f);
+}
+
 static void testUpcomingProgrammes() {
     const std::vector<Programme> guide = {
         {300, 400, "third"}, {0, 100, "over"}, {200, 300, "second"}, {100, 200, "first"}, {400, 500, "fourth"}};
@@ -380,6 +429,8 @@ int main() {
     testRedact();
     testEpg();
     testUpcomingProgrammes();
+    testProgrammeDescription();
+    testProgrammeProgress();
     testChannelGroups();
     testLastWatched();
     testCache();

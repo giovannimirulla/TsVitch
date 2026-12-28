@@ -506,8 +506,15 @@
       "end": "Non ci sono altri commenti.",
       "delete": "Dopo aver eliminato il commento, tutte le risposte sotto il commento verranno eliminate\n\nVuoi continuare?"
     },
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "paused": "In pausa",
+    "position": "{} di {}",
     "guide": {
-      "next": "A seguire:"
+      "open": "Guida",
+      "now": "Ora",
+      "empty": "Nessuna programmazione disponibile per questo canale.",
+      "next": "A seguire"
     }
   },
   "dialog": {

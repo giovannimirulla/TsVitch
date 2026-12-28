@@ -13,7 +13,11 @@ struct Programme {
     long long start = 0;  // unix time
     long long stop  = 0;
     std::string title;
+    std::string description = {};
 };
+
+// Longer descriptions are cut: a guide holds thousands of them, and only a few lines are shown
+inline constexpr size_t MAX_DESCRIPTION_BYTES = 400;
 
 struct NowNext {
     Programme now;  // empty title when unknown
@@ -25,6 +29,13 @@ NowNext findNowNext(const std::vector<Programme>& programmes, long long time);
 
 // The programmes that are not over at the given time, in order, up to the limit
 std::vector<Programme> upcomingProgrammes(std::vector<Programme> programmes, long long time, size_t limit);
+
+// How much of the programme is over at the given time, from 0 to 1
+float programmeProgress(const Programme& programme, long long time);
+
+// Local time: "21:30", and "21:30 – 22:15"
+std::string formatClock(long long time);
+std::string formatPeriod(const Programme& programme);
 
 // "20260131203000 +0100" -> unix time, 0 when malformed
 long long parseXmltvTime(const std::string& text);

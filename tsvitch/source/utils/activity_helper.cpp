@@ -23,6 +23,15 @@ void Intent::openLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t 
     registerFullscreen(activity);
 }
 
+void Intent::openEpisodes(const std::vector<tsvitch::LiveM3u8>& episodes, size_t index,
+                          const tsvitch::LiveM3u8& series) {
+    if (index >= episodes.size()) return;
+    auto activity = new LiveActivity(episodes, index);
+    activity->setSeries(series.title, series.groupTitle);
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
+}
+
 void Intent::openDetails(const tsvitch::LiveM3u8& item, std::function<void()> onClose) {
     auto activity = new VodDetailActivity(item, std::move(onClose));
     brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);

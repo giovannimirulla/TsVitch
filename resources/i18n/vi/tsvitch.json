@@ -204,8 +204,15 @@
         "subtitle": "Phụ đề"
       }
     },
+    "pause": "Tạm dừng",
+    "resume": "Tiếp tục",
+    "paused": "Đã tạm dừng",
+    "position": "{} / {}",
     "guide": {
-      "next": "Tiếp theo:"
+      "open": "Lịch chiếu",
+      "now": "Hiện tại",
+      "empty": "Kênh này không có lịch phát sóng.",
+      "next": "Tiếp theo"
     }
   },
   "dialog": {

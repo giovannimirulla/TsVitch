@@ -204,8 +204,15 @@
         "subtitle": "Undertekster"
       }
     },
+    "pause": "Pause",
+    "resume": "Fortsett",
+    "paused": "På pause",
+    "position": "{} av {}",
     "guide": {
-      "next": "Neste:"
+      "open": "Guide",
+      "now": "Nå",
+      "empty": "Ingen programoversikt for denne kanalen.",
+      "next": "Neste"
     }
   },
   "dialog": {

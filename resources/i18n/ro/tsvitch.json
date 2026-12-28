@@ -204,8 +204,15 @@
         "subtitle": "Subtitrări"
       }
     },
+    "pause": "Pauză",
+    "resume": "Continuă",
+    "paused": "În pauză",
+    "position": "{} din {}",
     "guide": {
-      "next": "Urmează:"
+      "open": "Ghid",
+      "now": "Acum",
+      "empty": "Nu există program disponibil pentru acest canal.",
+      "next": "Urmează"
     }
   },
   "dialog": {
