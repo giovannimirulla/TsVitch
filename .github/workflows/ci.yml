@@ -70,13 +70,14 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
-      # OpenGL with prebuilt libraries: quick enough for every change. Releases use build.yaml (deko3d).
+      # TEMP (validation only, do not merge to dev): deko3d build to exercise the
+      # from-source switch-ffmpeg (ffmpeg.patch / H.264 fix). Normally this is opengl.
       - name: Build
-        run: bash scripts/build_switch.sh --renderer opengl --mpv-version 0.36.0 --builtin-nsp off
+        run: bash scripts/build_switch.sh --renderer deko3d
       - uses: actions/upload-artifact@v4
         with:
-          name: TsVitch-switch-opengl
-          path: cmake-build-switch-opengl/TsVitch.nro
+          name: TsVitch-switch-deko3d
+          path: cmake-build-switch/TsVitch.nro
           if-no-files-found: error
 
   build-macos:
