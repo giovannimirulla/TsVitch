@@ -33,6 +33,11 @@ void testProxy(std::function<void(bool ok, const std::string& message)> callback
 // Guide of the current playlist (XMLTV), given when the playlist is loaded
 void setGuide(const Playlist& playlist);
 
+using ProgrammesCallback = std::function<void(const std::vector<Programme>& programmes)>;
+
+// Guide of a live channel, in no particular order; never called when there is no guide for it
+void fetchProgrammes(const LiveM3u8& channel, ProgrammesCallback callback);
+
 // What is on air on a live channel; never called when there is no guide for it
 void fetchNowNext(const LiveM3u8& channel, std::function<void(NowNext)> callback);
 

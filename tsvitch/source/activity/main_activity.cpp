@@ -5,6 +5,7 @@
 #include <borealis/core/touch/tap_gesture.hpp>
 
 #include "utils/activity_helper.hpp"
+#include "view/mpv_core.hpp"
 #include "view/auto_tab_frame.hpp"
 #include "view/custom_button.hpp"
 #include "view/support_view.hpp"
@@ -35,15 +36,21 @@ void MainActivity::setupButton(CustomButton* button, const std::string& icon, st
     });
 }
 
+// The channel in the preview would go on playing behind the settings
+static void openSettings() {
+    MPVCore::instance().stop();
+    Intent::openSettings();
+}
+
 void MainActivity::onContentAvailable() {
-    setupButton(settingBtn, "ico-setting", []() { Intent::openSettings(); });
+    setupButton(settingBtn, "ico-setting", []() { openSettings(); });
     setupButton(supportBtn, "ico-support", []() { SupportView::openDialog(); });
 
     for (auto button : {brls::BUTTON_START, brls::BUTTON_BACK})
         this->registerAction(
             "tsvitch/setting/title"_i18n, button,
             [](brls::View*) {
-                Intent::openSettings();
+                openSettings();
                 return true;
             },
             true);

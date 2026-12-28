@@ -21,6 +21,12 @@ namespace tsvitch {
 static constexpr long long PLAYLIST_CACHE_SECONDS = 15 * 60;
 static constexpr long long GUIDE_REFRESH_SECONDS  = 3 * 3600;
 
+// Providers refuse the guide (HTTP 429) when it is asked for too often
+static constexpr long long XTREAM_EPG_CACHE_SECONDS = 5 * 60;
+static constexpr long long XTREAM_EPG_PAUSE_SECONDS = 60;
+static constexpr long HTTP_OK                       = 200;
+static constexpr long HTTP_TOO_MANY_REQUESTS        = 429;
+
 static long long now() {
     return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch())
         .count();
@@ -216,10 +222,21 @@ struct Guide {
     std::function<void()> pending;  // answer for the last channel opened while loading
 };
 
+// Guide of a single Xtream channel
+struct XtreamEpg {
+    std::vector<Programme> programmes;
+    long long loadedAt = 0;
+    std::vector<ProgrammesCallback> pending;  // not empty while a request is running
+};
+
 }  // namespace
 
 // Only used on the UI thread; a new playlist replaces the object, which orphans pending downloads
 static std::shared_ptr<Guide> guide = std::make_shared<Guide>();
+
+// Only used on the UI thread. The key is the stream url, that tells the account too.
+static std::map<std::string, XtreamEpg> xtreamEpgs;
+static long long xtreamEpgPausedUntil = 0;
 
 void setGuide(const Playlist& playlist) {
     if (playlist.epgUrl == guide->url && !guide->url.empty()) return;
@@ -273,13 +290,13 @@ static std::map<std::string, std::vector<Programme>> downloadGuide(const std::st
     return std::move(reader.programmes);
 }
 
-static void fetchGuideNowNext(const std::string& id, std::function<void(NowNext)> callback) {
+static void fetchGuideProgrammes(const std::string& id, ProgrammesCallback callback) {
     auto current = guide;
     if (id.empty() || current->url.empty() || !current->channels.count(id)) return;
 
     auto answer = [current, id, callback]() {
         auto it = current->programmes.find(id);
-        if (it != current->programmes.end()) callback(findNowNext(it->second, now()));
+        if (it != current->programmes.end()) callback(it->second);
     };
     if (current->loadedAt && now() - current->loadedAt < GUIDE_REFRESH_SECONDS) {
         answer();
@@ -307,23 +324,67 @@ static void fetchGuideNowNext(const std::string& id, std::function<void(NowNext)
         });
 }
 
-void fetchNowNext(const LiveM3u8& channel, std::function<void(NowNext)> callback) {
+static void failXtreamEpg(const std::string& url) { xtreamEpgs[url].pending.clear(); }
+
+static void storeXtreamEpg(const std::string& url, std::vector<Programme> programmes) {
+    auto& epg      = xtreamEpgs[url];
+    epg.programmes = std::move(programmes);
+    epg.loadedAt   = now();
+    auto pending   = std::move(epg.pending);
+    epg.pending.clear();
+    if (epg.programmes.empty()) return;
+    // A copy: a callback may ask for another channel
+    const auto result = epg.programmes;
+    for (const auto& callback : pending) callback(result);
+}
+
+static void fetchXtreamEpg(const XtreamAccount& account, const LiveM3u8& channel, ProgrammesCallback callback) {
+    auto& epg        = xtreamEpgs[channel.url];
+    const bool fresh = epg.loadedAt && now() - epg.loadedAt < XTREAM_EPG_CACHE_SECONDS;
+    if (fresh || now() < xtreamEpgPausedUntil) {
+        const auto programmes = epg.programmes;
+        if (!programmes.empty()) callback(programmes);
+        return;
+    }
+    epg.pending.push_back(std::move(callback));
+    if (epg.pending.size() > 1) return;  // already being requested
+
+    const std::string url     = channel.url;
+    // Not get_short_epg: some providers answer it with the next few hours only, whatever the limit is
+    const std::string request = account.apiUrl("get_simple_data_table&stream_id=" + urlEncode(channel.id));
+    background(
+        [url, request]() {
+            const auto response = get(request);
+            if (response.status_code == HTTP_OK) {
+                auto programmes = parseXtreamEpg(response.text);
+                brls::sync([url, programmes]() { storeXtreamEpg(url, programmes); });
+                return;
+            }
+            const bool tooMany = response.status_code == HTTP_TOO_MANY_REQUESTS;
+            brls::sync([url, tooMany]() {
+                if (tooMany) xtreamEpgPausedUntil = now() + XTREAM_EPG_PAUSE_SECONDS;
+                failXtreamEpg(url);
+            });
+        },
+        [url](const std::string&) { failXtreamEpg(url); });
+}
+
+void fetchProgrammes(const LiveM3u8& channel, ProgrammesCallback callback) {
     if (channel.type != CONTENT_LIVE) return;
     if (!isXtreamMode()) {
-        fetchGuideNowNext(channel.id, std::move(callback));
+        fetchGuideProgrammes(channel.id, std::move(callback));
         return;
     }
     // Favorites may come from another source: ask only for channels of this account
     const auto account = currentXtreamAccount();
     if (!account.isComplete() || channel.url != account.streamUrl("live", channel.id, "ts")) return;
-    background(
-        [=]() {
-            auto response   = get(account.apiUrl("get_short_epg&limit=3&stream_id=" + urlEncode(channel.id)));
-            auto programmes = parseXtreamShortEpg(response.text);
-            if (programmes.empty()) return;
-            brls::sync([callback, programmes]() { callback(findNowNext(programmes, now())); });
-        },
-        [](const std::string&) {});
+    fetchXtreamEpg(account, channel, std::move(callback));
+}
+
+void fetchNowNext(const LiveM3u8& channel, std::function<void(NowNext)> callback) {
+    fetchProgrammes(channel, [callback](const std::vector<Programme>& programmes) {
+        callback(findNowNext(programmes, now()));
+    });
 }
 
 }  // namespace tsvitch

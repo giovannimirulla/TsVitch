@@ -50,9 +50,16 @@ LiveActivity::~LiveActivity() {
         video->setOnEndCallback(nullptr);
         video->setOnErrorCallback(nullptr);
         video->setCustomToggleAction(nullptr);
-        video->stop();
     }
+    const bool keepPlaying = onReturnCallback && !isAd && tsvitch::isLiveStream(liveData);
+    if (video && !keepPlaying) video->stop();
+    if (onReturnCallback) onReturnCallback(liveData, keepPlaying);
     if (onCloseCallback) onCloseCallback();
+}
+
+void LiveActivity::continuePlayback(OnReturn callback) {
+    alreadyPlaying   = true;
+    onReturnCallback = std::move(callback);
 }
 
 void LiveActivity::onContentAvailable() {
@@ -192,7 +199,11 @@ void LiveActivity::showChannel() {
     video->setTitle(liveData.title);
     video->setFavoriteIcon(FavoriteManager::get()->isFavorite(liveData.url));
     video->setStatusLabelLeft("");
-    play();
+    if (alreadyPlaying) {
+        startLive();
+    } else {
+        play();
+    }
     loadGuide();
 }
 
@@ -250,6 +261,12 @@ void LiveActivity::startLive() {
     const bool live = tsvitch::isLiveStream(liveData);
     restorePosition = !live;
     updateMode(live);
+    if (std::exchange(alreadyPlaying, false)) {
+        if (MPVCore::instance().isPlaying()) video->hideLoading();
+        video->refreshToggleIcon();
+        video->showOSD();
+        return;
+    }
     video->setUrl(liveData.url);
 }
 

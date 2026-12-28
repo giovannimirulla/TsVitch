@@ -56,6 +56,20 @@
                         lineColor="@theme/color/line"
                         lineRight="1"
                         id="dynamic/up/recyclingGrid" />
+                <RecyclingGrid
+                        grow="1"
+                        width="auto"
+                        paddingLeft="10"
+                        paddingRight="10"
+                        marginTop="14"
+                        marginBottom="8"
+                        itemHeight="56"
+                        itemSpace="8"
+                        preFetchLine="3"
+                        spanCount="1"
+                        wireframe="false"
+                        visibility="gone"
+                        id="home/live/channelList" />
         </brls:Box>
         <RecyclingGrid
                 paddingLeft="20"
@@ -67,6 +81,12 @@
                 wireframe="false"
                 preFetchLine="2"
                 id="home/live/recyclingGrid" />
+        <LivePreview
+                id="home/live/preview"
+                marginTop="80"
+                marginLeft="20"
+                marginRight="20"
+                visibility="gone" />
 
 
         <brls:Box

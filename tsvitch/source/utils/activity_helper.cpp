@@ -59,6 +59,15 @@ void Intent::openLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t 
     registerFullscreen(activity);
 }
 
+void Intent::expandLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t index,
+                        std::function<void(const tsvitch::LiveM3u8&, bool)> onReturn) {
+    if (index >= channelList.size()) return;
+    auto activity = new LiveActivity(channelList, index);
+    activity->continuePlayback(std::move(onReturn));
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
+}
+
 void Intent::openSettings(std::function<void()> onClose) {
     auto activity = new SettingsActivity(onClose);
     brls::Application::pushActivity(activity);

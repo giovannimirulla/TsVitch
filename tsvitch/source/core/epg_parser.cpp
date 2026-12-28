@@ -21,6 +21,16 @@ NowNext findNowNext(const std::vector<Programme>& programmes, long long time) {
     return result;
 }
 
+std::vector<Programme> upcomingProgrammes(std::vector<Programme> programmes, long long time, size_t limit) {
+    programmes.erase(std::remove_if(programmes.begin(), programmes.end(),
+                                    [time](const Programme& programme) { return programme.stop <= time; }),
+                     programmes.end());
+    std::sort(programmes.begin(), programmes.end(),
+              [](const Programme& a, const Programme& b) { return a.start < b.start; });
+    if (programmes.size() > limit) programmes.resize(limit);
+    return programmes;
+}
+
 long long parseXmltvTime(const std::string& text) {
     if (text.size() < 12 || !std::all_of(text.begin(), text.begin() + 12, [](unsigned char c) { return std::isdigit(c); }))
         return 0;
@@ -70,7 +80,7 @@ static long long jsonNumber(const nlohmann::json& item, const char* key) {
     return value.is_string() ? std::atoll(value.get<std::string>().c_str()) : 0;
 }
 
-std::vector<Programme> parseXtreamShortEpg(const std::string& body) {
+std::vector<Programme> parseXtreamEpg(const std::string& body) {
     std::vector<Programme> programmes;
     auto data = nlohmann::json::parse(body, nullptr, false);
     if (!data.is_object() || !data.contains("epg_listings") || !data["epg_listings"].is_array()) return programmes;

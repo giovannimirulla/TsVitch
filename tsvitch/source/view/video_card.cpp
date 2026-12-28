@@ -11,8 +11,8 @@ void BaseVideoCard::prepareForReuse() { this->picture->setImageFromRes("pictures
 
 void BaseVideoCard::cacheForReuse() { ImageHelper::clear(this->picture); }
 
-RecyclingGridItemLiveVideoCard::RecyclingGridItemLiveVideoCard() {
-    this->inflateFromXMLRes("xml/views/video_card_live.xml");
+RecyclingGridItemLiveVideoCard::RecyclingGridItemLiveVideoCard(const std::string& layout) {
+    this->inflateFromXMLRes(layout);
 }
 
 RecyclingGridItemLiveVideoCard::~RecyclingGridItemLiveVideoCard() { ImageHelper::clear(this->picture); }
@@ -20,7 +20,8 @@ RecyclingGridItemLiveVideoCard::~RecyclingGridItemLiveVideoCard() { ImageHelper:
 void RecyclingGridItemLiveVideoCard::setChannel(const tsvitch::LiveM3u8& channel) {
     this->liveData = channel;
     this->labelGroup->setText(channel.groupTitle);
-    this->boxHint->setVisibility(channel.groupTitle.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+    if (this->labelGroup->getVisibility() != brls::Visibility::GONE)
+        this->boxHint->setVisibility(channel.groupTitle.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
     this->labelTitle->setText(channel.title);
     this->labelChno->setText(channel.chno);
     this->boxChno->setVisibility(channel.chno.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
@@ -36,4 +37,8 @@ void RecyclingGridItemLiveVideoCard::setFavoriteIcon(bool isFavorite) {
 
 RecyclingGridItemLiveVideoCard* RecyclingGridItemLiveVideoCard::create() {
     return new RecyclingGridItemLiveVideoCard();
+}
+
+RecyclingGridItemLiveVideoCard* RecyclingGridItemLiveVideoCard::createRow() {
+    return new RecyclingGridItemLiveVideoCard("xml/views/channel_row.xml");
 }

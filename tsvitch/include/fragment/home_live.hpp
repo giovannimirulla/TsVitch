@@ -11,6 +11,7 @@
 
 class RecyclingGrid;
 class CustomButton;
+class LivePreview;
 
 // Main tab. With a M3U playlist it shows its channels; with an Xtream account it starts from three
 // cards (Live TV / Movies / Series), and a series opens the list of its episodes.
@@ -20,6 +21,7 @@ public:
     ~HomeLive() override;
 
     void onShow() override;
+    void onHide() override;
 
     static View* create();
 
@@ -41,9 +43,19 @@ private:
     const tsvitch::LiveM3u8ListResult& items() const;
     // Builds the category list and selects one of them
     void showItems();
-    void selectGroup(size_t index);
+    void selectGroup(size_t index, bool open = true);
     void showGroup(const std::string& group);
     void showCards(tsvitch::LiveM3u8ListResult channels);
+    // Live channels have a layout of their own: one list on the left, first of the categories and then of
+    // the channels of the chosen one, and the small player on the right
+    void setLiveLayout(bool enabled);
+    bool isLiveLayout() const;
+    void setListOpen(bool open);
+    // Where the items are shown in the current layout
+    RecyclingGrid* grid();
+    // The first press plays the channel in the preview, the second one expands it
+    void previewChannel(const tsvitch::LiveM3u8ListResult& list, size_t index);
+    void expandPreview();
     bool isLocked(const std::string& group) const;
     void askPin(const std::string& group);
 
@@ -67,6 +79,9 @@ private:
     long long loadedAt = 0;
     tsvitch::LiveM3u8 series;  // the one shown in the episodes page
     tsvitch::LiveM3u8ListResult episodes;
+    tsvitch::LiveM3u8ListResult previewList;  // the channels that the fullscreen player can move to
+    size_t previewIndex = 0;
+    bool listOpen       = false;              // the channels are shown instead of the categories
     std::set<std::string> unlockedGroups;  // until the app is closed
 
     std::shared_ptr<int> requestId = std::make_shared<int>(0);
@@ -76,6 +91,8 @@ private:
     brls::Event<XtreamData>::Subscription xtreamSubscription;
 
     BRLS_BIND(RecyclingGrid, recyclingGrid, "home/live/recyclingGrid");
+    BRLS_BIND(RecyclingGrid, channelList, "home/live/channelList");
+    BRLS_BIND(LivePreview, preview, "home/live/preview");
     BRLS_BIND(RecyclingGrid, groupGrid, "dynamic/up/recyclingGrid");
     BRLS_BIND(CustomButton, searchField, "home/search");
     BRLS_BIND(brls::Label, searchLabel, "home/search/label");

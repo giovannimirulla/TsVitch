@@ -1,0 +1,55 @@
+<brls:Box
+        width="auto"
+        height="auto"
+        axis="row"
+        alignItems="center"
+        paddingLeft="12"
+        paddingRight="12"
+        backgroundColor="@theme/color/grey_1"
+        cornerRadius="14"
+        highlightCornerRadius="16">
+        <brls:Box
+                id="video/card/chno_box"
+                width="52"
+                height="auto">
+                <brls:Label
+                        id="video/card/label/chno"
+                        width="48"
+                        fontSize="16"
+                        singleLine="true"
+                        textColor="@theme/font/grey" />
+        </brls:Box>
+        <brls:Box
+                id="video/card/pic_box"
+                width="60"
+                height="40"
+                marginRight="14">
+                <brls:Image
+                        id="video/card/picture"
+                        width="60"
+                        height="40"
+                        cornerRadius="6"
+                        scalingType="fit"
+                        image="@res/pictures/video-card-bg.png" />
+        </brls:Box>
+        <brls:Label
+                id="video/card/label/title"
+                grow="1"
+                width="auto"
+                fontSize="19"
+                singleLine="true" />
+        <SVGImage
+                id="video/card/ico/favorite"
+                width="22"
+                height="22"
+                marginLeft="8"
+                visibility="gone"
+                SVG="@res/svg/ico-favorite-on.svg" />
+        <brls:Box
+                id="video/card/hint"
+                visibility="gone">
+                <brls:Label
+                        id="video/card/label/group"
+                        visibility="gone" />
+        </brls:Box>
+</brls:Box>

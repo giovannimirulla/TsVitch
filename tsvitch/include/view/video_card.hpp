@@ -19,7 +19,8 @@ protected:
 
 class RecyclingGridItemLiveVideoCard : public BaseVideoCard {
 public:
-    RecyclingGridItemLiveVideoCard();
+    // The layout can be a card or a row of a list: both have the same elements
+    explicit RecyclingGridItemLiveVideoCard(const std::string& layout = "xml/views/video_card_live.xml");
 
     ~RecyclingGridItemLiveVideoCard() override;
 
@@ -30,6 +31,7 @@ public:
     void setFavoriteIcon(bool isFavorite);
 
     static RecyclingGridItemLiveVideoCard* create();
+    static RecyclingGridItemLiveVideoCard* createRow();
 
 private:
     tsvitch::LiveM3u8 liveData;

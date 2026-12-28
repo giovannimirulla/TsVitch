@@ -179,11 +179,28 @@ static void testEpg() {
         EQUAL(result.next.title, "Film <1>");
     }
 
-    auto listings = parseXtreamShortEpg(
+    auto listings = parseXtreamEpg(
         R"({"epg_listings":[{"title":"Q2lhbyE=","start_timestamp":"100","stop_timestamp":200},{"title":null}]})");
     EQUAL(listings.size(), 1u);
     EQUAL(listings[0].title, "Ciao!");
-    EQUAL(parseXtreamShortEpg("[]").size(), 0u);
+    EQUAL(parseXtreamEpg("[]").size(), 0u);
+}
+
+static void testUpcomingProgrammes() {
+    const std::vector<Programme> guide = {
+        {300, 400, "third"}, {0, 100, "over"}, {200, 300, "second"}, {100, 200, "first"}, {400, 500, "fourth"}};
+
+    auto programmes = upcomingProgrammes(guide, 150, 3);
+    EQUAL(programmes.size(), 3u);
+    EQUAL(programmes[0].title, "first");
+    EQUAL(programmes[1].title, "second");
+    EQUAL(programmes[2].title, "third");
+
+    // A programme is over at the very second it stops
+    EQUAL(upcomingProgrammes(guide, 200, 1)[0].title, "second");
+    EQUAL(upcomingProgrammes(guide, 150, 10).size(), 4u);
+    EQUAL(upcomingProgrammes(guide, 500, 3).size(), 0u);
+    EQUAL(upcomingProgrammes({}, 0, 3).size(), 0u);
 }
 
 static void testCache() {
@@ -240,6 +257,7 @@ int main() {
     testEpisodes();
     testRedact();
     testEpg();
+    testUpcomingProgrammes();
     testCache();
     testVersions();
     if (failures) {

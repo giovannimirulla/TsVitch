@@ -20,6 +20,13 @@ public:
     explicit LiveActivity(const std::vector<tsvitch::LiveM3u8>& channels, size_t startIndex,
                           std::function<void()> onClose = nullptr);
 
+    // Receives the last channel, and whether it is still playing
+    using OnReturn = std::function<void(const tsvitch::LiveM3u8& channel, bool playing)>;
+
+    // To be called before showing the activity: the first channel is already playing, and a live channel
+    // is not stopped when the activity is closed
+    void continuePlayback(OnReturn callback);
+
     void onContentAvailable() override;
 
     ~LiveActivity() override;
@@ -44,6 +51,8 @@ private:
 
     VideoView* video = nullptr;
     std::function<void()> onCloseCallback;
+    OnReturn onReturnCallback;
+    bool alreadyPlaying = false;
 
     std::vector<tsvitch::LiveM3u8> channelList;
     size_t currentChannelIndex = 0;

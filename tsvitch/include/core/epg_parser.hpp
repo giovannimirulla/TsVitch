@@ -23,13 +23,16 @@ struct NowNext {
 // Picks what is on air at the given time and what follows
 NowNext findNowNext(const std::vector<Programme>& programmes, long long time);
 
+// The programmes that are not over at the given time, in order, up to the limit
+std::vector<Programme> upcomingProgrammes(std::vector<Programme> programmes, long long time, size_t limit);
+
 // "20260131203000 +0100" -> unix time, 0 when malformed
 long long parseXmltvTime(const std::string& text);
 
 std::string decodeBase64(const std::string& text);
 
-// Response of player_api.php?action=get_short_epg
-std::vector<Programme> parseXtreamShortEpg(const std::string& body);
+// Response of player_api.php?action=get_simple_data_table, or get_short_epg
+std::vector<Programme> parseXtreamEpg(const std::string& body);
 
 // Reads an XMLTV document in chunks and keeps only the programmes of the wanted channels that
 // overlap the given period. Guides are often larger than the memory available on a Switch.

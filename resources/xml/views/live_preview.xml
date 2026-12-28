@@ -1,0 +1,42 @@
+<brls:Box
+        axis="column"
+        width="640"
+        height="auto">
+        <brls:Box
+                id="live/preview/screen"
+                width="640"
+                height="360"
+                axis="column"
+                justifyContent="center"
+                alignItems="center">
+                <SVGImage
+                        id="live/preview/icon"
+                        width="96"
+                        height="96"
+                        SVG="@res/svg/ico-hub-live.svg" />
+                <brls:ProgressSpinner
+                        id="live/preview/loading"
+                        visibility="gone"
+                        width="80"
+                        height="80" />
+                <brls:Label
+                        id="live/preview/message"
+                        visibility="gone"
+                        width="560"
+                        fontSize="16"
+                        textColor="#FFFFFF"
+                        horizontalAlign="center" />
+        </brls:Box>
+        <brls:Label
+                id="live/preview/title"
+                width="640"
+                marginTop="14"
+                fontSize="26"
+                singleLine="true" />
+        <brls:Box
+                id="live/preview/programmes"
+                axis="column"
+                width="640"
+                height="auto"
+                marginTop="6" />
+</brls:Box>
