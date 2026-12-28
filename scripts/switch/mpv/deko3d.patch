@@ -1079,7 +1079,7 @@ new file mode 100644
 index 0000000000..8b37478f39
 --- /dev/null
 +++ b/video/out/deko3d/ra_dk.c
-@@ -0,0 +1,1268 @@
+@@ -0,0 +1,1285 @@
 +/*
 + * Copyright (c) 2024 averne <averne381@gmail.com>
 + *
@@ -1419,6 +1419,9 @@ index 0000000000..8b37478f39
 +void ra_dk_unregister_texture(struct ra *ra, struct ra_tex_dk *tex) {
 +    struct priv *priv = ra->priv;
 +
++    if (tex->descriptor_idx < 0)
++        return;
++
 +    priv->allocated_descriptors[tex->descriptor_idx / 64] &= ~(1ull << (tex->descriptor_idx % 64));
 +}
 +
@@ -1431,8 +1434,9 @@ index 0000000000..8b37478f39
 +        uint64_t *pos = &priv->allocated_descriptors[i];
 +        if (*pos == -1ull)
 +            continue;
-+        tex_priv->descriptor_idx = __builtin_ctzll(~*pos);
-+        *pos |= (1ull << tex_priv->descriptor_idx);
++        int bit = __builtin_ctzll(~*pos);
++        tex_priv->descriptor_idx = i * 64 + bit;
++        *pos |= (1ull << bit);
 +        break;
 +    }
 +
@@ -1467,12 +1471,16 @@ index 0000000000..8b37478f39
 +}
 +
 +static void dk_tex_destroy(struct ra *ra, struct ra_tex *tex) {
++    struct priv          *priv = ra->priv;
 +    struct ra_tex_dk *tex_priv = tex->priv;
 +
 +    ra_dk_unregister_texture(ra, tex_priv);
 +
-+    if (tex_priv->memblock)
++    // In-flight frames may still be sampling from this memory
++    if (tex_priv->memblock) {
++        dkQueueWaitIdle(priv->dk->queue);
 +        dkMemBlockDestroy(tex_priv->memblock);
++    }
 +
 +    talloc_free(tex);
 +}
@@ -1707,10 +1715,14 @@ index 0000000000..8b37478f39
 +}
 +
 +static void dk_buf_destroy(struct ra *ra, struct ra_buf *buf) {
++    struct priv          *priv = ra->priv;
 +    struct ra_buf_dk *buf_priv = buf->priv;
 +
-+    if (buf_priv->memblock)
++    // In-flight commands may still be accessing this memory
++    if (buf_priv->memblock) {
++        dkQueueWaitIdle(priv->dk->queue);
 +        dkMemBlockDestroy(buf_priv->memblock);
++    }
 +
 +    talloc_free(buf);
 +}
@@ -1854,7 +1866,12 @@ index 0000000000..8b37478f39
 +}
 +
 +static void dk_renderpass_destroy(struct ra *ra, struct ra_renderpass *pass) {
++    struct priv             *priv = ra->priv;
 +    struct ra_rpass_dk *pass_priv = pass->priv;
++
++    // In-flight frames may still be using the shader code and vertex data
++    if (pass_priv->shader_memblock || pass_priv->vao_memblock)
++        dkQueueWaitIdle(priv->dk->queue);
 +
 +    if (pass_priv->shader_memblock)
 +        dkMemBlockDestroy(pass_priv->shader_memblock);
@@ -2570,7 +2587,7 @@ new file mode 100644
 index 0000000000..d90c10333b
 --- /dev/null
 +++ b/video/out/hwdec/hwdec_deko3d.c
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,292 @@
 +/*
 + * Copyright (c) 2024 averne <averne381@gmail.com>
 + *
@@ -2717,6 +2734,10 @@ index 0000000000..d90c10333b
 +
 +static void destroy_cache_entry(struct ra_hwdec_mapper *mapper, struct cached_texture *e) {
 +    struct priv *priv = mapper->priv;
++
++    // In-flight frames may still be sampling from this memory through its descriptors
++    if (e->memblock)
++        dkQueueWaitIdle(priv->dk->queue);
 +
 +    for (int i = 0; i < priv->num_planes; ++i)
 +        ra_dk_unregister_texture(mapper->ra, e->tex[i]);
