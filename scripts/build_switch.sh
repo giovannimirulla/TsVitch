@@ -375,10 +375,18 @@ build_ffmpeg_from_source() {
         switch-libass switch-libfribidi switch-freetype switch-harfbuzz \
         switch-mbedtls switch-dav1d || { echo "❌ Failed to install ffmpeg build dependencies"; return 1; }
 
-    # makepkg needs fakeroot (and the base build tools); not all present in the devkitPro image
+    # makepkg needs fakeroot (and zstd/xz to compress the package); the devkitPro image
+    # (Debian-based) ships dkp-pacman but not these, so install them via the system apt.
     if ! command -v fakeroot >/dev/null 2>&1; then
-        pacman -Sy --needed --noconfirm fakeroot make patch gzip || {
-            echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+        if command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y fakeroot zstd xz-utils || {
+                echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+        elif command -v pacman >/dev/null 2>&1; then
+            pacman -Sy --needed --noconfirm fakeroot zstd xz || {
+                echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+        else
+            echo "❌ No system package manager to install fakeroot"; return 1
+        fi
     fi
 
     ( cd "$dir" && rm -f ./*.pkg.tar.* )
