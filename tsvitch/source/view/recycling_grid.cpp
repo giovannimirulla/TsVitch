@@ -649,6 +649,8 @@ float RecyclingGrid::getPaddingRight() {
 }
 
 brls::View* RecyclingGrid::getDefaultFocus() {
+    // A hidden list keeps its cells, and Borealis would give them the focus
+    if (this->getVisibility() != brls::Visibility::VISIBLE) return nullptr;
     if (this->dataSource && this->dataSource->getItemCount() > 0) return ScrollingFrame::getDefaultFocus();
     return nullptr;
 }
