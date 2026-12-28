@@ -6,6 +6,12 @@
             axis="column"
             width="100%"
             height="100%">
+        <VideoBackdrop
+                positionType="absolute"
+                positionLeft="0"
+                positionTop="0"
+                width="100%"
+                height="100%"/>
         <AutoTabFrame
                 id="main/tabFrame"
                 grow="1"

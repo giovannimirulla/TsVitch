@@ -10,6 +10,7 @@
 #include "api/playlist_client.hpp"
 #include "view/mpv_core.hpp"
 #include "view/svg_image.hpp"
+#include "view/video_backdrop.hpp"
 
 using namespace brls::literals;
 
@@ -143,9 +144,10 @@ void LivePreview::onMpvEvent(MpvEventEnum event) {
 void LivePreview::draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
                        brls::FrameContext* ctx) {
     const auto area = screen->getFrame();
-    if (state == State::PLAYING) {
+    if (state == State::PLAYING) VideoBackdrop::request(area);
+    if (state == State::PLAYING && VideoBackdrop::isReady()) {
         // The interface is painted over the video at the end of the frame: no background here
-        MPVCore::instance().draw(area, this->getAlpha());
+        MPVCore::instance().draw(area, this->getAlpha(), false);
     } else {
         nvgBeginPath(vg);
         nvgFillColor(vg, a(nvgRGB(0, 0, 0)));

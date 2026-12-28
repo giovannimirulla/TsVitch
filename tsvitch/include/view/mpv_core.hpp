@@ -146,6 +146,8 @@ struct MpvTrack {
     bool selected = false;
 };
 
+struct NVGcontext;
+
 class MPVCore : public brls::Singleton<MPVCore> {
 public:
     MPVCore();
@@ -223,7 +225,17 @@ public:
 
     static void disableDimming(bool disable);
 
-    void draw(brls::Rect rect, float alpha = 1.0);
+    // Without a framebuffer of its own mpv clears everything outside of the video too
+#if defined(MPV_SW_RENDER) || defined(MPV_USE_FB)
+    static constexpr bool PAINTS_WHOLE_WINDOW = false;
+#else
+    static constexpr bool PAINTS_WHOLE_WINDOW = true;
+#endif
+
+    // The background around the video hides what was drawn before: see VideoBackdrop to leave it out
+    void draw(brls::Rect rect, float alpha = 1.0, bool withBackground = true);
+
+    static void paintAround(NVGcontext* vg, brls::Rect area);
 
     mpv_render_context *getContext();
 

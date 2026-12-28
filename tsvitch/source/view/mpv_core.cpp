@@ -713,7 +713,18 @@ void MPVCore::setFrameSize(brls::Rect r) {
 
 bool MPVCore::isValid() { return mpv_context != nullptr; }
 
-void MPVCore::draw(brls::Rect area, float alpha) {
+void MPVCore::paintAround(NVGcontext *vg, brls::Rect area) {
+    const float width = brls::Application::contentWidth, height = brls::Application::contentHeight;
+    nvgBeginPath(vg);
+    nvgFillColor(vg, brls::Application::getTheme().getColor("brls/background"));
+    nvgRect(vg, 0, 0, area.getMinX(), height);
+    nvgRect(vg, area.getMaxX(), 0, width - area.getMaxX(), height);
+    nvgRect(vg, area.getMinX() - 1, 0, area.getWidth() + 2, area.getMinY());
+    nvgRect(vg, area.getMinX() - 1, area.getMaxY(), area.getWidth() + 2, height - area.getMaxY());
+    nvgFill(vg);
+}
+
+void MPVCore::draw(brls::Rect area, float alpha, bool withBackground) {
     if (mpv_context == nullptr) return;
     if (!(this->rect == area)) setFrameSize(area);
 
@@ -755,18 +766,8 @@ void MPVCore::draw(brls::Rect area, float alpha) {
 #endif
         mpvRenderContextReportSwap(this->mpv_context);
 
-        if (rect.getWidth() < brls::Application::contentWidth) {
-            auto *vg = brls::Application::getNVGContext();
-            nvgBeginPath(vg);
-            nvgFillColor(vg, brls::Application::getTheme().getColor("brls/background"));
-            nvgRect(vg, 0, 0, rect.getMinX(), brls::Application::contentHeight);
-            nvgRect(vg, rect.getMaxX(), 0, brls::Application::contentWidth - rect.getMaxX(),
-                    brls::Application::contentHeight);
-            nvgRect(vg, rect.getMinX() - 1, 0, rect.getWidth() + 2, rect.getMinY());
-            nvgRect(vg, rect.getMinX() - 1, rect.getMaxY(), rect.getWidth() + 2,
-                    brls::Application::contentHeight - rect.getMaxY());
-            nvgFill(vg);
-        }
+        if (withBackground && rect.getWidth() < brls::Application::contentWidth)
+            paintAround(brls::Application::getNVGContext(), rect);
     }
 #else
 
