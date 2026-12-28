@@ -303,10 +303,12 @@ select_packages() {
     
     if [ "$renderer" = "deko3d" ]; then
         # deko3d requires additional libraries
+        # switch-ffmpeg is built from source below (build_ffmpeg_from_source) so that our
+        # ffmpeg.patch — including the H.264 null-reference fix — is actually compiled in,
+        # instead of the prebuilt package that carries no patches.
         printf '%s\n' \
             "deko3d-8939ff80f94d061dbc7d107e08b8e3be53e2938b-1-any.pkg.tar.zst" \
             "libuam-f8c9eef01ffe06334d530393d636d69e2b52744b-1-any.pkg.tar.zst" \
-            "switch-ffmpeg-7.1-1-any.pkg.tar.zst" \
             "${base_pkgs[@]}"
         
         # deko3d-specific mpv packages
@@ -360,6 +362,52 @@ install_package() {
     }
 }
 
+# Build switch-ffmpeg from the local PKGBUILD so that ffmpeg.patch (which carries the
+# Switch nvtegra decode port and the H.264 null-reference fix) is compiled in. The prebuilt
+# package pulled from the wiliwili release has no patches, so the decoder crash would remain.
+build_ffmpeg_from_source() {
+    local dir="scripts/switch/ffmpeg"
+    echo "🔨 Building switch-ffmpeg from source (applying ffmpeg.patch)..."
+
+    # Build/link dependencies (standard devkitPro portlibs)
+    dkp-pacman -S --needed --noconfirm \
+        switch-pkg-config dkp-toolchain-vars switch-zlib switch-bzip2 \
+        switch-libass switch-libfribidi switch-freetype switch-harfbuzz \
+        switch-mbedtls switch-dav1d || { echo "❌ Failed to install ffmpeg build dependencies"; return 1; }
+
+    # makepkg needs fakeroot (and zstd/xz to compress the package); the devkitPro image
+    # (Debian-based) ships dkp-pacman but not these, so install them via the system apt.
+    if ! command -v fakeroot >/dev/null 2>&1; then
+        if command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y fakeroot zstd xz-utils || {
+                echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+        elif command -v pacman >/dev/null 2>&1; then
+            pacman -Sy --needed --noconfirm fakeroot zstd xz || {
+                echo "❌ Failed to install fakeroot (needed by makepkg)"; return 1; }
+        else
+            echo "❌ No system package manager to install fakeroot"; return 1
+        fi
+    fi
+
+    ( cd "$dir" && rm -f ./*.pkg.tar.* )
+
+    # makepkg refuses to run as root, so build as an unprivileged user when we are root (CI docker).
+    if [ "$(id -u)" -eq 0 ]; then
+        id builder >/dev/null 2>&1 || useradd -m builder
+        chown -R builder "$dir"
+        su builder -s /bin/bash -c "export DEVKITPRO='${DEVKITPRO}' DEVKITA64='${DEVKITPRO}/devkitA64' PATH='${DEVKITPRO}/tools/bin:/usr/local/bin:/usr/bin:/bin'; cd '$(pwd)/${dir}' && dkp-makepkg -f --skipinteg" \
+            || { echo "❌ switch-ffmpeg build failed"; return 1; }
+    else
+        ( cd "$dir" && dkp-makepkg -f --skipinteg ) || { echo "❌ switch-ffmpeg build failed"; return 1; }
+    fi
+
+    local pkg
+    pkg=$(ls -1 "$dir"/switch-ffmpeg-*.pkg.tar.* 2>/dev/null | head -1)
+    [ -n "$pkg" ] || { echo "❌ switch-ffmpeg package was not produced"; return 1; }
+    dkp-pacman -U --noconfirm "$pkg" || { echo "❌ Failed to install the built switch-ffmpeg"; return 1; }
+    echo "✅ switch-ffmpeg (patched) built and installed"
+}
+
 # CPU core detection (portable between Linux/macOS)
 cpu_cores() {
     if command -v nproc >/dev/null 2>&1; then
@@ -381,6 +429,9 @@ if [ "$RENDERER" = "deko3d" ]; then
     while IFS= read -r pkg; do
         install_package "$pkg" || exit 1
     done < <(select_packages "$RENDERER" "$MPV_VERSION")
+
+    # Build the patched switch-ffmpeg from source (before mpv, which links against it)
+    build_ffmpeg_from_source || exit 1
 fi
 
 # Attempt to use mpv 0.41.0 if requested (must succeed for deko3d)
