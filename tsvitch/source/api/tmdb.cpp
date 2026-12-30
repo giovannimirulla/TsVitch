@@ -37,7 +37,7 @@ int64_t steadyMs() {
 
 int64_t nowSeconds() { return static_cast<int64_t>(std::time(nullptr)); }
 
-std::string trim(std::string text) {
+std::string trimText(std::string text) {
     auto first = text.find_first_not_of(" \t\r\n");
     if (first == std::string::npos) return "";
     auto last = text.find_last_not_of(" \t\r\n");
@@ -156,7 +156,7 @@ std::string TmdbService::apiKey() const {
             std::ifstream in(std::filesystem::path(ProgramConfig::instance().getConfigDir()) / "tmdb_key.txt");
             std::getline(in, found);
         }
-        found = trim(found);
+        found = trimText(found);
         if (found.empty()) found = TMDB_API_KEY;
         return found;
     }();
