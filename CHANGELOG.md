@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.1.0]
+
+> ❤️ **TsVitch lives on donations.** If you want the project to stay alive, please support it on
+> [Ko-fi](https://ko-fi.com/giovannimirulla) or [GitHub Sponsors](https://github.com/sponsors/giovannimirulla).
+
+Most of this release ports features from the [IPTV Player](https://github.com/murat303/iptv-player) fork (by muratgokce) and adapts them to TsVitch's interface.
+
+### ✨ New
+
+- **Discover**: a new tab that suggests movies and series — a highlighted title, collections and genres — built from TMDB metadata for the content already in your playlist.
+- **"More like this"** on a movie's page, with related titles from the same collection and genre.
+- **Trailers**: play a title's YouTube trailer straight from its page.
+- **"Start over"** on a movie you had already begun, to watch it from the beginning.
+- **Download button** on the movie page.
+- **TMDB rating** shown on the page when the provider gives none.
+- **"Read more"** on the synopsis: the full plot, director and cast open in a dialog when the text is cut short.
+- **Watched marks on episodes**: a series episode shows a tick once watched, and Y marks it watched or unwatched.
+- **History**: remove a single entry with Y, or clear the whole history.
+- **Favorites**: filter the tab by type — live, movies or series — with chips (LB/RB to switch).
+
+### 💅 Interface
+
+- Discover's highlighted title now uses the TsVitch brand orange.
+- "Start over" and "Trailer" have their own icons instead of reusing the play icon.
+
+### 🌐 Translations
+
+- The new texts are written in English and Italian; the other languages fall back to English for now. Corrections from native speakers are welcome.
+
+### 🧹 Cleanup
+
+- Removed dead DLNA/casting leftovers inherited from the old upstream base.
+
 ## [1.0.2]
 
 ### 🐛 Fixes
