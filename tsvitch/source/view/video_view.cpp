@@ -760,6 +760,12 @@ void VideoView::setUrl(const std::string& url, int start, int end, const std::ve
     mpvCore->setUrl(url, genExtraUrlParam(start, end, audios));
 }
 
+void VideoView::setUrlWithOptions(const std::string& url, const std::string& options) {
+    mpvCore->setUrl(url, options);
+}
+
+void VideoView::setOsdHint(const std::string& hint) { this->setStatusLabelLeft(hint); }
+
 void VideoView::setUrl(const std::vector<EDLUrl>& edl_urls, int start, int end) {
     std::string url = "edl://";
     std::vector<std::string> urls;

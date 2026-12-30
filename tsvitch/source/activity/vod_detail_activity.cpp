@@ -181,6 +181,7 @@ void VodDetailActivity::setupButtons() {
         button->addGestureRecognizer(new brls::TapGestureRecognizer(button));
     };
     setup(playButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->play({item}, 0); });
+    setup(trailerButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->openTrailer(); });
     setup(favoriteButton, "ico-favorites.svg", "ico-favorites-activate.svg", [this]() {
         FavoriteManager::get()->toggle(item);
         this->updateFavorites();
@@ -254,18 +255,21 @@ void VodDetailActivity::showDetails(const tsvitch::VodDetails& details) {
 }
 
 void VodDetailActivity::requestTmdb() {
-    // A series keeps its room for seasons and episodes; the shelf is for movies
-    if (isSeries()) return;
     auto& tmdb = tsvitch::TmdbService::instance();
     int type = 0, id = Catalog::instance().tmdbOf(item, type);
     if (!tmdb.enabled() || id <= 0) return;
     auto alive = this->alive;
     tmdb.details(type, id, [this, alive, id](const tsvitch::TmdbDetails& result) {
-        if (alive->load() && result.ok) this->showSimilar(id, result);
+        if (alive->load() && result.ok) this->showTmdb(id, result);
     });
 }
 
-void VodDetailActivity::showSimilar(int tmdb, const tsvitch::TmdbDetails& details) {
+void VodDetailActivity::showTmdb(int tmdb, const tsvitch::TmdbDetails& details) {
+    tmdbTrailers = details.trailers;
+    this->updateTrailerButton();
+    // A series keeps its room for seasons and episodes; the shelf is for movies
+    if (isSeries()) return;
+
     // The other movies of its film series first, then what TMDB recommends; only titles the catalogue has
     std::vector<tsvitch::LiveM3u8> similar;
     std::unordered_set<int64_t> seen{TmdbStore::key(1, tmdb)};
@@ -292,6 +296,15 @@ void VodDetailActivity::showSimilar(int tmdb, const tsvitch::TmdbDetails& detail
         nullptr, true));
     similarBox->setVisibility(brls::Visibility::VISIBLE);
     plot->setMaxRows(3);
+}
+
+void VodDetailActivity::updateTrailerButton() {
+    trailerButton->setVisibility(tmdbTrailers.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
+}
+
+void VodDetailActivity::openTrailer() {
+    if (tmdbTrailers.empty()) return;
+    Intent::openTrailer(item.title, tmdbTrailers);
 }
 
 void VodDetailActivity::showSeasons() {

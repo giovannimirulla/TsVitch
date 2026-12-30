@@ -37,9 +37,11 @@ private:
     void loadMovie();
     void loadSeries();
     void showDetails(const tsvitch::VodDetails& details);
-    // Movies: the catalogue titles TMDB suggests after this one (its film series first), in a compact shelf
+    // TMDB enrichment: the trailer button (movies and series) and, for a movie, a shelf of related titles
     void requestTmdb();
-    void showSimilar(int tmdb, const tsvitch::TmdbDetails& details);
+    void showTmdb(int tmdb, const tsvitch::TmdbDetails& details);
+    void updateTrailerButton();
+    void openTrailer();
     void showSeasons();
     void selectSeason(size_t index);
 
@@ -63,6 +65,8 @@ private:
     std::shared_ptr<int> requestToken = std::make_shared<int>(0);
     // False once the activity is gone: a late TMDB answer must not touch it
     std::shared_ptr<std::atomic<bool>> alive = std::make_shared<std::atomic<bool>>(true);
+    // The title's YouTube trailers from TMDB (the app's language first); empty hides the button
+    std::vector<tsvitch::TmdbVideo> tmdbTrailers;
 
     BRLS_BIND(brls::Image, cover, "vod/cover");
     BRLS_BIND(brls::Label, title, "vod/title");
@@ -73,6 +77,7 @@ private:
     BRLS_BIND(brls::Box, castRow, "vod/cast/row");
     BRLS_BIND(brls::Label, cast, "vod/cast");
     BRLS_BIND(CustomButton, playButton, "vod/play");
+    BRLS_BIND(CustomButton, trailerButton, "vod/trailer");
     BRLS_BIND(CustomButton, favoriteButton, "vod/favorite");
     BRLS_BIND(brls::Label, favoriteLabel, "vod/favorite/label");
     BRLS_BIND(CustomButton, refreshButton, "vod/refresh");

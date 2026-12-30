@@ -8,6 +8,7 @@
 #include "activity/hint_activity.hpp"
 #include "activity/vod_detail_activity.hpp"
 #include "activity/discover_list_activity.hpp"
+#include "activity/trailer_activity.hpp"
 
 #include "utils/activity_helper.hpp"
 #include "utils/config_helper.hpp"
@@ -29,6 +30,13 @@ void Intent::openDiscoverList(const std::string& collectionId, const std::string
                               std::function<void()> onClose) {
     watchClosing();
     auto activity = new DiscoverListActivity(collectionId, title, std::move(onClose));
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
+}
+
+void Intent::openTrailer(const std::string& title, const std::vector<tsvitch::TmdbVideo>& videos) {
+    watchClosing();
+    auto activity = new TrailerActivity(title, videos);
     brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
     registerFullscreen(activity);
 }

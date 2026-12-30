@@ -54,6 +54,12 @@ public:
 
     void setUrl(const std::vector<EDLUrl>& edl_urls, int start = 0, int end = -1);
 
+    // Plays a url with raw mpv per-file options (comma-separated key=value): used for the YouTube trailer stream
+    void setUrlWithOptions(const std::string& url, const std::string& options);
+
+    // A persistent line under the title (the trailer name and the skip keys)
+    void setOsdHint(const std::string& hint);
+
     static std::string genExtraUrlParam(int start, int end, const std::string& audio);
 
     static std::string genExtraUrlParam(int start, int end, const std::vector<std::string>& audios = {});

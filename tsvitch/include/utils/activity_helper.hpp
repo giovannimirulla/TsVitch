@@ -1,7 +1,9 @@
 #pragma once
 #include <string>
+#include <vector>
 #include <borealis/core/event.hpp>
 #include "api/tsvitch/result/home_live_result.h"
+#include "api/tmdb.hpp"
 
 class Intent {
 public:
@@ -18,6 +20,9 @@ public:
     // Every title of a Discover collection (a genre, a theme, a studio...) in a poster grid
     static void openDiscoverList(const std::string& collectionId, const std::string& title,
                                  std::function<void()> onClose = nullptr);
+
+    // A title's trailer from YouTube in the app's player (the videos are tried in order)
+    static void openTrailer(const std::string& title, const std::vector<tsvitch::TmdbVideo>& videos);
 
     // True once the app is closing: an activity's onClose must not run then (the screens below are gone)
     static bool isClosing();
