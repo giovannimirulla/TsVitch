@@ -107,8 +107,6 @@ jobs:
           tag_name: v${{ github.event.inputs.version }}
           files: |
             ${{ needs.version.outputs.DIST_NRO }}/TsVitch.nro
-            ${{ needs.version.outputs.DIST_INTEL_DMG }}/${{ needs.version.outputs.DIST_INTEL_DMG }}.dmg
-            ${{ needs.version.outputs.DIST_ARM_DMG }}/${{ needs.version.outputs.DIST_ARM_DMG }}.dmg
             ${{ needs.version.outputs.DIST_UNIVERSAL_DMG }}/${{ needs.version.outputs.DIST_UNIVERSAL_DMG }}.dmg
             ${{ needs.version.outputs.DIST_ANDROID_APK }}/${{ needs.version.outputs.DIST_ANDROID_APK }}.apk
           draft: true
@@ -169,7 +167,7 @@ jobs:
           fetch-depth: 0
 
       - name: install deps
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         run: |
           brew install create-dmg dylibbundler
           brew tap xfangfang/wiliwili
@@ -177,14 +175,14 @@ jobs:
           brew install -v mpv-wiliwili
 
       - name: Update gamepad mappings
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         id: gamepad
         run: |
           BRLS_GLFW="library/borealis/library/lib/extern/glfw"
           cmake -P ${BRLS_GLFW}/CMake/GenerateMappings.cmake  ${BRLS_GLFW}/src/mappings.h.in  ${BRLS_GLFW}/src/mappings.h
 
       - name: Build
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         id: compile
         run: |
           cmake -B build \
@@ -203,13 +201,13 @@ jobs:
           make -C build TsVitch.app -j$(sysctl -n hw.ncpu)
 
       - name: Name
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         id: name
         run: |
           echo "DMG=${{ needs.version.outputs.DIST_DMG_PREFIX }}-${{ matrix.name }}-${{ needs.version.outputs.version }}"  >> $GITHUB_OUTPUT
 
       - name: Bundle
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         id: bundle
         run: |
           mkdir -p dist
@@ -222,7 +220,7 @@ jobs:
             --volname "TsVitch (${{ needs.version.outputs.version }})" ${{ steps.name.outputs.DMG }}.dmg "dist/"
 
       - name: Upload dist
-        if: matrix.arch != 'Universal' || ( matrix.arch == 'Universal' && github.event.inputs.universal_macos == 'true')
+        if: (matrix.arch != 'Universal' && github.event.inputs.release != 'true') || ( matrix.arch == 'Universal' && (github.event.inputs.universal_macos == 'true' || github.event.inputs.release == 'true'))
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.name.outputs.DMG }}
