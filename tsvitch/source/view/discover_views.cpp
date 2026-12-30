@@ -133,7 +133,7 @@ DiscoverHero::DiscoverHero(const tsvitch::discover::Hero& hero, std::function<vo
     this->setJustifyContent(brls::JustifyContent::FLEX_END);
     this->setPadding(0, 40, 34, 44);
 
-    auto* chip = makeLabel(15, nvgRGB(255, 150, 40), hero.label);
+    auto* chip = makeLabel(15, nvgRGB(255, 98, 1), hero.label);  // TsVitch brand orange (#ff6201)
     auto* title = makeLabel(36, nvgRGB(255, 255, 255), tsvitch::discover::cleanTitle(hero.item.title));
     title->setMarginTop(6);
     title->setSingleLine(true);
