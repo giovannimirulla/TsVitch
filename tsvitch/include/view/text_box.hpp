@@ -80,6 +80,9 @@ public:
 
     [[nodiscard]] bool isShowMoreText() const;
 
+    // True when the text has more lines than maxRows, so it is shown cut short
+    [[nodiscard]] bool isTruncated() const;
+
     /**
      * 设置富文本内容
      */

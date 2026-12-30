@@ -305,6 +305,8 @@ void TextBox::setMaxRows(size_t value) {
 
 size_t TextBox::getMaxRows() const { return this->maxRows; }
 
+bool TextBox::isTruncated() const { return this->maxRows != SIZE_T_MAX && this->lineContent.size() > this->maxRows; }
+
 void TextBox::setShowMoreText(bool value) {
     this->showMoreText = value;
     this->invalidate();

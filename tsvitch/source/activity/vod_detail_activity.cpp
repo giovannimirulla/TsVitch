@@ -22,7 +22,11 @@
 #include "utils/image_helper.hpp"
 #include "utils/playback_position_manager.hpp"
 #include "utils/stream_helper.hpp"
+#include "utils/watched_manager.hpp"
+#include <borealis/views/dialog.hpp>
+
 #include "view/custom_button.hpp"
+#include "view/expandable_box.hpp"
 #include "view/recycling_grid.hpp"
 #include "view/svg_image.hpp"
 #include "view/text_box.hpp"
@@ -53,12 +57,23 @@ public:
 
     void setEpisode(const tsvitch::LiveM3u8& episode, const std::string& duration) {
         this->setChannel(episode);
+        episodeUrl = episode.url;
         const std::string number = episode.chno.empty() ? "" : "tsvitch/xtream/details/episode"_i18n + " " + episode.chno;
         info->setText(joinFacts({number, duration}));
+        this->refreshWatched();
     }
 
+    void refreshWatched() {
+        watchedIcon->setVisibility(tsvitch::WatchedManager::isWatched(episodeUrl) ? brls::Visibility::VISIBLE
+                                                                                  : brls::Visibility::GONE);
+    }
+
+    const std::string& getUrl() const { return episodeUrl; }
+
 private:
+    std::string episodeUrl;
     BRLS_BIND(brls::Label, info, "episode/info");
+    BRLS_BIND(SVGImage, watchedIcon, "episode/watched");
 };
 
 class SeasonDataSource : public RecyclingGridDataSource {
@@ -148,6 +163,7 @@ void VodDetailActivity::onResume() {
     Activity::onResume();
     updateFavorites();
     updateRestartButton();
+    updateWatchedIcons();
 }
 
 void VodDetailActivity::setupLayout() {
@@ -226,6 +242,44 @@ void VodDetailActivity::setupActions() {
         tsvitch::startChannelDownload(this->focusedItem());
         return true;
     });
+    // The box around the synopsis takes the focus only while the plot is cut short; A opens all of it
+    aboutBox->expandable = [this]() { return plot->isTruncated(); };
+    aboutBox->registerAction("tsvitch/detail/read_more"_i18n, brls::BUTTON_A, [this](...) {
+        this->showAbout();
+        return true;
+    });
+    aboutBox->addGestureRecognizer(new brls::TapGestureRecognizer(aboutBox));
+    this->registerAction("tsvitch/detail/mark_watched"_i18n, brls::BUTTON_Y, [this](...) {
+        this->toggleWatched();
+        return true;
+    });
+}
+
+void VodDetailActivity::toggleWatched() {
+    if (!isSeries()) return;
+    auto* cell = dynamic_cast<EpisodeCell*>(episodeGrid->getFocusedItem());
+    if (!cell) return;
+    const std::string url = cell->getUrl();
+    tsvitch::WatchedManager::setWatched(url, !tsvitch::WatchedManager::isWatched(url));
+    this->updateWatchedIcons();
+}
+
+void VodDetailActivity::updateWatchedIcons() {
+    if (!isSeries()) return;
+    for (auto* row : episodeGrid->getGridItems())
+        if (auto* cell = dynamic_cast<EpisodeCell*>(row)) cell->refreshWatched();
+}
+
+void VodDetailActivity::showAbout() {
+    std::string text = lastDetails.plot;
+    if (!lastDetails.director.empty())
+        text += "\n\n" + brls::getStr("tsvitch/xtream/details/director") + " " + lastDetails.director;
+    if (!lastDetails.cast.empty())
+        text += "\n\n" + brls::getStr("tsvitch/xtream/details/cast") + " " + lastDetails.cast;
+    if (text.empty()) return;
+    auto* dialog = new brls::Dialog(text);
+    dialog->addButton("hints/ok"_i18n, []() {});
+    dialog->open();
 }
 
 void VodDetailActivity::loadMovie() {

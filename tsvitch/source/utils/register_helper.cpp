@@ -17,6 +17,7 @@
 #include "view/svg_image.hpp"
 #include "view/progress_line.hpp"
 #include "view/loading_ring.hpp"
+#include "view/expandable_box.hpp"
 #include "view/download_item_cell.hpp"
 
 #include "view/recycling_grid.hpp"
@@ -67,6 +68,7 @@ void Register::initCustomView() {
     brls::Application::registerXMLView("TextBox", TextBox::create);
     brls::Application::registerXMLView("ProgressLine", ProgressLine::create);
     brls::Application::registerXMLView("LoadingRing", LoadingRing::create);
+    brls::Application::registerXMLView("ExpandableBox", ExpandableBox::create);
     brls::Application::registerXMLView("VideoProgressSlider", VideoProgressSlider::create);
     brls::Application::registerXMLView("GalleryView", GalleryView::create);
     brls::Application::registerXMLView("CustomButton", CustomButton::create);

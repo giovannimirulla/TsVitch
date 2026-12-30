@@ -16,6 +16,7 @@ class CustomButton;
 class RecyclingGrid;
 class SVGImage;
 class TextBox;
+class ExpandableBox;
 
 // Page of a movie or a series of the Xtream account: what it is about, and the buttons to play it.
 // A series also has the list of its seasons and episodes.
@@ -42,12 +43,17 @@ private:
     void showTmdb(int tmdb, const tsvitch::TmdbDetails& details);
     void updateTrailerButton();
     void openTrailer();
+    // Opens the full title, synopsis, director and cast when the plot is shown cut short
+    void showAbout();
     // Shows or hides the movie's "Start over" button by whether a saved position exists
     void updateRestartButton();
     // Plays the focused item from the very beginning, dropping any saved position
     void restart();
     // Downloads the focused item (a movie, or a series' episodes)
     void downloadFocused();
+    // Series: marks the focused episode watched or unwatched, and keeps the ticks in step
+    void toggleWatched();
+    void updateWatchedIcons();
     void showSeasons();
     void selectSeason(size_t index);
 
@@ -80,6 +86,7 @@ private:
     BRLS_BIND(brls::Label, title, "vod/title");
     BRLS_BIND(brls::Label, facts, "vod/facts");
     BRLS_BIND(TextBox, plot, "vod/plot");
+    BRLS_BIND(ExpandableBox, aboutBox, "vod/about");
     BRLS_BIND(brls::Box, directorRow, "vod/director/row");
     BRLS_BIND(brls::Label, director, "vod/director");
     BRLS_BIND(brls::Box, castRow, "vod/cast/row");

@@ -42,6 +42,11 @@
                                 fontSize="19"
                                 singleLine="true"
                                 textColor="@theme/color/link" />
+                        <ExpandableBox
+                                id="vod/about"
+                                axis="column"
+                                width="auto"
+                                height="auto">
                         <TextBox
                                 id="vod/plot"
                                 width="100%"
@@ -49,6 +54,7 @@
                                 fontSize="19"
                                 lineHeight="1.4"
                                 maxRows="9"
+                                showMore="true"
                                 visibility="gone" />
                         <brls:Box
                                 id="vod/director/row"
@@ -90,6 +96,7 @@
                                         singleLine="true"
                                         textColor="@theme/font/grey" />
                         </brls:Box>
+                        </ExpandableBox>
                         <brls:Box
                                 axis="row"
                                 width="auto"

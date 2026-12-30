@@ -40,6 +40,13 @@
                         textColor="@theme/font/grey" />
         </brls:Box>
         <SVGImage
+                id="episode/watched"
+                width="22"
+                height="22"
+                marginLeft="8"
+                visibility="gone"
+                SVG="@res/svg/ico-watched.svg" />
+        <SVGImage
                 id="video/card/ico/favorite"
                 width="22"
                 height="22"
