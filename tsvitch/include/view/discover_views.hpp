@@ -132,7 +132,7 @@ public:
 
 private:
     void buildCards();
-    void setNear(bool near);
+    void setNear(bool nearScreen);
 
     tsvitch::discover::Shelf shelf;
     OpenItem openItem;
@@ -140,7 +140,7 @@ private:
     brls::HScrollingFrame* scroller = nullptr;
     brls::Box* row                  = nullptr;
     bool built                      = false;
-    bool near                       = false;
+    bool nearScreen                       = false;
     bool compact                    = false;
     bool pendingChange              = false;
     std::shared_ptr<bool> alive     = std::make_shared<bool>(true);

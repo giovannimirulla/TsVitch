@@ -166,15 +166,15 @@ void DiscoverHero::setVisibleOnScreen(bool visible) {
 
 void DiscoverHero::draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
                         brls::FrameContext* ctx) {
-    bool near = onScreen(y, height, backdrop.isLoaded() ? NEAR_DISTANCE * 3 : NEAR_DISTANCE);
-    if (near != backdrop.isLoaded() && !pendingChange) {
+    bool nearScreen = onScreen(y, height, backdrop.isLoaded() ? NEAR_DISTANCE * 3 : NEAR_DISTANCE);
+    if (nearScreen != backdrop.isLoaded() && !pendingChange) {
         // Loading or freeing pictures changes nothing in the view tree, but it waits for the next frame anyway
         pendingChange = true;
         auto isAlive  = alive;
-        brls::sync([this, near, isAlive]() {
+        brls::sync([this, nearScreen, isAlive]() {
             if (!*isAlive) return;
             pendingChange = false;
-            this->setVisibleOnScreen(near);
+            this->setVisibleOnScreen(nearScreen);
         });
     }
     NVGcolor background = brls::Application::getTheme().getColor("brls/background");
@@ -396,18 +396,18 @@ void DiscoverShelfView::buildCards() {
 
 void DiscoverShelfView::setNear(bool value) {
     pendingChange = false;
-    if (value == near) return;
-    near = value;
-    if (near) this->buildCards();
+    if (value == nearScreen) return;
+    nearScreen = value;
+    if (nearScreen) this->buildCards();
     if (!row) return;
     for (auto* child : row->getChildren()) {
         if (auto* card = dynamic_cast<RecyclingGridItemLiveVideoCard*>(child)) {
-            if (near)
+            if (nearScreen)
                 card->loadPicture();
             else
                 card->releasePicture();
         } else if (auto* cover = dynamic_cast<CoverCard*>(child)) {
-            cover->setVisibleOnScreen(near);
+            cover->setVisibleOnScreen(nearScreen);
         }
     }
 }
@@ -415,8 +415,8 @@ void DiscoverShelfView::setNear(bool value) {
 void DiscoverShelfView::draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
                              brls::FrameContext* ctx) {
     // Near the screen: cards and pictures; far away (three screens): the pictures are freed
-    bool wanted = near ? onScreen(y, height, NEAR_DISTANCE * 3) : onScreen(y, height, NEAR_DISTANCE);
-    if (wanted != near && !pendingChange) {
+    bool wanted = nearScreen ? onScreen(y, height, NEAR_DISTANCE * 3) : onScreen(y, height, NEAR_DISTANCE);
+    if (wanted != nearScreen && !pendingChange) {
         pendingChange = true;
         // Views are added on the next frame, never while this one is drawn
         auto isAlive = alive;
