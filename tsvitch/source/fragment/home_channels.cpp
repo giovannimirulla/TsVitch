@@ -34,7 +34,7 @@ HomeChannels::HomeChannels(const std::string& text, const std::string& emptyMess
 }
 
 void HomeChannels::refresh() {
-    const auto& channels = getChannels();
+    const auto& channels = visibleChannels();
     if (channels.empty()) {
         recyclingGrid->setEmpty(emptyMessage);
         return;
@@ -54,7 +54,7 @@ void HomeChannels::refresh() {
 }
 
 void HomeChannels::returnTo(const std::string& url, size_t index) {
-    const auto& channels = getChannels();
+    const auto& channels = visibleChannels();
     const auto it        = std::find_if(channels.begin(), channels.end(),
                                         [&url](const tsvitch::LiveM3u8& channel) { return channel.url == url; });
     if (it != channels.end())
@@ -84,16 +84,113 @@ void HomeChannels::toggleFavorite() {
         item->setFavoriteIcon(FavoriteManager::get()->isFavorite(item->getChannel().url));
         return;
     }
-    const size_t count = getChannels().size();
+    const size_t count = visibleChannels().size();
     brls::Application::giveFocus(this->getTabBar());
     recyclingGrid->setDefaultCellFocus(count ? std::min(index, count - 1) : 0);
     refresh();
     if (count) brls::Application::giveFocus(recyclingGrid);
 }
 
-HomeFavorites::HomeFavorites() : HomeChannels("tsvitch/tabs/favorites"_i18n, "tsvitch/tabs/no_favorites"_i18n) {}
+namespace {
+int kindOf(const tsvitch::LiveM3u8& c) { return (c.type == 1 || c.type == 2) ? c.type : 0; }
+const char* kindLabel(int kind) {
+    switch (kind) {
+        case 1: return "tsvitch/xtream/content/movies";
+        case 2: return "tsvitch/xtream/content/series";
+        default: return "tsvitch/xtream/content/live";
+    }
+}
+}  // namespace
+
+HomeFavorites::HomeFavorites() : HomeChannels("tsvitch/tabs/favorites"_i18n, "tsvitch/tabs/no_favorites"_i18n) {
+    // L and R move between the kinds when more than one is present
+    this->registerAction(
+        "", brls::BUTTON_LB, [this](brls::View*) { this->stepKind(-1); return true; }, true);
+    this->registerAction(
+        "", brls::BUTTON_RB, [this](brls::View*) { this->stepKind(1); return true; }, true);
+}
 
 const tsvitch::LiveM3u8ListResult& HomeFavorites::getChannels() { return FavoriteManager::get()->getFavorites(); }
+
+const tsvitch::LiveM3u8ListResult& HomeFavorites::visibleChannels() {
+    const auto& all = FavoriteManager::get()->getFavorites();
+    if (selectedKind < 0) return all;
+    filtered.clear();
+    for (const auto& c : all)
+        if (kindOf(c) == selectedKind) filtered.push_back(c);
+    return filtered;
+}
+
+void HomeFavorites::onCreate() { this->rebuild(); }
+
+void HomeFavorites::onShow() { this->rebuild(); }
+
+void HomeFavorites::rebuild() {
+    const auto& all = FavoriteManager::get()->getFavorites();
+    kinds.clear();
+    for (int k : {0, 1, 2})
+        if (std::any_of(all.begin(), all.end(), [k](const tsvitch::LiveM3u8& c) { return kindOf(c) == k; }))
+            kinds.push_back(k);
+    // One kind (or none) needs no chips; more than one is filtered a kind at a time
+    if (kinds.size() <= 1) {
+        selectedKind = -1;
+        kindViews.clear();
+        kindsBox->clearViews();
+        kindsBox->setVisibility(brls::Visibility::GONE);
+        this->refresh();
+        return;
+    }
+    if (std::find(kinds.begin(), kinds.end(), selectedKind) == kinds.end()) selectedKind = kinds.front();
+
+    kindViews.clear();
+    kindsBox->clearViews();
+    for (int k : kinds) {
+        auto* chip = new CustomButton();
+        chip->setFocusable(true);
+        chip->setHeight(38);
+        chip->setPaddingLeft(16);
+        chip->setPaddingRight(16);
+        chip->setMarginRight(10);
+        chip->setMarginBottom(10);
+        chip->setCornerRadius(8);
+        chip->setHighlightCornerRadius(8);
+        chip->setHideHighlightBackground(true);
+        chip->setAlignItems(brls::AlignItems::CENTER);
+        chip->setJustifyContent(brls::JustifyContent::CENTER);
+        auto* label = new brls::Label();
+        label->setFontSize(17);
+        label->setSingleLine(true);
+        label->setText(brls::getStr(kindLabel(k)));
+        chip->addView(label);
+        chip->registerClickAction([this, k](brls::View*) { this->selectKind(k); return true; });
+        chip->addGestureRecognizer(new brls::TapGestureRecognizer(chip));
+        kindsBox->addView(chip);
+        kindViews.push_back(chip);
+    }
+    kindsBox->setVisibility(brls::Visibility::VISIBLE);
+    this->selectKind(selectedKind);
+}
+
+void HomeFavorites::selectKind(int kind) {
+    selectedKind = kind;
+    auto theme = brls::Application::getTheme();
+    for (size_t i = 0; i < kinds.size() && i < kindViews.size(); i++) {
+        bool on = kinds[i] == kind;
+        kindViews[i]->setBackgroundColor(theme[on ? "color/tsvitch" : "color/grey_1"]);
+        if (!kindViews[i]->getChildren().empty())
+            if (auto* label = dynamic_cast<brls::Label*>(kindViews[i]->getChildren()[0]))
+                label->setTextColor(theme[on ? "color/on_tsvitch" : "brls/text"]);
+    }
+    this->refresh();
+}
+
+void HomeFavorites::stepKind(int delta) {
+    if (kinds.size() <= 1) return;
+    auto it      = std::find(kinds.begin(), kinds.end(), selectedKind);
+    size_t index = it == kinds.end() ? 0 : it - kinds.begin();
+    index        = (index + kinds.size() + delta) % kinds.size();
+    this->selectKind(kinds[index]);
+}
 
 brls::View* HomeFavorites::create() { return new HomeFavorites(); }
 

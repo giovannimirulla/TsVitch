@@ -12,10 +12,17 @@
                 alignItems="center">
                 <brls:Label
                         id="home/channels/title"
-                        grow="1"
                         fontSize="24"
                         marginLeft="30"
                         marginBottom="10" />
+                <brls:Box
+                        id="home/channels/kinds"
+                        axis="row"
+                        grow="1"
+                        marginLeft="20"
+                        height="auto"
+                        alignItems="center"
+                        visibility="gone" />
                 <CustomButton
                         id="home/channels/clear"
                         focusable="true"
