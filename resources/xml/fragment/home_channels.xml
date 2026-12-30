@@ -4,11 +4,40 @@
         marginBottom="8"
         width="auto"
         height="auto">
-        <brls:Label
-                id="home/channels/title"
-                fontSize="24"
-                marginLeft="30"
-                marginBottom="10" />
+        <brls:Box
+                axis="row"
+                width="auto"
+                height="auto"
+                marginRight="30"
+                alignItems="center">
+                <brls:Label
+                        id="home/channels/title"
+                        grow="1"
+                        fontSize="24"
+                        marginLeft="30"
+                        marginBottom="10" />
+                <CustomButton
+                        id="home/channels/clear"
+                        focusable="true"
+                        hideHighlightBackground="true"
+                        highlightCornerRadius="20"
+                        cornerRadius="18"
+                        width="auto"
+                        height="38"
+                        marginBottom="10"
+                        paddingLeft="18"
+                        paddingRight="18"
+                        alignItems="center"
+                        justifyContent="center"
+                        visibility="gone"
+                        backgroundColor="@theme/color/grey_1">
+                        <brls:Label
+                                id="home/channels/clear/label"
+                                width="auto"
+                                fontSize="16"
+                                text="@i18n/tsvitch/history/clear_all" />
+                </CustomButton>
+        </brls:Box>
         <RecyclingGrid
                 paddingLeft="30"
                 paddingTop="8"

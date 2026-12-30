@@ -821,5 +821,13 @@
         "read_more": "Read more",
         "trailer": "Trailer",
         "trailer_error": "The trailer cannot be played right now."
+    },
+    "history": {
+        "title": "Watch history",
+        "clear_all": "Clear all",
+        "remove": "Remove",
+        "removed": "Removed from the history",
+        "clear_confirm": "Clear the whole watch history?",
+        "empty": "Nothing watched yet"
     }
 }

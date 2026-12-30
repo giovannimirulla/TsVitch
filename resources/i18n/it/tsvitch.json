@@ -833,5 +833,13 @@
         "read_more": "Leggi tutto",
         "trailer": "Trailer",
         "trailer_error": "Il trailer non può essere riprodotto ora."
+    },
+    "history": {
+        "title": "Cronologia",
+        "clear_all": "Cancella tutto",
+        "remove": "Rimuovi",
+        "removed": "Rimosso dalla cronologia",
+        "clear_confirm": "Cancellare tutta la cronologia?",
+        "empty": "Non hai ancora guardato nulla"
     }
 }

@@ -22,6 +22,13 @@ void HistoryManager::add(const tsvitch::LiveM3u8& channel) {
     tsvitch::saveChannelList(file, channels);
 }
 
+void HistoryManager::remove(const std::string& url) {
+    channels.erase(std::remove_if(channels.begin(), channels.end(),
+                                  [&url](const tsvitch::LiveM3u8& c) { return c.url == url; }),
+                   channels.end());
+    tsvitch::saveChannelList(file, channels);
+}
+
 void HistoryManager::clearByType(int type) {
     channels.erase(std::remove_if(channels.begin(), channels.end(),
                                   [type](const tsvitch::LiveM3u8& c) { return c.type == type; }),
