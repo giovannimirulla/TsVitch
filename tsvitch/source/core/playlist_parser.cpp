@@ -235,7 +235,8 @@ private:
     bool store(const std::string& value) {
         if (depth != 2) return true;
         for (const char* wanted : {"stream_id", "series_id", "id", "num", "name", "stream_icon", "cover", "category_id",
-                                   "category_name", "container_extension"})
+                                   "category_name", "container_extension", "rating", "rating_5based", "added", "year",
+                                   "releasedate", "release_date", "tmdb", "tmdb_id"})
             if (currentKey == wanted) {
                 fields[currentKey] = value;
                 break;
@@ -274,6 +275,32 @@ bool parseXtreamItems(const std::string& body, int contentType, const XtreamAcco
             item.url                     = account.streamUrl("movie", item.id, extension.empty() ? "mp4" : extension);
         } else {
             item.url = account.streamUrl("live", item.id, "ts");
+        }
+
+        // Extra metadata for the Discover screen (movies and series only); unknown values stay 0
+        if (contentType != CONTENT_LIVE) {
+            double rating = std::atof(fields["rating"].c_str());
+            if (!(rating > 0)) rating = std::atof(fields["rating_5based"].c_str()) * 2;  // 0-5 scale -> 0-10
+            if (rating > 0 && rating <= 10) item.rating = static_cast<float>(rating);
+            item.added = std::atoll(fields["added"].c_str());
+            int tmdb   = std::atoi(fields["tmdb"].c_str());
+            if (tmdb <= 0) tmdb = std::atoi(fields["tmdb_id"].c_str());
+            if (tmdb > 0) item.tmdb = tmdb;
+            // Year: an explicit "year", else the first 1900-2099 number of the release date
+            item.year = std::atoi(fields["year"].c_str());
+            if (item.year < 1900 || item.year > 2099) {
+                for (const char* key : {"releasedate", "release_date"}) {
+                    const std::string& date = fields[key];
+                    if (date.size() >= 4) {
+                        int y = std::atoi(date.substr(0, 4).c_str());
+                        if (y >= 1900 && y <= 2099) {
+                            item.year = y;
+                            break;
+                        }
+                    }
+                }
+                if (item.year < 1900 || item.year > 2099) item.year = 0;
+            }
         }
         out.push_back(std::move(item));
     });

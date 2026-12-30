@@ -114,8 +114,15 @@ public:
     std::string groupTitle;
     std::string url;
     int type = 0;  // 0 = live TV, 1 = movie, 2 = series (for per-type history)
+
+    // Extra metadata from the Xtream lists, for the Discover screen (0 = unknown)
+    float rating  = 0;  // Xtream rating, 0-10
+    int64_t added = 0;  // unix time the item was added/updated on the server
+    int year      = 0;  // year of release
+    int tmdb      = 0;  // TMDB id of a movie or a series, from the provider's list
 };
-NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LiveM3u8, id, chno, title, logo, groupTitle, url, type)
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LiveM3u8, id, chno, title, logo, groupTitle, url, type, rating, added,
+                                                year, tmdb)
 
 typedef std::vector<LiveM3u8> LiveM3u8ListResult;
 
