@@ -22,6 +22,7 @@
 #include "utils/vibration_helper.hpp"
 #include "utils/dialog_helper.hpp"
 #include "utils/activity_helper.hpp"
+#include "api/tmdb.hpp"
 #include "view/text_box.hpp"
 #include "view/selector_cell.hpp"
 #include "view/mpv_core.hpp"
@@ -589,6 +590,53 @@ void SettingsActivity::onContentAvailable() {
     this->setupParentalControls();
 
     this->updateIPTVSectionVisibility();
+
+    this->setupDiscover();
+}
+
+void SettingsActivity::setupDiscover() {
+    bool enabled = ProgramConfig::instance().getSettingItem(SettingItem::TMDB_ENABLED, 1) != 0;
+
+    auto updateStatus = [this]() {
+        auto& tmdb = tsvitch::TmdbService::instance();
+        std::string value;
+        if (!tmdb.hasKey())
+            value = "tsvitch/setting/discover/status_nokey"_i18n;
+        else if (tmdb.keyRejected())
+            value = "tsvitch/setting/discover/status_rejected"_i18n;
+        else if (ProgramConfig::instance().getSettingItem(SettingItem::TMDB_ENABLED, 1) == 0)
+            value = "tsvitch/setting/discover/status_off"_i18n;
+        else {
+            size_t done = 0, total = 0;
+            tmdb.progress(done, total);
+            value = total > 0 ? std::to_string(done) + " / " + std::to_string(total) : "-";
+        }
+        this->cellTmdbStatus->title->setText("tsvitch/setting/discover/status"_i18n + std::string(": ") + value);
+    };
+
+    btnTmdbEnabled->init("tsvitch/setting/discover/tmdb"_i18n, enabled, [updateStatus](bool value) {
+        auto& tmdb = tsvitch::TmdbService::instance();
+        ProgramConfig::instance().setSettingItem(SettingItem::TMDB_ENABLED, value ? 1 : 0);
+        if (value)
+            tmdb.refresh();
+        else
+            tmdb.stopFetching();
+        updateStatus();
+    });
+
+    updateStatus();
+
+    btnTmdbClear->title->setText("tsvitch/setting/discover/clear"_i18n);
+    btnTmdbClear->registerClickAction([updateStatus](brls::View*) -> bool {
+        auto* dialog = new brls::Dialog("tsvitch/setting/discover/clear_confirm"_i18n);
+        dialog->addButton("hints/cancel"_i18n, []() {});
+        dialog->addButton("hints/ok"_i18n, [updateStatus]() {
+            tsvitch::TmdbService::instance().clearData();
+            updateStatus();
+        });
+        dialog->open();
+        return true;
+    });
 }
 
 // The screen may be shared: the password is not shown next to its title

@@ -464,6 +464,59 @@
                                 </brls:ScrollingFrame>
                         </Tab>
 
+                        <Tab label="@i18n/tsvitch/setting/discover/tab"
+                                style="inline"
+                                icon="@res/svg/ico-discover.svg"
+                                iconActivate="@res/svg/ico-discover-activate.svg"
+                                fontSize="22">
+                                <brls:ScrollingFrame
+                                        width="auto"
+                                        height="auto"
+                                        marginTop="10"
+                                        grow="1.0">
+
+                                        <brls:Box
+                                                width="auto"
+                                                height="auto"
+                                                axis="column"
+                                                alignItems="stretch"
+                                                paddingLeft="@style/brls/tab_frame/content_padding_sides"
+                                                paddingRight="@style/brls/tab_frame/content_padding_sides"
+                                                paddingTop="@style/brls/tab_frame/content_padding_top_bottom"
+                                                paddingBottom="@style/brls/tab_frame/content_padding_top_bottom">
+
+                                                <brls:Header
+                                                        width="auto"
+                                                        height="auto"
+                                                        title="@i18n/tsvitch/setting/discover/header"
+                                                        marginBottom="0px" />
+                                                <brls:BooleanCell
+                                                        id="setting/discover/tmdb" />
+                                                <brls:RadioCell
+                                                        id="setting/discover/status" />
+                                                <brls:RadioCell
+                                                        id="setting/discover/clear"
+                                                        title="@i18n/tsvitch/setting/discover/clear" />
+                                                <brls:Label
+                                                        width="auto"
+                                                        height="auto"
+                                                        marginTop="16"
+                                                        fontSize="14"
+                                                        textColor="@theme/font/grey"
+                                                        text="@i18n/tsvitch/setting/discover/notice" />
+                                                <brls:Label
+                                                        width="auto"
+                                                        height="auto"
+                                                        marginTop="8"
+                                                        fontSize="14"
+                                                        textColor="@theme/font/grey"
+                                                        text="@i18n/tsvitch/setting/discover/privacy" />
+
+                                        </brls:Box>
+
+                                </brls:ScrollingFrame>
+                        </Tab>
+
                 </AutoTabFrame>
                 <ButtonClose
                         positionType="absolute"

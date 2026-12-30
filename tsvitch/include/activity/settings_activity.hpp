@@ -31,6 +31,7 @@ private:
     void updateIPTVSectionVisibility();
     void testIptvConnection();
     void setupParentalControls();
+    void setupDiscover();
     void hidePassword();
     
     BRLS_BIND(brls::RadioCell, btnTutorialOpenApp, "tools/tutorial_open");
@@ -44,6 +45,11 @@ private:
     BRLS_BIND(brls::RadioCell, btnVibrationTest, "tools/vibration_test");
     BRLS_BIND(brls::BooleanCell, btnTls, "setting/network/tls");
     BRLS_BIND(brls::BooleanCell, btnProxy, "setting/network/proxy");
+
+    // Discover / TMDB
+    BRLS_BIND(brls::BooleanCell, btnTmdbEnabled, "setting/discover/tmdb");
+    BRLS_BIND(brls::RadioCell, cellTmdbStatus, "setting/discover/status");
+    BRLS_BIND(brls::RadioCell, btnTmdbClear, "setting/discover/clear");
     
     // IPTV Configuration
     BRLS_BIND(TsVitchSelectorCell, selectorIPTVMode, "setting/iptv/mode_selector");
