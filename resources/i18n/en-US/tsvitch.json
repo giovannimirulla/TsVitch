@@ -520,6 +520,9 @@
             "now": "Now",
             "empty": "No programme information for this channel.",
             "next": "Next"
+        },
+        "hint": {
+            "seek": "{} {}  10 s back / forward"
         }
     },
     "dialog": {

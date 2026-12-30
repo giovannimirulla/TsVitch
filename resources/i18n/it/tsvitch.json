@@ -532,6 +532,9 @@
             "now": "Ora",
             "empty": "Nessuna programmazione disponibile per questo canale.",
             "next": "A seguire"
+        },
+        "hint": {
+            "seek": "{} {}  10 s indietro / avanti"
         }
     },
     "dialog": {
