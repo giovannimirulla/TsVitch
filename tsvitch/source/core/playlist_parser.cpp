@@ -411,8 +411,9 @@ bool parseXtreamSeries(const std::string& body, const XtreamAccount& account, co
                 if (!details.cover.empty()) item.logo = details.cover;
                 if (!details.duration.empty()) out.durations[item.id] = details.duration;
             }
-            item.type = CONTENT_SERIES;
-            item.url  = scalar(episode, "direct_source");
+            item.type     = CONTENT_SERIES;
+            item.seriesId = series.id;
+            item.url      = scalar(episode, "direct_source");
             if (item.url.find("://") == std::string::npos) {
                 std::string extension = scalar(episode, "container_extension");
                 item.url              = account.streamUrl("series", item.id, extension.empty() ? "mkv" : extension);

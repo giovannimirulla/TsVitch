@@ -120,9 +120,10 @@ public:
     int64_t added = 0;  // unix time the item was added/updated on the server
     int year      = 0;  // year of release
     int tmdb      = 0;  // TMDB id of a movie or a series, from the provider's list
+    std::string seriesId;  // for an episode, the id of the series it belongs to (empty otherwise)
 };
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(LiveM3u8, id, chno, title, logo, groupTitle, url, type, rating, added,
-                                                year, tmdb)
+                                                year, tmdb, seriesId)
 
 typedef std::vector<LiveM3u8> LiveM3u8ListResult;
 

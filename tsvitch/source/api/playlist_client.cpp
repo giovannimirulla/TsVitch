@@ -11,6 +11,7 @@
 #include <zlib.h>
 
 #include "api/tsvitch/util/http.hpp"
+#include "core/Catalog.hpp"
 #include "core/channel_cache.hpp"
 #include "utils/config_helper.hpp"
 #include "utils/stream_helper.hpp"
@@ -136,7 +137,13 @@ void fetchPlaylist(int contentType, bool forceRefresh, std::function<void(Playli
                 }
             }
             auto result = std::make_shared<Playlist>(std::move(playlist));
-            brls::sync([callback, result]() { callback(std::move(*result)); });
+            brls::sync([callback, result, xtream, type]() {
+                // Keep the Discover catalogue in step with the movie/series lists as they load
+                if (xtream && (type == CONTENT_MOVIE || type == CONTENT_SERIES))
+                    Catalog::instance().update(type,
+                                               std::make_shared<const LiveM3u8ListResult>(result->channels));
+                callback(std::move(*result));
+            });
         },
         std::move(error));
 }
