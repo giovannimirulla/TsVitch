@@ -64,8 +64,18 @@ public:
     /// TMDB refused the key (401): nothing is asked until the app starts again
     bool keyRejected() const { return rejected; }
 
+    /// Starts the workers (once) and asks for what the catalogue's titles miss on TMDB. UI thread; call it again
+    /// when the catalogue changed (the Catalog changed event does this automatically once the workers run).
+    void refresh();
+
     /// The app closes: the workers stop at once (a request on its way is cut)
     void stop();
+
+    /// The catalogue's titles with TMDB data, and all of them (the progress of the first fetch)
+    void progress(size_t& done, size_t& total) const;
+
+    /// TMDB was turned off: nothing more is asked until refresh() starts it again
+    void stopFetching();
 
     /// A video plays: the requests wait (so the stream keeps the bandwidth)
     void setPaused(bool paused);
@@ -107,6 +117,7 @@ private:
     TmdbService() = default;
     void startWorkers();
     void worker(int index);
+    void computePending();
     void notifyChanged(bool now);
     void loadLists();
     void saveLists(bool force);
@@ -119,9 +130,16 @@ private:
     std::deque<DetailJob> detailJobs;
     std::map<int64_t, TmdbDetails> detailCache;
     std::deque<int64_t> detailOrder;  // the oldest cached details go first
+    std::deque<TmdbRef> pending;       // catalogue titles whose TMDB data is missing
     std::map<std::string, CachedList> lists;
     std::vector<std::thread> workers;
     int running         = 0;
+    size_t total        = 0;
+    size_t done         = 0;
+    int failures        = 0;
+    int64_t resumeAt    = 0;  // steady ms: catalogue requests wait until then (after errors, 429)
+    bool storeReady     = false;
+    bool refreshWaiting = false;
     bool listsDirty     = false;
     int64_t listsSaved  = 0;
     bool listsLoaded    = false;

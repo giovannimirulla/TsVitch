@@ -9,6 +9,8 @@
 #include <fstream>
 #include <set>
 
+#include <unordered_set>
+
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
 #include <borealis/core/application.hpp>
@@ -16,7 +18,12 @@
 #include <borealis/core/thread.hpp>
 
 #include "api/tsvitch/util/http.hpp"
+#include "core/Catalog.hpp"
+#include "core/FavoriteManager.hpp"
+#include "core/HistoryManager.hpp"
+#include "core/TmdbStore.hpp"
 #include "utils/config_helper.hpp"
+#include "utils/genres.hpp"
 
 #ifndef TMDB_API_KEY
 #define TMDB_API_KEY ""
@@ -26,9 +33,10 @@ namespace tsvitch {
 
 namespace {
 
-constexpr int WORKERS      = 5;
-constexpr int GAP_MS       = 150;  // from one request of a worker to its next: at most ~33 a second for all
-constexpr size_t MAX_LISTS = 200;  // saved TMDB lists (recommendations of old seeds are dropped first)
+constexpr int WORKERS          = 5;
+constexpr int GAP_MS           = 150;  // from one request of a worker to its next: at most ~33 a second for all
+constexpr size_t MAX_LISTS     = 200;  // saved TMDB lists (recommendations of old seeds are dropped first)
+constexpr int64_t PAUSE_ERRORS = 120;  // seconds without catalogue requests after several errors in a row
 
 int64_t steadyMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
@@ -70,6 +78,68 @@ double number(const nlohmann::json& object, const char* key) {
 std::string text(const nlohmann::json& object, const char* key) {
     auto it = object.find(key);
     return it != object.end() && it->is_string() ? it->get<std::string>() : "";
+}
+
+void addIds(const nlohmann::json& object, const char* key, std::vector<int32_t>& ids, size_t max) {
+    auto it = object.find(key);
+    if (it == object.end() || !it->is_array()) return;
+    for (const auto& entry : *it) {
+        if (ids.size() >= max) break;
+        if (!entry.is_object()) continue;
+        auto id = static_cast<int32_t>(number(entry, "id"));
+        if (id > 0 && std::find(ids.begin(), ids.end(), id) == ids.end()) ids.push_back(id);
+    }
+}
+
+void copyCode(char* out, const std::string& code) {
+    out[0] = code.size() > 0 ? static_cast<char>(std::tolower(static_cast<unsigned char>(code[0]))) : 0;
+    out[1] = code.size() > 1 ? static_cast<char>(std::tolower(static_cast<unsigned char>(code[1]))) : 0;
+    out[2] = 0;
+}
+
+/// The fields of /movie/{id} or /tv/{id} (with append_to_response=keywords) the app keeps; names gets the film
+/// series' and the networks' names
+TmdbMeta parseMeta(int type, const nlohmann::json& j, TmdbStore::Names& names) {
+    using namespace tsvitch;
+    TmdbMeta meta;
+    meta.fetched = static_cast<int64_t>(std::time(nullptr));
+    if (auto genres = j.find("genres"); genres != j.end() && genres->is_array())
+        for (const auto& g : *genres)
+            if (g.is_object()) meta.genres |= genre::fromTmdb(static_cast<int>(number(g, "id")));
+    std::string date = text(j, type == 1 ? "release_date" : "first_air_date");
+    if (date.size() >= 4) meta.year = static_cast<int16_t>(std::atoi(date.substr(0, 4).c_str()));
+    meta.popularity = static_cast<float>(number(j, "popularity"));
+    meta.vote       = static_cast<float>(number(j, "vote_average"));
+    meta.votes      = static_cast<int32_t>(number(j, "vote_count"));
+    copyCode(meta.lang, text(j, "original_language"));
+    meta.backdrop = text(j, "backdrop_path");
+    if (type == 1) {
+        meta.revenue = static_cast<float>(number(j, "revenue") / 1e6);
+        if (auto c = j.find("belongs_to_collection"); c != j.end() && c->is_object()) {
+            meta.collection = static_cast<int32_t>(number(*c, "id"));
+            names.emplace_back(TmdbStore::nameKey(TmdbStore::COLLECTION, meta.collection), text(*c, "name"));
+        }
+        if (auto countries = j.find("production_countries"); countries != j.end() && countries->is_array() &&
+                                                              !countries->empty() && (*countries)[0].is_object())
+            copyCode(meta.country, text((*countries)[0], "iso_3166_1"));
+        addIds(j, "production_companies", meta.companies, 12);
+        if (auto k = j.find("keywords"); k != j.end() && k->is_object()) addIds(*k, "keywords", meta.keywords, 40);
+    } else {
+        if (auto countries = j.find("origin_country"); countries != j.end() && countries->is_array() &&
+                                                        !countries->empty() && (*countries)[0].is_string())
+            copyCode(meta.country, (*countries)[0].get<std::string>());
+        std::string status = text(j, "status");
+        meta.status  = status == "Ended" || status == "Canceled" ? 1 : status.empty() ? 0 : 2;
+        meta.seasons = static_cast<uint16_t>(number(j, "number_of_seasons"));
+        addIds(j, "networks", meta.companies, 6);
+        if (auto networks = j.find("networks"); networks != j.end() && networks->is_array())
+            for (const auto& network : *networks)
+                if (network.is_object())
+                    names.emplace_back(TmdbStore::nameKey(TmdbStore::NETWORK, static_cast<int>(number(network, "id"))),
+                                       text(network, "name"));
+        if (auto k = j.find("keywords"); k != j.end() && k->is_object()) addIds(*k, "results", meta.keywords, 40);
+    }
+    return meta;
 }
 
 /// The detail screen's part of /movie/{id} or /tv/{id} with append_to_response=credits,recommendations,videos;
@@ -178,9 +248,88 @@ std::string TmdbService::language() const {
 void TmdbService::startWorkers() {
     if (!workers.empty() || stopping) return;
     this->loadLists();
+    // When the catalogue's movie or series list changes, ask for what its new titles miss on TMDB
+    Catalog::instance().getChangedEvent()->subscribe([]() { TmdbService::instance().refresh(); });
     running = WORKERS;
     for (int i = 0; i < WORKERS; i++) workers.emplace_back([this, i]() { this->worker(i); });
     brls::Logger::info("TMDB: {} workers started", WORKERS);
+}
+
+void TmdbService::refresh() {
+    // Only an Xtream account's lists carry the TMDB ids the catalogue needs
+    if (!enabled() || ProgramConfig::instance().getIntOption(SettingItem::IPTV_MODE) != 1) return;
+    this->startWorkers();
+    bool ready;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        ready          = storeReady;
+        refreshWaiting = !storeReady;
+    }
+    if (ready) this->computePending();
+}
+
+void TmdbService::computePending() {
+    if (!enabled()) return;
+    auto& catalog = Catalog::instance();
+    if (!catalog.isLoaded()) {
+        catalog.ensureLoaded();  // the Catalog changed event brings us back once the lists are in
+        return;
+    }
+    int64_t now = nowSeconds();
+    std::vector<TmdbRef> order;
+    std::unordered_set<int64_t> seen;
+    auto want = [&](int type, int id) {
+        if (id > 0 && seen.insert(TmdbService::key(type, id)).second) order.push_back({type, id});
+    };
+    // What the user watched or saved first, then the newest of each list, then the rest
+    for (const auto& item : HistoryManager::get()->recent()) {
+        int type = 0;
+        want(type, catalog.tmdbOf(item, type));
+    }
+    for (const auto& item : FavoriteManager::get()->getFavorites()) {
+        int type = 0;
+        want(type, catalog.tmdbOf(item, type));
+    }
+    auto newestFirst = [&](int type, size_t count) {
+        const auto& items = catalog.items(type);
+        std::vector<const tsvitch::LiveM3u8*> sorted;
+        sorted.reserve(items.size());
+        for (const auto& item : items) sorted.push_back(&item);
+        std::stable_sort(sorted.begin(), sorted.end(),
+                         [](const tsvitch::LiveM3u8* a, const tsvitch::LiveM3u8* b) { return a->added > b->added; });
+        for (size_t i = 0; i < sorted.size(); i++) want(type, i < count ? sorted[i]->tmdb : 0);
+        for (const auto& item : items) want(type, item.tmdb);
+    };
+    newestFirst(1, 300);
+    newestFirst(2, 100);
+
+    auto& store = TmdbStore::instance();
+    std::deque<TmdbRef> need;
+    size_t have = 0;
+    for (const auto& ref : order) {
+        if (store.needsFetch(ref.type, ref.id, now))
+            need.push_back(ref);
+        else
+            have++;
+    }
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        pending.swap(need);
+        total = order.size();
+        done  = have;
+    }
+    wake.notify_all();
+}
+
+void TmdbService::progress(size_t& doneOut, size_t& totalOut) const {
+    std::lock_guard<std::mutex> lock(mutex);
+    doneOut  = done;
+    totalOut = total;
+}
+
+void TmdbService::stopFetching() {
+    std::lock_guard<std::mutex> lock(mutex);
+    pending.clear();
 }
 
 void TmdbService::setPaused(bool value) {
@@ -277,8 +426,13 @@ void TmdbService::clearData() {
         std::lock_guard<std::mutex> lock(mutex);
         lists.clear();
         listsDirty = true;
+        pending.clear();
+        total = 0;
+        done  = 0;
     }
     this->saveLists(true);
+    TmdbStore::instance().clear();
+    this->refresh();
 }
 
 void TmdbService::loadLists() {
@@ -342,7 +496,22 @@ void TmdbService::saveLists(bool force) {
 }
 
 void TmdbService::worker(int index) {
-    (void)index;
+    if (index == 0) {
+        // One worker reads the TMDB data from the SD card, then the catalogue requests may start
+        TmdbStore::instance().load();
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            storeReady = true;
+        }
+        brls::sync([]() {
+            auto& service = TmdbService::instance();
+            if (service.refreshWaiting) {
+                service.refreshWaiting = false;
+                service.computePending();
+            }
+        });
+        wake.notify_all();
+    }
     const std::string key  = apiKey();
     const bool bearer      = key.size() > 40;  // a v4 read token rather than a v3 key
     const std::string base = baseUrl();
@@ -375,11 +544,17 @@ void TmdbService::worker(int index) {
     while (!stopping) {
         ListJob job;
         DetailJob detailJob;
-        bool haveJob = false, haveDetail = false;
+        TmdbRef ref{0, 0};
+        bool haveJob = false, haveDetail = false, haveRef = false;
         {
             std::unique_lock<std::mutex> lock(mutex);
-            wake.wait_for(lock, std::chrono::milliseconds(500),
-                          [this]() { return stopping || !detailJobs.empty() || !listJobs.empty(); });
+            // A catalogue request waits for a video to end, for the store to be read, and for any pause after errors
+            auto canFetch = [this]() {
+                return !paused && storeReady && !pending.empty() && steadyMs() >= resumeAt;
+            };
+            wake.wait_for(lock, std::chrono::milliseconds(500), [this, &canFetch]() {
+                return stopping || !detailJobs.empty() || !listJobs.empty() || canFetch();
+            });
             if (stopping) break;
             if (!detailJobs.empty()) {
                 detailJob = std::move(detailJobs.front());
@@ -389,20 +564,15 @@ void TmdbService::worker(int index) {
                 job = std::move(listJobs.front());
                 listJobs.pop_front();
                 haveJob = true;
+            } else if (canFetch()) {
+                ref = pending.front();
+                pending.pop_front();
+                haveRef = true;
             }
         }
-        if (!haveJob && !haveDetail) {
+        if (!haveJob && !haveDetail && !haveRef) {
+            TmdbStore::instance().save(false);
             this->saveLists(false);
-            continue;
-        }
-        if (paused) {
-            // A video plays: put the job back and wait
-            std::lock_guard<std::mutex> lock(mutex);
-            if (haveDetail)
-                detailJobs.push_front(std::move(detailJob));
-            else
-                listJobs.push_front(std::move(job));
-            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             continue;
         }
 
@@ -449,6 +619,7 @@ void TmdbService::worker(int index) {
             continue;
         }
 
+        if (haveJob) {
         // A list the screen waits for: its pages one after the other
         int type = job.path.rfind("tv", 0) == 0 || job.path.find("/tv/") != std::string::npos ? 2 : 1;
         std::vector<TmdbRef> refs;
@@ -494,6 +665,58 @@ void TmdbService::worker(int index) {
             });
         }
         if (ok) this->notifyChanged(true);
+        }  // haveJob
+
+        if (haveRef) {
+            // A catalogue title: its TMDB data for the discovery screen and the genre pages, kept on the SD card
+            if (!waitGap(gapMs())) break;
+            std::string path = std::string(ref.type == 1 ? "/movie/" : "/tv/") + std::to_string(ref.id);
+            auto r = get(path, cpr::Parameters{{"language", "en-US"}, {"append_to_response", "keywords"}});
+            if (stopping) break;
+            bool stored = false, retry = false;
+            if (r.status_code == 200) {
+                auto json = nlohmann::json::parse(r.text, nullptr, false);
+                if (json.is_object()) {
+                    TmdbStore::Names names;
+                    TmdbMeta meta = parseMeta(ref.type, json, names);
+                    TmdbStore::instance().put(ref.type, ref.id, std::move(meta), names);
+                    stored = true;
+                }
+            } else if (r.status_code == 404) {
+                TmdbMeta meta;
+                meta.fetched = nowSeconds();
+                meta.missing = true;
+                TmdbStore::instance().put(ref.type, ref.id, std::move(meta));
+                stored = true;
+            } else if (r.status_code == 401) {
+                rejected = true;
+            } else {
+                retry = true;  // 429, a server error or no answer: ask again later
+            }
+            {
+                std::lock_guard<std::mutex> lock(mutex);
+                if (stored) {
+                    done++;
+                    failures = 0;
+                    if (done % 500 == 0) brls::Logger::info("TMDB: {} of {} catalogue titles", done, total);
+                } else if (retry && !rejected) {
+                    pending.push_back(ref);
+                    if (r.status_code == 429)
+                        resumeAt = steadyMs() + 10000;
+                    else if (++failures >= 5) {
+                        resumeAt = steadyMs() + PAUSE_ERRORS * 1000;
+                        failures = 0;
+                    }
+                }
+            }
+            bool finished;
+            {
+                std::lock_guard<std::mutex> lock(mutex);
+                finished = pending.empty();
+            }
+            this->notifyChanged(finished);
+            TmdbStore::instance().save(finished);
+        }
     }
 
     {
@@ -521,6 +744,7 @@ void TmdbService::stop() {
     }
     workers.clear();
     this->saveLists(true);
+    TmdbStore::instance().save(true);
     brls::Logger::info("TMDB: stopped");
 }
 
