@@ -121,6 +121,31 @@
                                                 text="@i18n/tsvitch/xtream/details/play" />
                                 </CustomButton>
                                 <CustomButton
+                                        id="vod/restart"
+                                        focusable="true"
+                                        hideHighlightBackground="true"
+                                        highlightCornerRadius="26"
+                                        cornerRadius="24"
+                                        width="auto"
+                                        height="48"
+                                        marginRight="14"
+                                        paddingLeft="24"
+                                        paddingRight="24"
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        visibility="gone"
+                                        backgroundColor="@theme/color/grey_1">
+                                        <SVGImage
+                                                width="20"
+                                                height="20"
+                                                marginRight="10"
+                                                SVG="@res/svg/ico-play.svg" />
+                                        <brls:Label
+                                                width="auto"
+                                                fontSize="18"
+                                                text="@i18n/tsvitch/detail/restart" />
+                                </CustomButton>
+                                <CustomButton
                                         id="vod/trailer"
                                         focusable="true"
                                         hideHighlightBackground="true"
@@ -169,6 +194,30 @@
                                                 width="auto"
                                                 fontSize="18"
                                                 text="@i18n/tsvitch/xtream/details/add_favorite" />
+                                </CustomButton>
+                                <CustomButton
+                                        id="vod/download"
+                                        focusable="true"
+                                        hideHighlightBackground="true"
+                                        highlightCornerRadius="26"
+                                        cornerRadius="24"
+                                        width="auto"
+                                        height="48"
+                                        marginRight="14"
+                                        paddingLeft="24"
+                                        paddingRight="24"
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        backgroundColor="@theme/color/grey_1">
+                                        <SVGImage
+                                                width="20"
+                                                height="20"
+                                                marginRight="10"
+                                                SVG="@res/svg/ico-downloads.svg" />
+                                        <brls:Label
+                                                width="auto"
+                                                fontSize="18"
+                                                text="@i18n/tsvitch/detail/download" />
                                 </CustomButton>
                                 <CustomButton
                                         id="vod/refresh"

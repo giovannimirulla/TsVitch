@@ -42,6 +42,12 @@ private:
     void showTmdb(int tmdb, const tsvitch::TmdbDetails& details);
     void updateTrailerButton();
     void openTrailer();
+    // Shows or hides the movie's "Start over" button by whether a saved position exists
+    void updateRestartButton();
+    // Plays the focused item from the very beginning, dropping any saved position
+    void restart();
+    // Downloads the focused item (a movie, or a series' episodes)
+    void downloadFocused();
     void showSeasons();
     void selectSeason(size_t index);
 
@@ -67,6 +73,8 @@ private:
     std::shared_ptr<std::atomic<bool>> alive = std::make_shared<std::atomic<bool>>(true);
     // The title's YouTube trailers from TMDB (the app's language first); empty hides the button
     std::vector<tsvitch::TmdbVideo> tmdbTrailers;
+    // Kept so a late TMDB rating can fill the facts line when the provider gave none
+    tsvitch::VodDetails lastDetails;
 
     BRLS_BIND(brls::Image, cover, "vod/cover");
     BRLS_BIND(brls::Label, title, "vod/title");
@@ -78,6 +86,8 @@ private:
     BRLS_BIND(brls::Label, cast, "vod/cast");
     BRLS_BIND(CustomButton, playButton, "vod/play");
     BRLS_BIND(CustomButton, trailerButton, "vod/trailer");
+    BRLS_BIND(CustomButton, restartButton, "vod/restart");
+    BRLS_BIND(CustomButton, downloadButton, "vod/download");
     BRLS_BIND(CustomButton, favoriteButton, "vod/favorite");
     BRLS_BIND(brls::Label, favoriteLabel, "vod/favorite/label");
     BRLS_BIND(CustomButton, refreshButton, "vod/refresh");

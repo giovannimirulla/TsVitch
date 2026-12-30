@@ -3,6 +3,7 @@
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
+#include <fmt/format.h>
 
 #include <unordered_set>
 
@@ -19,6 +20,7 @@
 #include "utils/config_helper.hpp"
 #include "utils/download_helper.hpp"
 #include "utils/image_helper.hpp"
+#include "utils/playback_position_manager.hpp"
 #include "utils/stream_helper.hpp"
 #include "view/custom_button.hpp"
 #include "view/recycling_grid.hpp"
@@ -133,6 +135,7 @@ void VodDetailActivity::onContentAvailable() {
     if (!item.logo.empty()) ImageHelper::with(cover)->load(item.logo);
     showDetails({});
     updateFavorites();
+    updateRestartButton();
     if (isSeries()) {
         loadSeries();
     } else {
@@ -144,20 +147,39 @@ void VodDetailActivity::onContentAvailable() {
 void VodDetailActivity::onResume() {
     Activity::onResume();
     updateFavorites();
+    updateRestartButton();
 }
 
 void VodDetailActivity::setupLayout() {
     if (!isSeries()) {
         refreshButton->setVisibility(brls::Visibility::GONE);
         episodesBox->setVisibility(brls::Visibility::GONE);
+        downloadButton->setVisibility(brls::Visibility::VISIBLE);
         return;
     }
     playButton->setVisibility(brls::Visibility::GONE);
+    // The episodes are downloaded one by one from their cells, so the series itself has no download button
+    downloadButton->setVisibility(brls::Visibility::GONE);
+    restartButton->setVisibility(brls::Visibility::GONE);
     cover->setDimensions(SERIES_COVER_WIDTH, SERIES_COVER_HEIGHT);
     plot->setMaxRows(SERIES_PLOT_ROWS);
     seasonGrid->registerCell("Cell", []() { return new GroupCell(); });
     episodeGrid->registerCell("Cell", []() { return new EpisodeCell(); });
 }
+
+// A movie shows "Start over" only once it has somewhere to start over from
+void VodDetailActivity::updateRestartButton() {
+    if (isSeries()) return;
+    bool resumable = tsvitch::PlaybackPositionManager::getPosition(item.url) > 0;
+    restartButton->setVisibility(resumable ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+}
+
+void VodDetailActivity::restart() {
+    tsvitch::PlaybackPositionManager::clearPosition(item.url);
+    this->play({item}, 0);
+}
+
+void VodDetailActivity::downloadFocused() { tsvitch::startChannelDownload(this->focusedItem()); }
 
 void VodDetailActivity::setupButtons() {
     // The focused button is filled with the main colour
@@ -182,6 +204,8 @@ void VodDetailActivity::setupButtons() {
     };
     setup(playButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->play({item}, 0); });
     setup(trailerButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->openTrailer(); });
+    setup(restartButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->restart(); });
+    setup(downloadButton, "ico-downloads.svg", "ico-downloads-activate.svg", [this]() { this->downloadFocused(); });
     setup(favoriteButton, "ico-favorites.svg", "ico-favorites-activate.svg", [this]() {
         FavoriteManager::get()->toggle(item);
         this->updateFavorites();
@@ -240,6 +264,7 @@ void VodDetailActivity::loadSeries() {
 }
 
 void VodDetailActivity::showDetails(const tsvitch::VodDetails& details) {
+    lastDetails = details;
     facts->setText(joinFacts({details.year, details.genre, details.duration,
                               details.rating.empty() ? "" : "★ " + details.rating}));
     plot->setText(details.plot);
@@ -267,6 +292,10 @@ void VodDetailActivity::requestTmdb() {
 void VodDetailActivity::showTmdb(int tmdb, const tsvitch::TmdbDetails& details) {
     tmdbTrailers = details.trailers;
     this->updateTrailerButton();
+    // The provider does not always give a rating: TMDB's fills the facts line when it is missing
+    if (lastDetails.rating.empty() && details.votes > 0)
+        facts->setText(joinFacts({lastDetails.year, lastDetails.genre, lastDetails.duration,
+                                  fmt::format("★ {:.1f}", details.vote)}));
     // A series keeps its room for seasons and episodes; the shelf is for movies
     if (isSeries()) return;
 
