@@ -1,0 +1,73 @@
+<brls:Box
+        width="auto"
+        height="auto"
+        axis="column"
+        grow="1">
+
+    <!-- How far the TMDB data of the catalogue is: a chip above the page, gone when there is nothing to say -->
+    <brls:Box
+            id="discover/status"
+            axis="row"
+            alignSelf="flexEnd"
+            alignItems="center"
+            height="30"
+            marginTop="8"
+            marginRight="30"
+            paddingLeft="12"
+            paddingRight="14"
+            cornerRadius="15"
+            backgroundColor="@theme/color/grey_1"
+            visibility="gone">
+        <LoadingRing
+                id="discover/status/ring"
+                width="16"
+                height="16"
+                marginRight="9" />
+        <brls:Label
+                id="discover/status/label"
+                fontSize="14" />
+        <ProgressLine
+                id="discover/status/bar"
+                width="96"
+                height="4"
+                marginLeft="11" />
+    </brls:Box>
+
+    <brls:ScrollingFrame
+            id="discover/scroll"
+            width="100%"
+            grow="1"
+            scrollingBehavior="centered">
+        <brls:Box
+                id="discover/content"
+                width="100%"
+                height="auto"
+                axis="column"
+                paddingBottom="40" />
+    </brls:ScrollingFrame>
+
+    <!-- Nothing to show yet: why, with a ring while something loads -->
+    <brls:Box
+            id="discover/message"
+            positionType="absolute"
+            positionLeft="0"
+            positionTop="0"
+            width="100%"
+            height="100%"
+            axis="column"
+            justifyContent="center"
+            alignItems="center"
+            visibility="gone">
+        <LoadingRing
+                id="discover/message/ring"
+                width="54"
+                height="54"
+                marginBottom="20" />
+        <brls:Label
+                id="discover/message/label"
+                width="600"
+                fontSize="19"
+                horizontalAlign="center"
+                textColor="@theme/font/grey" />
+    </brls:Box>
+</brls:Box>

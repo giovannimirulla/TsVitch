@@ -15,6 +15,13 @@ public:
     // The page of a movie or a series, from where it is played: see tsvitch::hasDetails
     static void openDetails(const tsvitch::LiveM3u8& item, std::function<void()> onClose);
 
+    // Every title of a Discover collection (a genre, a theme, a studio...) in a poster grid
+    static void openDiscoverList(const std::string& collectionId, const std::string& title,
+                                 std::function<void()> onClose = nullptr);
+
+    // True once the app is closing: an activity's onClose must not run then (the screens below are gone)
+    static bool isClosing();
+
     // Shows fullscreen a live channel that is already playing. On return the callback receives the last
     // channel and whether it is still playing.
     static void expandLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t index,

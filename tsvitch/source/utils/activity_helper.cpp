@@ -7,10 +7,31 @@
 #include "activity/main_activity.hpp"
 #include "activity/hint_activity.hpp"
 #include "activity/vod_detail_activity.hpp"
+#include "activity/discover_list_activity.hpp"
 
 #include "utils/activity_helper.hpp"
 #include "utils/config_helper.hpp"
 #include "utils/stream_helper.hpp"
+
+namespace {
+bool closing = false;
+void watchClosing() {
+    static bool subscribed = false;
+    if (subscribed) return;
+    subscribed = true;
+    brls::Application::getExitEvent()->subscribe([]() { closing = true; });
+}
+}  // namespace
+
+bool Intent::isClosing() { return closing; }
+
+void Intent::openDiscoverList(const std::string& collectionId, const std::string& title,
+                              std::function<void()> onClose) {
+    watchClosing();
+    auto activity = new DiscoverListActivity(collectionId, title, std::move(onClose));
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
+}
 
 void Intent::openLive(const std::vector<tsvitch::LiveM3u8>& channelList, size_t index, std::function<void()> onClose) {
     if (index >= channelList.size()) return;
