@@ -107,13 +107,6 @@ std::string tsvitch::uglyString2Time(const std::string& str) {
     }
 }
 
-std::string tsvitch::sec2TimeDLNA(size_t t) {
-    size_t hour   = t / 3600;
-    size_t minute = t / 60 % 60;
-    size_t sec    = t % 60;
-    return std::to_string(hour) + ":" + tsvitch::pre0(minute, 2) + ":" + tsvitch::pre0(sec, 2);
-}
-
 std::string tsvitch::sec2MinSec(size_t t) { return tsvitch::pre0(t / 60, 2) + ":" + tsvitch::pre0(t % 60, 2); }
 
 std::string tsvitch::num2w(size_t t) {

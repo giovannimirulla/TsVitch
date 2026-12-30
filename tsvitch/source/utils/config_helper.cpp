@@ -90,8 +90,6 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
 #endif
     {SettingItem::KEYMAP, {"keymap", {"xbox", "ps", "keyboard"}, {}, 0}},
     {SettingItem::HOME_WINDOW_STATE, {"home_window_state", {}, {}, 0}},
-    {SettingItem::DLNA_IP, {"dlna_ip", {}, {}, 0}},
-    {SettingItem::DLNA_NAME, {"dlna_name", {}, {}, 0}},
     {SettingItem::PLAYER_ASPECT, {"player_aspect", {"-1", "-2", "-3", "4:3", "16:9"}, {}, 0}},
 
     {SettingItem::APP_SWAP_ABXY, {"app_swap_abxy", {}, {}, 0}},
@@ -171,7 +169,6 @@ std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
     {SettingItem::LIMITED_FPS, {"limited_fps", {"0", "30", "60", "90", "120"}, {0, 30, 60, 90, 120}, 0}},
     {SettingItem::DEACTIVATED_TIME, {"deactivated_time", {}, {}, 0}},
     {SettingItem::DEACTIVATED_FPS, {"deactivated_fps", {}, {}, 0}},
-    {SettingItem::DLNA_PORT, {"dlna_port", {}, {}, 0}},
     {SettingItem::PLAYER_STRATEGY, {"player_strategy", {"rcmd", "next", "loop", "single"}, {0, 1, 2, 3}, 0}},
     {SettingItem::PLAYER_BRIGHTNESS, {"player_brightness", {}, {}, 0}},
     {SettingItem::PLAYER_CONTRAST, {"player_contrast", {}, {}, 0}},

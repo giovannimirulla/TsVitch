@@ -140,9 +140,6 @@
             },
             "others": {
                 "header": "Others",
-                "dlna": "DLNA Renderer",
-                "dlna_waiting": "Waiting for DLNA casting...",
-                "dlna_quit": "Exit DLNA casting?",
                 "up2date": "The application is up to date",
                 "checking_update": "Checking for updates...",
                 "release": "Check for updates",
@@ -446,19 +443,6 @@
                 "audio": "Audio track",
                 "subtitle": "Subtitles"
             }
-        },
-        "cast": {
-            "header": "DLNA",
-            "device": "Devices",
-            "request_url": "Requesting video link...",
-            "cast_to_renderer": "Casting to renderer...",
-            "casting": "Casting...",
-            "cancel": "Cancel video casting",
-            "err_connect": "Unable to connect to DLNA renderer",
-            "err_url": "Unable to get video link",
-            "countdown": "Search countdown",
-            "live_download_error": "Download unavailable",
-            "live_download_error_desc": "Cannot download a live stream in progress.\nDownload is only available for on-demand content."
         },
         "danmaku": {
             "header": "Danmaku settings",

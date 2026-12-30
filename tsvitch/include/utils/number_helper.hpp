@@ -42,10 +42,6 @@ std::string sec2Time(size_t t);
 // 120:12 => 02:00:12
 std::string uglyString2Time(const std::string& str);
 
-// 100 => 0:01:40
-// 4180 => 1:09:40
-std::string sec2TimeDLNA(size_t t);
-
 //4180 => 69:40
 std::string sec2MinSec(size_t t);
 

@@ -1,615 +1,599 @@
 {
-  "title": "TsVitch",
-  "github": "https://github.com/giovannimirulla/TsVitch",
-  "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
-  "setting": {
-    "quit_hint": "Você está prestes a sair do aplicativo. As configurações terão efeito após o próximo início",
-    "app": {
-      "tab": "App",
-      "playback": {
-        "header": "Reprodução",
-        "report": "Carregar histórico de reprodução",
-        "player_bar": "Sempre mostrar barra de progresso",
-        "low_quality": "Decodificação de baixa qualidade (Menor uso de CPU)",
-        "in_memory_cache": "Cache em memória",
-        "hwdec": "Decodificação por hardware",
-        "exit_fullscreen": "Sair da tela cheia ao final da reprodução",
-        "play_strategy": "Estratégia de reprodução",
-        "auto_play_next_part": "Reproduzir automaticamente a próxima parte",
-        "auto_play_recommend": "Reproduzir automaticamente vídeos recomendados",
-        "auto_loop": "Repetir vídeo atual",
-        "auto_no": "Pausar após a reprodução",
-        "auto_hint": "\"Reprodução automática de vídeos recomendados\" irá reproduzir automaticamente vídeos recomendados após o episódio.",
-        "sleep": "Desligamento programado",
-        "video_codec": "Codec de vídeo",
-        "audio_quality": "Qualidade do áudio",
-        "video_format": "Formato de vídeo",
-        "player": "Player"
-      },
-      "image": {
-        "header": "Imagem",
-        "texture": "Número de caches de textura de imagem",
-        "threads": "Número de threads de carregamento de imagem"
-      },
-      "network": {
-        "header": "Rede",
-        "tls": "Verificação TLS",
-        "proxy": "Proxy",
-        "proxy_hint": "exemplo: http://127.0.0.1:7890"
-      },
-      "ui": {
-        "header": "UI",
-        "tv_osd": "Controle OSD estilo TV",
-        "window": "Janela",
-        "bottom_bar": "Barra de dicas inferior"
-      },
-      "others": {
-        "header": "Outros",
-        "vibration": "Vibração do Gamepad",
-        "hide_bottom": "Ocultar a barra de dicas abaixo",
-        "show_bottom": "Mostrar a barra de dicas inferior",
-        "hide_fps": "Ocultar FPS",
-        "show_fps": "Mostrar FPS",
-        "limited_fps": "Limite máximo de frames",
-        "limited_fps_vsync": "Sincronização vertical",
-        "fullscreen": "Tela cheia",
-        "always_on_top": "Sempre no topo",
-        "tv_search": "Página de pesquisa estilo TV",
-        "clear_history": "Limpar histórico de pesquisas",
-        "theme": {
-          "header": "Tema (reinício necessário)",
-          "1": "Automático",
-          "2": "Claro",
-          "3": "Escuro"
-        },
-        "custom_theme": {
-          "header": "Layout personalizado (reinício necessário)"
-        },
-        "scale": {
-          "header": "Escala da UI (reinício necessário)",
-          "544p": "544p",
-          "720p": "720p",
-          "900p": "900p",
-          "1080p": "1080p"
-        },
-        "language": {
-          "header": "Idioma (reinício necessário)",
-          "auto": "Auto",
-          "chinese_s": "Chinês Simplificado",
-          "chinese_t": "Chinês Tradicional",
-          "english": "Inglês",
-          "japanese": "Japonês",
-          "ryukyuan": "Ryukyuan",
-          "italiano": "Italiano",
-          "korean": "Coreano",
-          "portuguese_br": "Português Brasileiro"
-        },
-        "opencc": "Converter automaticamente o chinês simplificado (reinício necessário)",
-        "tracking": "Compartilhar analises de uso anonimas",
-        "keymap": {
-          "header": "Estilo de mapeamento de teclas",
-          "xbox": "Xbox",
-          "ps": "PlayStation",
-          "keyboard": "Teclado",
-          "swap": "Trocar botões"
-        },
-        "always_on_top_hint": "Com \"Auto\" a janela fica no topo apenas quando é pequena"
-      }
-    },
-    "tools": {
-      "tab": "Ferramentas",
-      "m3u8": {
-        "header": "Playlist M3U8",
-        "input": "Playlist personalizada",
-        "hint": "http://example.com/playlist.m3u8"
-      },
-      "proxy": {
-        "header": "Configurações de Proxy",
-        "input": "Servidor proxy",
-        "hint": "http://127.0.0.1:8080 ou socks5://127.0.0.1:1080"
-      },
-      "tutorial": {
-        "header": "Guia",
-        "intro": "Introdução ao software (vídeo online; chinês)",
-        "wiki": "Acesse nosso wiki para mais informações",
-        "open": "Como instalar o ícone na área de trabalho",
-        "error": "Se você encontrar um bug",
-        "hot_key": "Atalhos",
-        "font": "Definir fonte personalizada"
-      },
-      "test": {
-        "header": "Diagnóstico",
-        "net": "Diagnóstico de rede",
-        "proxy": "Testar proxy",
-        "proxy_none": "Nenhum proxy configurado",
-        "proxy_testing": "Testando proxy",
-        "proxy_success": "Proxy funcionando corretamente",
-        "proxy_failed": "Proxy falhou - Código",
-        "proxy_error": "Erro no teste de proxy",
-        "vibration": "Teste de vibração",
-        "iptv": "Testar IPTV",
-        "iptv_testing": "Testando conexão...",
-        "iptv_success": "Conexão bem-sucedida!",
-        "iptv_failed": "Conexão falhou",
-        "tls_failed": "Conexão segura recusada: verifique a data e a hora do dispositivo",
-        "iptv_auth_failed": "Falha na autenticação (credenciais inválidas)",
-        "iptv_parse_error": "Falha ao analisar resposta do servidor",
-        "iptv_empty": "A URL está vazia",
-        "success": "Conexão bem-sucedida"
-      },
-      "others": {
-        "header": "Outros",
-        "dlna": "Renderer DLNA",
-        "dlna_waiting": "Aguardando transmissão DLNA...",
-        "dlna_quit": "Sair da transmissão DLNA?",
-        "up2date": "O aplicativo está atualizado",
-        "checking_update": "Verificando atualizações...",
-        "release": "Verificar atualizações",
-        "config": "Abrir pasta de configuração",
-        "config_dir": "Mostrar pasta de configuração",
-        "new_version": "Há uma nova versão disponível. A sua é a {}"
-      }
-    },
-    "about": {
-      "tab": "Sobre",
-      "brief_header": "Introdução",
-      "repository": "Repositório",
-      "brief": "A TV finalmente no Switch",
-      "repo_header": "Repositório",
-      "author_header": "Nota do autor",
-      "author": "Como é bom assistir TV no banheiro",
-      "contrib_header": "Contribuição e Patrocínio",
-      "contrib_text": "TsVitch é um projeto open-source: contribuições, relatórios de bugs e sugestões são bem-vindos. Se você gosta do projeto e deseja apoiá-lo, considere se tornar um patrocinador. Você encontra todos os detalhes e opções no repositório do GitHub.",
-      "contributors_header": "Contribuidores",
-      "sponsors_header": "Patrocinadores",
-      "sponsor_qr": "Torne-se um Patrocinador",
-      "changelog": "Ver novidades",
-      "support_header": "Apoie o projeto"
-    },
-    "opensource": {
-      "tab": "Opensource"
-    },
-    "tutorial": {
-      "error_q1": "Não foi possível acessar a rede",
-      "error_a1": "1. Certifique-se de que o atmosphere e o firmware do sistema estão atualizados\n2. Verifique se a hora do sistema está correta\n3. Restaure as configurações de rede padrão, incluindo IP, DNS, etc.",
-      "error_q2": "Saída com erro aleatório",
-      "error_a2": "1. Use um cartão de memória formatado em Fat32\n2. Certifique-se de que o atmosphere e o firmware do sistema estão atualizados\n3. Aguarde os desenvolvedores corrigirem",
-      "font_q1": "Como definir fonte ou ícone personalizado",
-      "font_a1": "1. Baixe a fonte ou ícone desejado\n2. Renomeie a fonte para: font.ttf; Renomeie o ícone para: icon.ttf\n3. Coloque os arquivos na pasta de configuração\n4. Reinicie o aplicativo",
-      "font_q2": "Perguntas frequentes",
-      "font_a2": "1. O tsvitch prioriza fontes personalizadas, com fontes integradas como fallback\n2. \"Configurações - Ferramentas - Outros\" oferece um menu para abrir rapidamente a pasta de configuração\n3. No Linux, o tsvitch usa xdg-open para abrir a pasta. Se a pasta não abrir corretamente, considere instalar esta ferramenta"
-    },
-    "hot_keys": {
-      "common_header": "Comuns",
-      "common_content": " /  Trocar página principal\n /  Trocar página secundária",
-      "player_header": "Player",
-      "player_content": " Aumentar velocidade, clique duplo em  para travar\n +  Avançar\n Mostrar/ocultar OSD\n Mostrar/ocultar danmaku"
-    },
-    "net": {
-      "test": {
-        "header": "Acesso à rede",
-        "feed": "Solicitação para obter a playlist"
-      },
-      "profile": {
-        "header": "Rede",
-        "subtitle": "Restaurar as configurações de rede também pode resolver alguns problemas",
-        "ip": "Endereço IP",
-        "dns": "Endereço DNS"
-      }
-    },
-    "title": "Configurações",
-    "iptv": {
-      "tab": "IPTV",
-      "header": "Fonte dos canais",
-      "mode": "Tipo de fonte",
-      "mode_m3u8": "Playlist M3U8",
-      "mode_xtream": "Xtream Codes",
-      "m3u8_url": "URL da playlist",
-      "m3u8_hint": "Digite a URL da playlist M3U8",
-      "timeout": "Tempo limite de download (segundos)",
-      "server": "Servidor",
-      "server_hint": "Digite o endereço do servidor",
-      "username": "Usuário",
-      "username_hint": "Digite o usuário",
-      "password": "Senha",
-      "password_hint": "Digite a senha"
-    }
-  },
-  "hints": {
-    "hint1": "Selecione um jogo na tela inicial",
-    "hint2": "Segure  e pressione  para entrar no hbmenu",
-    "hint3": "No hbmenu, selecione tsvitch",
-    "hint4": "Opcional: use o forwarder NSP fornecido (Coloque tsvitch.nro em /switch/tsvitch.nro)",
-    "hint_nsp": "Pressione  para instalar o forwarder NSP",
-    "hint_confirm": "Instalar o forwarder NSP pode causar banimento\nVocê confirma?",
-    "hint_right": "As imagens são da Internet, direitos autorais pertencem à Nintendo Co., Ltd"
-  },
-  "home": {
-    "common": {
-      "part": "Canal:",
-      "recommend": "Recomendado",
-      "search": "Buscar canal",
-      "switch": "Switch",
-      "refresh": "Atualizar",
-      "last": "Último",
-      "next": "Próximo",
-      "filter": "Filtro",
-      "save": "Salvar",
-      "min": "Minutos",
-      "high": "Alta",
-      "medium": "Média",
-      "low": "Baixa",
-      "no_login": "Você ainda não fez login"
-    },
-    "live": {
-      "tab": "Canais",
-      "dialog": "Canais",
-      "default": "Canal: Explorar",
-      "empty": "Nenhum canal encontrado. Verifique a playlist ou a conta nas Configurações.",
-      "all": "Todos",
-      "no_group": "Sem categoria",
-      "not_found": "Nenhum resultado"
-    },
-    "rcmd": {
-      "tab": "Explorar"
-    },
-    "hots": {
-      "tab": "Populares",
-      "t1": "Populares",
-      "t2": "Ranking",
-      "t3": "Semanal",
-      "t4": "Histórico"
-    },
-    "bangumi": {
-      "tab": "Bangumi"
-    },
-    "cinema": {
-      "tab": "Cinema"
-    }
-  },
-  "dynamic": {
-    "detail": "Detalhe da atividade",
-    "video": "Vídeo",
-    "article": "Atividade"
-  },
-  "search": {
-    "tv": {
-      "hint": "Suporta palavras-chave e suas iniciais",
-      "clear": "Limpar",
-      "delete": "Excluir",
-      "search": "Buscar",
-      "hots": "Populares",
-      "history": "Histórico",
-      "history_clear": "Limpar tudo",
-      "history_delete": "Excluir",
-      "suggest": "Sugerir"
-    },
-    "order": {
-      "all": "Tudo",
-      "click": "Clique",
-      "pubdate": "Data de publicação",
-      "dm": "Danmaku",
-      "stow": "Favorito"
-    },
-    "tab": "Buscar",
-    "t0": "Histórico",
-    "t1": "Populares",
-    "t2": "Vídeo",
-    "t3": "Bangumi",
-    "t4": "Cinema"
-  },
-  "activity": {
-    "all": "Todas as atividades",
-    "refresh": "Atualizar lista"
-  },
-  "mine": {
-    "login": {
-      "check": "Verificando informações de login...",
-      "success": "Login bem-sucedido",
-      "refresh": "Atualizar",
-      "click": "Clique aqui para fazer login",
-      "logout": "Sair da conta atual \n(o app será fechado)",
-      "scan": "Escaneie o QR code para fazer login",
-      "loading": "Carregando QR code...",
-      "hint": "Use o cliente TsVitch para escanear o QR code",
-      "network_error": "Erro de rede, tente novamente",
-      "qr_not_available": "QR code inválido, reabra a janela",
-      "need_confirm": "Aguardando confirmação",
-      "need_scan": "Aguardando escaneamento do QR code"
-    },
-    "later": "Assistir depois",
-    "history": "Histórico",
-    "collection": "Favoritos",
-    "subscription": "Inscrições",
-    "anime": "Anime",
-    "refresh_history": "Atualizar histórico",
-    "refresh_collection": "Atualizar favoritos",
-    "refresh_subscription": "Atualizar inscrições",
-    "refresh_later": "Atualizar Assistir Depois",
-    "refresh_anime": "Atualizar anime",
-    "coin": "Moedas",
-    "following": "Seguindo",
-    "follower": "Seguidores",
-    "activity": "Atividade",
-    "public": "Público",
-    "private": "Privado",
-    "num": " conteúdos",
-    "pub": "Criado em",
-    "creator": "Autor",
-    "done": "Concluído",
-    "article": "Abrir com o navegador:"
-  },
-  "player": {
-    "intro": "Introdução",
-    "p": "Partes",
-    "ugc_season": "Playlist",
-    "related": "Relacionados",
-    "recommend": "Recomendados",
-    "uploaded": "Outros",
-    "qr": "Escaneie o QR para assistir/compartilhar",
-    "clipboard": "Copiado para a área de transferência",
-    "comment": "Comentar",
-    "current": " pessoas estão assistindo",
-    "share": "Compartilhar",
-    "rights": "Repostagem proibida",
-    "fs": "Tela cheia",
-    "quality": "Qualidade",
-    "speed": "Velocidade",
-    "replay": "Repetir",
-    "current_speed": "Velocidade atual: {0}",
-    "not_follow": "Deixar de seguir?",
-    "coin": {
-      "title": "Moedas",
-      "hint": "Escolha o número de moedas",
-      "like": "Curtir ao mesmo tempo",
-      "own": "Você não pode dar moedas para si mesmo",
-      "run_out": "O número de moedas para este vídeo está esgotado",
-      "exp": "Experiência + {}（Hoje {}/50）",
-      "exp_full": "Experiência diária máxima atingida (50/50)  ！",
-      "pcs": "{} peças"
-    },
-    "season_part": {
-      "ascend": "Crescente",
-      "descend": "Decrescente"
-    },
-    "comment_sort": {
-      "sort_top": "Ordenar por popularidade",
-      "sort_new": "Ordenar por mais recentes",
-      "top": "Comentários principais",
-      "new": "Comentários mais recentes"
-    },
-    "collection": {
-      "type": "Favoritos",
-      "title": "Selecionar Favoritos"
-    },
+    "title": "TsVitch",
+    "github": "https://github.com/giovannimirulla/TsVitch",
+    "github_release": "https://github.com/giovannimirulla/TsVitch/releases/latest",
     "setting": {
-      "subtitle": {
-        "header": "Legendas"
-      },
-      "equalizer": {
-        "header": "Equalizador",
-        "brightness": "Brilho",
-        "contrast": "Contraste",
-        "saturation": "Saturação",
-        "gamma": "Gamma",
-        "hue": "Matiz",
-        "reset": "Redefinir"
-      },
-      "common": {
-        "header": "Comum",
-        "mirror": "Espelhar",
-        "highlight": "Sempre mostrar hotspot",
-        "skip_opening_credits": "Pular abertura",
-        "skip_hint1": "Pular automaticamente a abertura a partir do próximo vídeo",
-        "skip_hint2": "Desativar pulo de abertura a partir do próximo vídeo",
-        "skip_hint3": "Usar abertura personalizada a partir do próximo vídeo",
-        "skip_hint4": "Desativar abertura personalizada a partir do próximo vídeo",
-        "wiki": "Acesse nosso wiki para saber como funcionam os shaders"
-      },
-      "season": {
-        "aspect": "Proporção de vídeo personalizada",
-        "clip": "Abertura personalizada",
-        "clip_start": "Duração da intro",
-        "clip_end": "Duração do encerramento",
-        "unit": "Unidade: segundos"
-      },
-      "aspect": {
-        "header": "Proporção do vídeo",
-        "crop": "Cortar",
-        "stretch": "Esticar",
-        "auto": "Auto"
-      },
-      "shader": {
-        "header": "Shader"
-      },
-      "track": {
-        "audio": "Faixa de áudio",
-        "subtitle": "Legendas"
-      }
+        "quit_hint": "Você está prestes a sair do aplicativo. As configurações terão efeito após o próximo início",
+        "app": {
+            "tab": "App",
+            "playback": {
+                "header": "Reprodução",
+                "report": "Carregar histórico de reprodução",
+                "player_bar": "Sempre mostrar barra de progresso",
+                "low_quality": "Decodificação de baixa qualidade (Menor uso de CPU)",
+                "in_memory_cache": "Cache em memória",
+                "hwdec": "Decodificação por hardware",
+                "exit_fullscreen": "Sair da tela cheia ao final da reprodução",
+                "play_strategy": "Estratégia de reprodução",
+                "auto_play_next_part": "Reproduzir automaticamente a próxima parte",
+                "auto_play_recommend": "Reproduzir automaticamente vídeos recomendados",
+                "auto_loop": "Repetir vídeo atual",
+                "auto_no": "Pausar após a reprodução",
+                "auto_hint": "\"Reprodução automática de vídeos recomendados\" irá reproduzir automaticamente vídeos recomendados após o episódio.",
+                "sleep": "Desligamento programado",
+                "video_codec": "Codec de vídeo",
+                "audio_quality": "Qualidade do áudio",
+                "video_format": "Formato de vídeo",
+                "player": "Player"
+            },
+            "image": {
+                "header": "Imagem",
+                "texture": "Número de caches de textura de imagem",
+                "threads": "Número de threads de carregamento de imagem"
+            },
+            "network": {
+                "header": "Rede",
+                "tls": "Verificação TLS",
+                "proxy": "Proxy",
+                "proxy_hint": "exemplo: http://127.0.0.1:7890"
+            },
+            "ui": {
+                "header": "UI",
+                "tv_osd": "Controle OSD estilo TV",
+                "window": "Janela",
+                "bottom_bar": "Barra de dicas inferior"
+            },
+            "others": {
+                "header": "Outros",
+                "vibration": "Vibração do Gamepad",
+                "hide_bottom": "Ocultar a barra de dicas abaixo",
+                "show_bottom": "Mostrar a barra de dicas inferior",
+                "hide_fps": "Ocultar FPS",
+                "show_fps": "Mostrar FPS",
+                "limited_fps": "Limite máximo de frames",
+                "limited_fps_vsync": "Sincronização vertical",
+                "fullscreen": "Tela cheia",
+                "always_on_top": "Sempre no topo",
+                "tv_search": "Página de pesquisa estilo TV",
+                "clear_history": "Limpar histórico de pesquisas",
+                "theme": {
+                    "header": "Tema (reinício necessário)",
+                    "1": "Automático",
+                    "2": "Claro",
+                    "3": "Escuro"
+                },
+                "custom_theme": {
+                    "header": "Layout personalizado (reinício necessário)"
+                },
+                "scale": {
+                    "header": "Escala da UI (reinício necessário)",
+                    "544p": "544p",
+                    "720p": "720p",
+                    "900p": "900p",
+                    "1080p": "1080p"
+                },
+                "language": {
+                    "header": "Idioma (reinício necessário)",
+                    "auto": "Auto",
+                    "chinese_s": "Chinês Simplificado",
+                    "chinese_t": "Chinês Tradicional",
+                    "english": "Inglês",
+                    "japanese": "Japonês",
+                    "ryukyuan": "Ryukyuan",
+                    "italiano": "Italiano",
+                    "korean": "Coreano",
+                    "portuguese_br": "Português Brasileiro"
+                },
+                "opencc": "Converter automaticamente o chinês simplificado (reinício necessário)",
+                "tracking": "Compartilhar analises de uso anonimas",
+                "keymap": {
+                    "header": "Estilo de mapeamento de teclas",
+                    "xbox": "Xbox",
+                    "ps": "PlayStation",
+                    "keyboard": "Teclado",
+                    "swap": "Trocar botões"
+                },
+                "always_on_top_hint": "Com \"Auto\" a janela fica no topo apenas quando é pequena"
+            }
+        },
+        "tools": {
+            "tab": "Ferramentas",
+            "m3u8": {
+                "header": "Playlist M3U8",
+                "input": "Playlist personalizada",
+                "hint": "http://example.com/playlist.m3u8"
+            },
+            "proxy": {
+                "header": "Configurações de Proxy",
+                "input": "Servidor proxy",
+                "hint": "http://127.0.0.1:8080 ou socks5://127.0.0.1:1080"
+            },
+            "tutorial": {
+                "header": "Guia",
+                "intro": "Introdução ao software (vídeo online; chinês)",
+                "wiki": "Acesse nosso wiki para mais informações",
+                "open": "Como instalar o ícone na área de trabalho",
+                "error": "Se você encontrar um bug",
+                "hot_key": "Atalhos",
+                "font": "Definir fonte personalizada"
+            },
+            "test": {
+                "header": "Diagnóstico",
+                "net": "Diagnóstico de rede",
+                "proxy": "Testar proxy",
+                "proxy_none": "Nenhum proxy configurado",
+                "proxy_testing": "Testando proxy",
+                "proxy_success": "Proxy funcionando corretamente",
+                "proxy_failed": "Proxy falhou - Código",
+                "proxy_error": "Erro no teste de proxy",
+                "vibration": "Teste de vibração",
+                "iptv": "Testar IPTV",
+                "iptv_testing": "Testando conexão...",
+                "iptv_success": "Conexão bem-sucedida!",
+                "iptv_failed": "Conexão falhou",
+                "tls_failed": "Conexão segura recusada: verifique a data e a hora do dispositivo",
+                "iptv_auth_failed": "Falha na autenticação (credenciais inválidas)",
+                "iptv_parse_error": "Falha ao analisar resposta do servidor",
+                "iptv_empty": "A URL está vazia",
+                "success": "Conexão bem-sucedida"
+            },
+            "others": {
+                "header": "Outros",
+                "up2date": "O aplicativo está atualizado",
+                "checking_update": "Verificando atualizações...",
+                "release": "Verificar atualizações",
+                "config": "Abrir pasta de configuração",
+                "config_dir": "Mostrar pasta de configuração",
+                "new_version": "Há uma nova versão disponível. A sua é a {}"
+            }
+        },
+        "about": {
+            "tab": "Sobre",
+            "brief_header": "Introdução",
+            "repository": "Repositório",
+            "brief": "A TV finalmente no Switch",
+            "repo_header": "Repositório",
+            "author_header": "Nota do autor",
+            "author": "Como é bom assistir TV no banheiro",
+            "contrib_header": "Contribuição e Patrocínio",
+            "contrib_text": "TsVitch é um projeto open-source: contribuições, relatórios de bugs e sugestões são bem-vindos. Se você gosta do projeto e deseja apoiá-lo, considere se tornar um patrocinador. Você encontra todos os detalhes e opções no repositório do GitHub.",
+            "contributors_header": "Contribuidores",
+            "sponsors_header": "Patrocinadores",
+            "sponsor_qr": "Torne-se um Patrocinador",
+            "changelog": "Ver novidades",
+            "support_header": "Apoie o projeto"
+        },
+        "opensource": {
+            "tab": "Opensource"
+        },
+        "tutorial": {
+            "error_q1": "Não foi possível acessar a rede",
+            "error_a1": "1. Certifique-se de que o atmosphere e o firmware do sistema estão atualizados\n2. Verifique se a hora do sistema está correta\n3. Restaure as configurações de rede padrão, incluindo IP, DNS, etc.",
+            "error_q2": "Saída com erro aleatório",
+            "error_a2": "1. Use um cartão de memória formatado em Fat32\n2. Certifique-se de que o atmosphere e o firmware do sistema estão atualizados\n3. Aguarde os desenvolvedores corrigirem",
+            "font_q1": "Como definir fonte ou ícone personalizado",
+            "font_a1": "1. Baixe a fonte ou ícone desejado\n2. Renomeie a fonte para: font.ttf; Renomeie o ícone para: icon.ttf\n3. Coloque os arquivos na pasta de configuração\n4. Reinicie o aplicativo",
+            "font_q2": "Perguntas frequentes",
+            "font_a2": "1. O tsvitch prioriza fontes personalizadas, com fontes integradas como fallback\n2. \"Configurações - Ferramentas - Outros\" oferece um menu para abrir rapidamente a pasta de configuração\n3. No Linux, o tsvitch usa xdg-open para abrir a pasta. Se a pasta não abrir corretamente, considere instalar esta ferramenta"
+        },
+        "hot_keys": {
+            "common_header": "Comuns",
+            "common_content": " /  Trocar página principal\n /  Trocar página secundária",
+            "player_header": "Player",
+            "player_content": " Aumentar velocidade, clique duplo em  para travar\n +  Avançar\n Mostrar/ocultar OSD\n Mostrar/ocultar danmaku"
+        },
+        "net": {
+            "test": {
+                "header": "Acesso à rede",
+                "feed": "Solicitação para obter a playlist"
+            },
+            "profile": {
+                "header": "Rede",
+                "subtitle": "Restaurar as configurações de rede também pode resolver alguns problemas",
+                "ip": "Endereço IP",
+                "dns": "Endereço DNS"
+            }
+        },
+        "title": "Configurações",
+        "iptv": {
+            "tab": "IPTV",
+            "header": "Fonte dos canais",
+            "mode": "Tipo de fonte",
+            "mode_m3u8": "Playlist M3U8",
+            "mode_xtream": "Xtream Codes",
+            "m3u8_url": "URL da playlist",
+            "m3u8_hint": "Digite a URL da playlist M3U8",
+            "timeout": "Tempo limite de download (segundos)",
+            "server": "Servidor",
+            "server_hint": "Digite o endereço do servidor",
+            "username": "Usuário",
+            "username_hint": "Digite o usuário",
+            "password": "Senha",
+            "password_hint": "Digite a senha"
+        }
     },
-    "cast": {
-      "header": "DLNA",
-      "device": "Dispositivos",
-      "request_url": "Solicitando link do vídeo...",
-      "cast_to_renderer": "Transmitindo para o renderer...",
-      "casting": "Transmitindo...",
-      "cancel": "Cancelar transmissão de vídeo",
-      "err_connect": "Não foi possível conectar ao renderer DLNA",
-      "err_url": "Não foi possível obter o link do vídeo",
-      "countdown": "Contagem regressiva da busca",
-      "live_download_error": "Download indisponível",
-      "live_download_error_desc": "Não é possível baixar uma transmissão ao vivo em andamento.\\nO download está disponível apenas para conteúdo sob demanda."
+    "hints": {
+        "hint1": "Selecione um jogo na tela inicial",
+        "hint2": "Segure  e pressione  para entrar no hbmenu",
+        "hint3": "No hbmenu, selecione tsvitch",
+        "hint4": "Opcional: use o forwarder NSP fornecido (Coloque tsvitch.nro em /switch/tsvitch.nro)",
+        "hint_nsp": "Pressione  para instalar o forwarder NSP",
+        "hint_confirm": "Instalar o forwarder NSP pode causar banimento\nVocê confirma?",
+        "hint_right": "As imagens são da Internet, direitos autorais pertencem à Nintendo Co., Ltd"
     },
-    "danmaku": {
-      "header": "Configurações de Danmaku",
-      "send": {
-        "action": "Enviar",
-        "hint": "Escreva algo legal"
-      },
-      "performance": {
-        "header": "Desempenho",
-        "render": "Qualidade de renderização"
-      },
-      "filter": {
-        "header": "Filtro Danmaku",
-        "mask": "Máscara inteligente",
-        "top": "Topo",
-        "scroll": "Rolagem",
-        "bottom": "Inferior",
-        "color": "Cor",
-        "advanced": "Avançado",
-        "level": "Nível do filtro",
-        "level_n": "Nível {}"
-      },
-      "style": {
-        "header": "Estilo Danmaku",
-        "font": "Estilo da borda",
-        "font_stroke": "Borda",
-        "font_incline": "Inclinado",
-        "font_shadow": "Sombra",
-        "font_pure": "Puro",
-        "area": "Área de exibição",
-        "area_1_4": "1/4 da tela",
-        "area_2_4": "1/2 da tela",
-        "area_3_4": "3/4 da tela",
-        "area_4_4": "Tela inteira",
-        "alpha": "Alpha",
-        "fontsize": "Tamanho da fonte",
-        "line_height": "Altura da linha",
+    "home": {
+        "common": {
+            "part": "Canal:",
+            "recommend": "Recomendado",
+            "search": "Buscar canal",
+            "switch": "Switch",
+            "refresh": "Atualizar",
+            "last": "Último",
+            "next": "Próximo",
+            "filter": "Filtro",
+            "save": "Salvar",
+            "min": "Minutos",
+            "high": "Alta",
+            "medium": "Média",
+            "low": "Baixa",
+            "no_login": "Você ainda não fez login"
+        },
+        "live": {
+            "tab": "Canais",
+            "dialog": "Canais",
+            "default": "Canal: Explorar",
+            "empty": "Nenhum canal encontrado. Verifique a playlist ou a conta nas Configurações.",
+            "all": "Todos",
+            "no_group": "Sem categoria",
+            "not_found": "Nenhum resultado"
+        },
+        "rcmd": {
+            "tab": "Explorar"
+        },
+        "hots": {
+            "tab": "Populares",
+            "t1": "Populares",
+            "t2": "Ranking",
+            "t3": "Semanal",
+            "t4": "Histórico"
+        },
+        "bangumi": {
+            "tab": "Bangumi"
+        },
+        "cinema": {
+            "tab": "Cinema"
+        }
+    },
+    "dynamic": {
+        "detail": "Detalhe da atividade",
+        "video": "Vídeo",
+        "article": "Atividade"
+    },
+    "search": {
+        "tv": {
+            "hint": "Suporta palavras-chave e suas iniciais",
+            "clear": "Limpar",
+            "delete": "Excluir",
+            "search": "Buscar",
+            "hots": "Populares",
+            "history": "Histórico",
+            "history_clear": "Limpar tudo",
+            "history_delete": "Excluir",
+            "suggest": "Sugerir"
+        },
+        "order": {
+            "all": "Tudo",
+            "click": "Clique",
+            "pubdate": "Data de publicação",
+            "dm": "Danmaku",
+            "stow": "Favorito"
+        },
+        "tab": "Buscar",
+        "t0": "Histórico",
+        "t1": "Populares",
+        "t2": "Vídeo",
+        "t3": "Bangumi",
+        "t4": "Cinema"
+    },
+    "activity": {
+        "all": "Todas as atividades",
+        "refresh": "Atualizar lista"
+    },
+    "mine": {
+        "login": {
+            "check": "Verificando informações de login...",
+            "success": "Login bem-sucedido",
+            "refresh": "Atualizar",
+            "click": "Clique aqui para fazer login",
+            "logout": "Sair da conta atual \n(o app será fechado)",
+            "scan": "Escaneie o QR code para fazer login",
+            "loading": "Carregando QR code...",
+            "hint": "Use o cliente TsVitch para escanear o QR code",
+            "network_error": "Erro de rede, tente novamente",
+            "qr_not_available": "QR code inválido, reabra a janela",
+            "need_confirm": "Aguardando confirmação",
+            "need_scan": "Aguardando escaneamento do QR code"
+        },
+        "later": "Assistir depois",
+        "history": "Histórico",
+        "collection": "Favoritos",
+        "subscription": "Inscrições",
+        "anime": "Anime",
+        "refresh_history": "Atualizar histórico",
+        "refresh_collection": "Atualizar favoritos",
+        "refresh_subscription": "Atualizar inscrições",
+        "refresh_later": "Atualizar Assistir Depois",
+        "refresh_anime": "Atualizar anime",
+        "coin": "Moedas",
+        "following": "Seguindo",
+        "follower": "Seguidores",
+        "activity": "Atividade",
+        "public": "Público",
+        "private": "Privado",
+        "num": " conteúdos",
+        "pub": "Criado em",
+        "creator": "Autor",
+        "done": "Concluído",
+        "article": "Abrir com o navegador:"
+    },
+    "player": {
+        "intro": "Introdução",
+        "p": "Partes",
+        "ugc_season": "Playlist",
+        "related": "Relacionados",
+        "recommend": "Recomendados",
+        "uploaded": "Outros",
+        "qr": "Escaneie o QR para assistir/compartilhar",
+        "clipboard": "Copiado para a área de transferência",
+        "comment": "Comentar",
+        "current": " pessoas estão assistindo",
+        "share": "Compartilhar",
+        "rights": "Repostagem proibida",
+        "fs": "Tela cheia",
+        "quality": "Qualidade",
         "speed": "Velocidade",
-        "speed_slow_plus": "Extremamente lento",
-        "speed_slow": "Lento",
-        "speed_fast_plus": "Extremamente rápido",
-        "speed_fast": "Rápido",
-        "speed_moderate": "Moderado"
-      }
+        "replay": "Repetir",
+        "current_speed": "Velocidade atual: {0}",
+        "not_follow": "Deixar de seguir?",
+        "coin": {
+            "title": "Moedas",
+            "hint": "Escolha o número de moedas",
+            "like": "Curtir ao mesmo tempo",
+            "own": "Você não pode dar moedas para si mesmo",
+            "run_out": "O número de moedas para este vídeo está esgotado",
+            "exp": "Experiência + {}（Hoje {}/50）",
+            "exp_full": "Experiência diária máxima atingida (50/50)  ！",
+            "pcs": "{} peças"
+        },
+        "season_part": {
+            "ascend": "Crescente",
+            "descend": "Decrescente"
+        },
+        "comment_sort": {
+            "sort_top": "Ordenar por popularidade",
+            "sort_new": "Ordenar por mais recentes",
+            "top": "Comentários principais",
+            "new": "Comentários mais recentes"
+        },
+        "collection": {
+            "type": "Favoritos",
+            "title": "Selecionar Favoritos"
+        },
+        "setting": {
+            "subtitle": {
+                "header": "Legendas"
+            },
+            "equalizer": {
+                "header": "Equalizador",
+                "brightness": "Brilho",
+                "contrast": "Contraste",
+                "saturation": "Saturação",
+                "gamma": "Gamma",
+                "hue": "Matiz",
+                "reset": "Redefinir"
+            },
+            "common": {
+                "header": "Comum",
+                "mirror": "Espelhar",
+                "highlight": "Sempre mostrar hotspot",
+                "skip_opening_credits": "Pular abertura",
+                "skip_hint1": "Pular automaticamente a abertura a partir do próximo vídeo",
+                "skip_hint2": "Desativar pulo de abertura a partir do próximo vídeo",
+                "skip_hint3": "Usar abertura personalizada a partir do próximo vídeo",
+                "skip_hint4": "Desativar abertura personalizada a partir do próximo vídeo",
+                "wiki": "Acesse nosso wiki para saber como funcionam os shaders"
+            },
+            "season": {
+                "aspect": "Proporção de vídeo personalizada",
+                "clip": "Abertura personalizada",
+                "clip_start": "Duração da intro",
+                "clip_end": "Duração do encerramento",
+                "unit": "Unidade: segundos"
+            },
+            "aspect": {
+                "header": "Proporção do vídeo",
+                "crop": "Cortar",
+                "stretch": "Esticar",
+                "auto": "Auto"
+            },
+            "shader": {
+                "header": "Shader"
+            },
+            "track": {
+                "audio": "Faixa de áudio",
+                "subtitle": "Legendas"
+            }
+        },
+        "danmaku": {
+            "header": "Configurações de Danmaku",
+            "send": {
+                "action": "Enviar",
+                "hint": "Escreva algo legal"
+            },
+            "performance": {
+                "header": "Desempenho",
+                "render": "Qualidade de renderização"
+            },
+            "filter": {
+                "header": "Filtro Danmaku",
+                "mask": "Máscara inteligente",
+                "top": "Topo",
+                "scroll": "Rolagem",
+                "bottom": "Inferior",
+                "color": "Cor",
+                "advanced": "Avançado",
+                "level": "Nível do filtro",
+                "level_n": "Nível {}"
+            },
+            "style": {
+                "header": "Estilo Danmaku",
+                "font": "Estilo da borda",
+                "font_stroke": "Borda",
+                "font_incline": "Inclinado",
+                "font_shadow": "Sombra",
+                "font_pure": "Puro",
+                "area": "Área de exibição",
+                "area_1_4": "1/4 da tela",
+                "area_2_4": "1/2 da tela",
+                "area_3_4": "3/4 da tela",
+                "area_4_4": "Tela inteira",
+                "alpha": "Alpha",
+                "fontsize": "Tamanho da fonte",
+                "line_height": "Altura da linha",
+                "speed": "Velocidade",
+                "speed_slow_plus": "Extremamente lento",
+                "speed_slow": "Lento",
+                "speed_fast_plus": "Extremamente rápido",
+                "speed_fast": "Rápido",
+                "speed_moderate": "Moderado"
+            }
+        },
+        "single_comment": {
+            "detail": "Detalhes",
+            "hint": "Escreva algo legal",
+            "related": "{} respostas no total",
+            "end": "Não há mais comentários.",
+            "delete": "Após excluir o comentário, todas as respostas abaixo dele serão excluídas\n\nDeseja continuar?"
+        },
+        "pause": "Pausar",
+        "resume": "Continuar",
+        "paused": "Pausado",
+        "position": "{} de {}",
+        "guide": {
+            "open": "Guia",
+            "now": "Agora",
+            "empty": "Este canal não tem programação disponível.",
+            "next": "A seguir"
+        }
     },
-    "single_comment": {
-      "detail": "Detalhes",
-      "hint": "Escreva algo legal",
-      "related": "{} respostas no total",
-      "end": "Não há mais comentários.",
-      "delete": "Após excluir o comentário, todas as respostas abaixo dele serão excluídas\n\nDeseja continuar?"
+    "dialog": {
+        "not_supported": "Não suportado",
+        "quit_hint": "Saindo do app..."
     },
-    "pause": "Pausar",
-    "resume": "Continuar",
-    "paused": "Pausado",
-    "position": "{} de {}",
-    "guide": {
-      "open": "Guia",
-      "now": "Agora",
-      "empty": "Este canal não tem programação disponível.",
-      "next": "A seguir"
+    "parental": {
+        "enter_pin": "Digite o PIN",
+        "wrong_pin": "PIN incorreto",
+        "enabled": "Bloqueio parental",
+        "change_pin": "Trocar PIN",
+        "categories": "Categorias bloqueadas",
+        "current_pin": "PIN atual",
+        "new_pin": "Novo PIN",
+        "pin_changed": "PIN alterado",
+        "no_categories": "Abra uma lista primeiro para carregar as categorias",
+        "choose_type": "Qual tipo?",
+        "loading": "Carregando...",
+        "clear_history": "Limpar histórico",
+        "clear_history_all": "Tudo",
+        "history_cleared": "Histórico limpo",
+        "type_live": "TV ao vivo",
+        "type_movies": "Filmes",
+        "type_series": "Séries",
+        "locked": "Categoria bloqueada: selecione-a para digitar o PIN"
+    },
+    "download": {
+        "started": "Download iniciado",
+        "completed": "Download concluído!",
+        "already": "Arquivo já baixado!",
+        "error": "Erro no download",
+        "start_error": "Erro ao iniciar o download",
+        "action": "Baixar vídeo",
+        "live_error": "Não é possível baixar uma transmissão ao vivo.\nO download está disponível apenas para conteúdo on-demand.",
+        "error_title": "Erro",
+        "in_progress": "Baixando...",
+        "pause": "Pausar",
+        "resume": "Retomar",
+        "play": "Reproduzir",
+        "delete": "Excluir",
+        "exit_warning": "Há um download em andamento: ele continuará na próxima vez que você abrir o aplicativo. Sair?",
+        "status": {
+            "queued": "Na fila...",
+            "downloading": "Baixando...",
+            "paused": "Pausado",
+            "completed": "Concluído",
+            "failed": "Falha no download",
+            "cancelled": "Cancelado",
+            "unknown": "Desconhecido",
+            "error": "Erro",
+            "initializing": "Inicializando..."
+        },
+        "series_hint": "Abra a série e escolha um episódio para baixá-lo.",
+        "file_missing": "O arquivo baixado não existe mais"
+    },
+    "xtream": {
+        "content": {
+            "live": "TV ao Vivo",
+            "movies": "Filmes",
+            "series": "Séries"
+        },
+        "action": {
+            "search": "Buscar",
+            "refresh": "Atualizar"
+        },
+        "noun": {
+            "live": "canais",
+            "movies": "filmes",
+            "series": "séries"
+        },
+        "cache": {
+            "ttl": "Validade do cache (Xtream)",
+            "never": "Nunca",
+            "h1": "1 hora",
+            "h6": "6 horas",
+            "h12": "12 horas",
+            "h24": "24 horas"
+        },
+        "details": {
+            "play": "Assistir",
+            "add_favorite": "Favoritar",
+            "remove_favorite": "Remover dos favoritos",
+            "director": "Direção",
+            "cast": "Elenco",
+            "episode": "Episódio"
+        },
+        "series": {
+            "not_configured": "Configure sua conta Xtream nas Configurações para abrir esta série.",
+            "load_error": "Não foi possível carregar os episódios. Verifique a conexão e tente novamente.",
+            "empty": "Nenhum episódio disponível para esta série.",
+            "season": "Temporada"
+        },
+        "account": {
+            "missing": "Digite servidor, usuário e senha em Configurações > IPTV"
+        }
+    },
+    "support": {
+        "title": "Mantenha o TsVitch vivo",
+        "message": "O TsVitch é gratuito e de código aberto, e são as doações que o mantêm vivo.\nSe você gosta dele, apoie o desenvolvimento: qualquer valor ajuda.\nEscaneie um dos códigos com o celular.",
+        "donate": "Doar",
+        "later": "Mais tarde",
+        "never": "Não perguntar de novo",
+        "no_sponsors": "Ainda não há apoiadores: seja o primeiro!"
+    },
+    "tabs": {
+        "downloads": "Downloads",
+        "favorites": "Favoritos",
+        "history": "Histórico",
+        "no_downloads": "Nenhum download. Pressione RT em um filme ou episódio para baixá-lo.",
+        "no_favorites": "Nenhum favorito. Pressione X em um canal para adicioná-lo.",
+        "no_history": "Nada assistido ainda"
     }
-  },
-  "dialog": {
-    "not_supported": "Não suportado",
-    "quit_hint": "Saindo do app..."
-  },
-  "parental": {
-    "enter_pin": "Digite o PIN",
-    "wrong_pin": "PIN incorreto",
-    "enabled": "Bloqueio parental",
-    "change_pin": "Trocar PIN",
-    "categories": "Categorias bloqueadas",
-    "current_pin": "PIN atual",
-    "new_pin": "Novo PIN",
-    "pin_changed": "PIN alterado",
-    "no_categories": "Abra uma lista primeiro para carregar as categorias",
-    "choose_type": "Qual tipo?",
-    "loading": "Carregando...",
-    "clear_history": "Limpar histórico",
-    "clear_history_all": "Tudo",
-    "history_cleared": "Histórico limpo",
-    "type_live": "TV ao vivo",
-    "type_movies": "Filmes",
-    "type_series": "Séries",
-    "locked": "Categoria bloqueada: selecione-a para digitar o PIN"
-  },
-  "download": {
-    "started": "Download iniciado",
-    "completed": "Download concluído!",
-    "already": "Arquivo já baixado!",
-    "error": "Erro no download",
-    "start_error": "Erro ao iniciar o download",
-    "action": "Baixar vídeo",
-    "live_error": "Não é possível baixar uma transmissão ao vivo.\nO download está disponível apenas para conteúdo on-demand.",
-    "error_title": "Erro",
-    "in_progress": "Baixando...",
-    "pause": "Pausar",
-    "resume": "Retomar",
-    "play": "Reproduzir",
-    "delete": "Excluir",
-    "exit_warning": "Há um download em andamento: ele continuará na próxima vez que você abrir o aplicativo. Sair?",
-    "status": {
-      "queued": "Na fila...",
-      "downloading": "Baixando...",
-      "paused": "Pausado",
-      "completed": "Concluído",
-      "failed": "Falha no download",
-      "cancelled": "Cancelado",
-      "unknown": "Desconhecido",
-      "error": "Erro",
-      "initializing": "Inicializando..."
-    },
-    "series_hint": "Abra a série e escolha um episódio para baixá-lo.",
-    "file_missing": "O arquivo baixado não existe mais"
-  },
-  "xtream": {
-    "content": {
-      "live": "TV ao Vivo",
-      "movies": "Filmes",
-      "series": "Séries"
-    },
-    "action": {
-      "search": "Buscar",
-      "refresh": "Atualizar"
-    },
-    "noun": {
-      "live": "canais",
-      "movies": "filmes",
-      "series": "séries"
-    },
-    "cache": {
-      "ttl": "Validade do cache (Xtream)",
-      "never": "Nunca",
-      "h1": "1 hora",
-      "h6": "6 horas",
-      "h12": "12 horas",
-      "h24": "24 horas"
-    },
-    "details": {
-      "play": "Assistir",
-      "add_favorite": "Favoritar",
-      "remove_favorite": "Remover dos favoritos",
-      "director": "Direção",
-      "cast": "Elenco",
-      "episode": "Episódio"
-    },
-    "series": {
-      "not_configured": "Configure sua conta Xtream nas Configurações para abrir esta série.",
-      "load_error": "Não foi possível carregar os episódios. Verifique a conexão e tente novamente.",
-      "empty": "Nenhum episódio disponível para esta série.",
-      "season": "Temporada"
-    },
-    "account": {
-      "missing": "Digite servidor, usuário e senha em Configurações > IPTV"
-    }
-  },
-  "support": {
-    "title": "Mantenha o TsVitch vivo",
-    "message": "O TsVitch é gratuito e de código aberto, e são as doações que o mantêm vivo.\nSe você gosta dele, apoie o desenvolvimento: qualquer valor ajuda.\nEscaneie um dos códigos com o celular.",
-    "donate": "Doar",
-    "later": "Mais tarde",
-    "never": "Não perguntar de novo",
-    "no_sponsors": "Ainda não há apoiadores: seja o primeiro!"
-  },
-  "tabs": {
-    "downloads": "Downloads",
-    "favorites": "Favoritos",
-    "history": "Histórico",
-    "no_downloads": "Nenhum download. Pressione RT em um filme ou episódio para baixá-lo.",
-    "no_favorites": "Nenhum favorito. Pressione X em um canal para adicioná-lo.",
-    "no_history": "Nada assistido ainda"
-  }
 }

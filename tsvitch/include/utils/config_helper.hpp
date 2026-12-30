@@ -68,9 +68,6 @@ enum class SettingItem {
     LIMITED_FPS,
     DEACTIVATED_TIME,
     DEACTIVATED_FPS,
-    DLNA_IP,
-    DLNA_PORT,
-    DLNA_NAME,
 
     M3U8_URL_ITEM,
     PROXY_URL_ITEM,
