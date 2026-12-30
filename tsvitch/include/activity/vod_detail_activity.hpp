@@ -8,6 +8,9 @@
 #include <memory>
 
 #include "core/playlist_parser.hpp"
+#include "api/tmdb.hpp"
+
+#include <atomic>
 
 class CustomButton;
 class RecyclingGrid;
@@ -34,6 +37,9 @@ private:
     void loadMovie();
     void loadSeries();
     void showDetails(const tsvitch::VodDetails& details);
+    // Movies: the catalogue titles TMDB suggests after this one (its film series first), in a compact shelf
+    void requestTmdb();
+    void showSimilar(int tmdb, const tsvitch::TmdbDetails& details);
     void showSeasons();
     void selectSeason(size_t index);
 
@@ -55,6 +61,8 @@ private:
 
     // Changes at every request and expires with the activity: late answers are ignored
     std::shared_ptr<int> requestToken = std::make_shared<int>(0);
+    // False once the activity is gone: a late TMDB answer must not touch it
+    std::shared_ptr<std::atomic<bool>> alive = std::make_shared<std::atomic<bool>>(true);
 
     BRLS_BIND(brls::Image, cover, "vod/cover");
     BRLS_BIND(brls::Label, title, "vod/title");
@@ -69,6 +77,7 @@ private:
     BRLS_BIND(brls::Label, favoriteLabel, "vod/favorite/label");
     BRLS_BIND(CustomButton, refreshButton, "vod/refresh");
     BRLS_BIND(brls::Box, episodesBox, "vod/episodes/box");
+    BRLS_BIND(brls::Box, similarBox, "vod/similar");
     BRLS_BIND(RecyclingGrid, seasonGrid, "vod/seasons");
     BRLS_BIND(RecyclingGrid, episodeGrid, "vod/episodes");
 };

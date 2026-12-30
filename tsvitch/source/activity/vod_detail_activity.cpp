@@ -4,9 +4,16 @@
 #include <borealis/core/i18n.hpp>
 #include <borealis/core/touch/tap_gesture.hpp>
 
+#include <unordered_set>
+
 #include "api/playlist_client.hpp"
+#include "api/tmdb.hpp"
+#include "core/Catalog.hpp"
+#include "core/TmdbStore.hpp"
 #include "core/FavoriteManager.hpp"
 #include "core/HistoryManager.hpp"
+#include "utils/discover.hpp"
+#include "view/discover_views.hpp"
 #include "fragment/home_live.hpp"
 #include "utils/activity_helper.hpp"
 #include "utils/config_helper.hpp"
@@ -111,6 +118,7 @@ VodDetailActivity::VodDetailActivity(tsvitch::LiveM3u8 item, std::function<void(
     : item(std::move(item)), onCloseCallback(std::move(onClose)) {}
 
 VodDetailActivity::~VodDetailActivity() {
+    *alive = false;
     ImageHelper::clear(cover);
     if (onCloseCallback) onCloseCallback();
 }
@@ -242,6 +250,48 @@ void VodDetailActivity::showDetails(const tsvitch::VodDetails& details) {
                                                                        : brls::Visibility::GONE);
     castRow->setVisibility(showPeople && !details.cast.empty() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
     if (item.logo.empty() && !details.cover.empty()) ImageHelper::with(cover)->load(details.cover);
+    this->requestTmdb();
+}
+
+void VodDetailActivity::requestTmdb() {
+    // A series keeps its room for seasons and episodes; the shelf is for movies
+    if (isSeries()) return;
+    auto& tmdb = tsvitch::TmdbService::instance();
+    int type = 0, id = Catalog::instance().tmdbOf(item, type);
+    if (!tmdb.enabled() || id <= 0) return;
+    auto alive = this->alive;
+    tmdb.details(type, id, [this, alive, id](const tsvitch::TmdbDetails& result) {
+        if (alive->load() && result.ok) this->showSimilar(id, result);
+    });
+}
+
+void VodDetailActivity::showSimilar(int tmdb, const tsvitch::TmdbDetails& details) {
+    // The other movies of its film series first, then what TMDB recommends; only titles the catalogue has
+    std::vector<tsvitch::LiveM3u8> similar;
+    std::unordered_set<int64_t> seen{TmdbStore::key(1, tmdb)};
+    for (const auto& movie : tsvitch::discover::sameCollection(details.collection))
+        if (seen.insert(TmdbStore::key(1, movie.tmdb)).second) similar.push_back(movie);
+    for (const auto& ref : details.recommendations) {
+        if (similar.size() >= 15) break;
+        const auto* found = Catalog::instance().find(ref.type, ref.id);
+        if (found && seen.insert(TmdbStore::key(ref.type, ref.id)).second) similar.push_back(*found);
+    }
+    if (similar.size() < 3) return;
+
+    tsvitch::discover::Shelf shelf;
+    shelf.id    = "similar";
+    shelf.title = "tsvitch/detail/similar"_i18n;
+    shelf.items = std::move(similar);
+    auto alive  = this->alive;
+    similarBox->clearViews();
+    similarBox->addView(new DiscoverShelfView(
+        std::move(shelf),
+        [alive](const tsvitch::LiveM3u8& other) {
+            if (alive->load()) Intent::openDetails(other, nullptr);
+        },
+        nullptr, true));
+    similarBox->setVisibility(brls::Visibility::VISIBLE);
+    plot->setMaxRows(3);
 }
 
 void VodDetailActivity::showSeasons() {

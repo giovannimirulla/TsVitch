@@ -195,5 +195,12 @@
                                 preFetchLine="2"
                                 spanCount="1" />
                 </brls:Box>
+                <brls:Box
+                        id="vod/similar"
+                        axis="column"
+                        width="auto"
+                        grow="1"
+                        marginTop="10"
+                        visibility="gone" />
         </brls:Box>
 </brls:AppletFrame>
