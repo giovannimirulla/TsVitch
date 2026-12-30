@@ -219,8 +219,8 @@ void VodDetailActivity::setupButtons() {
         button->addGestureRecognizer(new brls::TapGestureRecognizer(button));
     };
     setup(playButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->play({item}, 0); });
-    setup(trailerButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->openTrailer(); });
-    setup(restartButton, "ico-play.svg", "ico-play-activate.svg", [this]() { this->restart(); });
+    setup(trailerButton, "ico-trailer.svg", "ico-trailer-activate.svg", [this]() { this->openTrailer(); });
+    setup(restartButton, "ico-restart.svg", "ico-restart-activate.svg", [this]() { this->restart(); });
     setup(downloadButton, "ico-downloads.svg", "ico-downloads-activate.svg", [this]() { this->downloadFocused(); });
     setup(favoriteButton, "ico-favorites.svg", "ico-favorites-activate.svg", [this]() {
         FavoriteManager::get()->toggle(item);
