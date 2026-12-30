@@ -103,6 +103,11 @@ enum class SettingItem {
     LAST_UPDATE_VERSION_SEEN,
     SUPPORT_LAUNCHES,   // launches since the last invitation to donate
     SUPPORT_LAST_SHOWN,  // unix time of the last invitation, -1 = do not show again     // tag_name of the last changelog shown at startup (show once per version)
+
+    // The Discover screen and the genre pages ask TMDB (themoviedb.org) about the catalogue (on by default)
+    TMDB_ENABLED,
+    // Rows of the Discover screen the user hid: their ids separated by commas
+    DISCOVER_HIDDEN,
 };
 
 class APPVersion : public brls::Singleton<APPVersion> {

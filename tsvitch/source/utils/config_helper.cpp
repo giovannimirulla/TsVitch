@@ -66,6 +66,8 @@ using namespace brls::literals;
 
 std::unordered_map<SettingItem, ProgramOption> ProgramConfig::SETTING_MAP = {
 
+    {SettingItem::TMDB_ENABLED, {"tmdb_enabled", {}, {}, 1}},
+    {SettingItem::DISCOVER_HIDDEN, {"discover_hidden", {}, {}, 0}},
     {SettingItem::CUSTOM_UPDATE_API, {"custom_update_api", {}, {}, 0}},
     {SettingItem::APP_LANG,
      {"app_lang",

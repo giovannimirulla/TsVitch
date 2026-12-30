@@ -29,6 +29,9 @@ public:
     static void clear(brls::Image* view);
 
     static void setRequestThreads(size_t num);
+
+    // A TMDB poster url in the small size (w185); any other url unchanged
+    static std::string smallPoster(const std::string& url);
 #ifdef USE_WEBP
 #ifdef __PSV__
     inline static std::string h_ext           = "@224w_126h_1c.webp";

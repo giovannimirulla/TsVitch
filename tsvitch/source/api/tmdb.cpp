@@ -235,7 +235,9 @@ std::string TmdbService::apiKey() const {
 
 bool TmdbService::hasKey() const { return !apiKey().empty(); }
 
-bool TmdbService::enabled() const { return hasKey() && !rejected; }
+bool TmdbService::enabled() const {
+    return hasKey() && !rejected && ProgramConfig::instance().getSettingItem(SettingItem::TMDB_ENABLED, 1) != 0;
+}
 
 std::string TmdbService::language() const {
     std::string locale = brls::Application::getLocale();

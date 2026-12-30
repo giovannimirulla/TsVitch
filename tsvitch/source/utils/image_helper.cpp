@@ -196,6 +196,16 @@ void ImageHelper::cancel() {
     this->isCancel = true;
 }
 
+std::string ImageHelper::smallPoster(const std::string& url) {
+    static const std::string tmdb = "image.tmdb.org/t/p/";
+    auto start                    = url.find(tmdb);
+    if (start == std::string::npos) return url;
+    start += tmdb.size();
+    auto end = url.find('/', start);
+    if (end == std::string::npos) return url;
+    return url.substr(0, start) + "w185" + url.substr(end);
+}
+
 void ImageHelper::setRequestThreads(size_t num) {
     REQUEST_THREADS                            = num;
     ImageThreadPool::instance().min_thread_num = 1;
