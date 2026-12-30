@@ -281,3 +281,9 @@ The development of TsVitch cannot do without the support of the following open s
     - https://chromium.googlesource.com/webm/libwebp
     - https://github.com/fancycode/MemoryModule
     - https://github.com/dacap/clip
+
+# Projects based on TsVitch
+
+Open-source forks that build on TsVitch under the GPL-3.0:
+
+- [IPTV Player](https://github.com/murat303/iptv-player) by muratgokce — a Nintendo Switch fork focused on Xtream Codes movies and series, with a Discover/TMDB tab, downloads and an EPG guide.
