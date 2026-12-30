@@ -47,4 +47,20 @@ int64_t getPosition(const std::string& url) {
     return entries.contains(url) ? entries[url]["position"].get<int64_t>() : 0;
 }
 
+bool getProgress(const std::string& url, int64_t& position, int64_t& duration) {
+    auto entries = load();
+    if (!entries.contains(url)) return false;
+    const auto& entry = entries[url];
+    position          = entry.value("position", int64_t{0});
+    duration          = entry.value("duration", int64_t{0});
+    return duration > 0;
+}
+
+void clearPosition(const std::string& url) {
+    if (url.empty()) return;
+    auto entries = load();
+    if (!entries.erase(url)) return;
+    writeFileSafely(getPath(), entries.dump(2, ' ', false, nlohmann::json::error_handler_t::replace));
+}
+
 }  // namespace tsvitch::PlaybackPositionManager
