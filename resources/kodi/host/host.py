@@ -104,6 +104,83 @@ class Host(object):
                 script = ext.get("library", "default.py")
         return addon_id, script, info
 
+    # ---- dependency resolution -------------------------------------------
+    # Kodi addons declare their Python dependencies in addon.xml as
+    # <requires><import addon="script.module.requests"/></requires>. Those
+    # modules are installed as sibling addons; their importable packages live
+    # under the path the dep's own addon.xml advertises with
+    # <extension point="xbmc.python.module" library="..."/>. Kodi puts every
+    # such path on sys.path before running a plugin -- without that, an addon's
+    # first `import requests` / `import routing` raises ImportError and the
+    # whole addon fails. We reproduce that resolution (transitively), skipping
+    # the virtual platform deps that are not installable Python packages.
+    _BUILTIN_DEPS = frozenset({
+        "xbmc.python", "xbmc.gui", "xbmc.json", "xbmc.metadata",
+        "xbmc.addon", "xbmc.core", "kodi.resource", "kodi.gui",
+        "inputstream.adaptive", "inputstream.rtmp", "inputstream.ffmpegdirect",
+    })
+
+    @staticmethod
+    def _addon_requires(addon_dir):
+        try:
+            root = ET.parse(os.path.join(addon_dir, "addon.xml")).getroot()
+        except Exception:
+            return []
+        out = []
+        for req in root.findall("requires"):
+            for imp in req.findall("import"):
+                aid = imp.get("addon")
+                if aid:
+                    out.append(aid)
+        return out
+
+    @staticmethod
+    def _addon_module_paths(addon_dir):
+        # The import root(s) a dependency addon exposes to other addons.
+        try:
+            root = ET.parse(os.path.join(addon_dir, "addon.xml")).getroot()
+        except Exception:
+            root = None
+        libs = []
+        if root is not None:
+            for ext in root.findall("extension"):
+                if ext.get("point") == "xbmc.python.module":
+                    lib = ext.get("library")
+                    if lib:
+                        libs.append(os.path.join(addon_dir, lib))
+        if not libs:
+            # Fall back to the conventional layouts when a dep omits the
+            # explicit library attribute.
+            for cand in ("lib", os.path.join("resources", "lib"), "libs"):
+                p = os.path.join(addon_dir, cand)
+                if os.path.isdir(p):
+                    libs.append(p)
+        return libs
+
+    def _dependency_sys_paths(self):
+        # Ordered, de-duplicated list of import roots for every (transitive)
+        # installed dependency of this addon. Addons install as siblings, so
+        # the addons root is this addon's parent directory.
+        addons_root = os.path.dirname(self.addon_dir)
+        seen = set()
+        paths = []
+        stack = list(self._addon_requires(self.addon_dir))
+        while stack:
+            dep_id = stack.pop(0)
+            if (dep_id in seen or dep_id in self._BUILTIN_DEPS
+                    or dep_id.startswith("xbmc.") or dep_id.startswith("kodi.")):
+                continue
+            seen.add(dep_id)
+            dep_dir = os.path.join(addons_root, dep_id)
+            if not os.path.isdir(dep_dir):
+                _diag("dep not installed: " + dep_id)
+                continue
+            for p in self._addon_module_paths(dep_dir):
+                if os.path.isdir(p) and p not in paths:
+                    paths.append(p)
+            stack.extend(self._addon_requires(dep_dir))
+        return paths
+
     # ---- settings ---------------------------------------------------------
     def _settings_path(self):
         return os.path.join(self.profile_dir, "settings.json")
@@ -328,6 +405,13 @@ class Host(object):
         saved_path = list(sys.path)
         saved_modules = set(sys.modules)
         sys.path.insert(0, SHIM_DIR)
+        # Dependency import roots go below the addon's own code (so the addon
+        # wins a name clash) but above the shims.
+        dep_paths = self._dependency_sys_paths()
+        if dep_paths:
+            _diag("dep paths: " + ", ".join(os.path.basename(os.path.dirname(p)) for p in dep_paths))
+        for dep_path in reversed(dep_paths):
+            sys.path.insert(0, dep_path)
         sys.path.insert(0, self.addon_dir)
         resources_lib = os.path.join(self.addon_dir, "resources", "lib")
         if os.path.isdir(resources_lib):
