@@ -61,23 +61,38 @@ class Monitor(object):
 
 
 class Keyboard(object):
-    # Text entry. In the real app doModal() raises the borealis keyboard; in the
-    # host prototype there is no UI, so it returns the default unconfirmed.
+    # Text entry. On device doModal() raises the borealis software keyboard via
+    # the _tsvitch_ui bridge; headless (desktop CLI) it stays unconfirmed.
     def __init__(self, default="", heading="", hidden=False):
         self._text = default
+        self._heading = heading
         self._confirmed = False
 
     def setDefault(self, text):
         self._text = text
 
     def setHeading(self, heading):
-        pass
+        self._heading = heading
 
     def setHiddenInput(self, hidden):
         pass
 
     def doModal(self, autoclose=0):
-        self._confirmed = _kodihost.host().keyboard_input(self)
+        try:
+            import _tsvitch_ui
+        except Exception:
+            self._confirmed = False
+            return
+        try:
+            text = _tsvitch_ui.input(str(self._heading or ""), str(self._text or ""))
+        except Exception:
+            self._confirmed = False
+            return
+        if text:
+            self._text = text
+            self._confirmed = True
+        else:
+            self._confirmed = False
 
     def isConfirmed(self):
         return self._confirmed

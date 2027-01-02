@@ -1,10 +1,34 @@
 """Clean-room minimal reimplementation of Kodi's `xbmcgui` module.
 
 ListItem collects the data an addon attaches to an entry; the host reads it
-back (see host.Host._listitem_to_dict). Dialogs are no-ops / safe defaults,
-enough for non-interactive directory and playback resolution.
+back (see host.Host._listitem_to_dict). Dialogs drive the real borealis UI
+through the `_tsvitch_ui` bridge when it is present (on device), and fall
+back to safe non-interactive defaults otherwise (e.g. the desktop CLI).
 """
 import _kodihost
+
+
+def _ui():
+    """Return the native UI bridge module, or None when running headless."""
+    try:
+        import _tsvitch_ui
+        return _tsvitch_ui
+    except Exception:
+        return None
+
+
+def _label_of(item):
+    """Coerce a select() entry (str or ListItem) to its display label."""
+    getter = getattr(item, "getLabel", None)
+    if callable(getter):
+        try:
+            return getter() or ""
+        except Exception:
+            pass
+    label = getattr(item, "label", None)
+    if label is not None:
+        return str(label)
+    return str(item)
 
 
 class ListItem(object):
@@ -101,23 +125,61 @@ class _VideoInfoTag(object):
 
 class Dialog(object):
     def ok(self, heading, message=""):
+        ui = _ui()
+        if ui is not None:
+            try:
+                ui.ok(str(heading), str(message))
+                return True
+            except Exception:
+                pass
         _kodihost.host().log("Dialog.ok: %s / %s" % (heading, message))
         return True
 
-    def yesno(self, heading, message="", *args, **kwargs):
+    def yesno(self, heading, message="", nolabel="", yeslabel="", *args, **kwargs):
+        ui = _ui()
+        if ui is not None:
+            try:
+                return bool(ui.yesno(str(heading), str(message), str(nolabel), str(yeslabel)))
+            except Exception:
+                pass
         return False
 
     def notification(self, heading, message, *args, **kwargs):
+        ui = _ui()
+        if ui is not None:
+            try:
+                ui.notification(str(heading), str(message))
+                return
+            except Exception:
+                pass
         _kodihost.host().log("notification: %s: %s" % (heading, message))
 
     def select(self, heading, list, *args, **kwargs):
+        ui = _ui()
+        if ui is not None:
+            try:
+                options = [_label_of(x) for x in list]
+                return int(ui.select(str(heading), options))
+            except Exception:
+                pass
         return -1
 
-    def input(self, heading, *args, **kwargs):
+    def input(self, heading, defaultt="", *args, **kwargs):
+        ui = _ui()
+        if ui is not None:
+            try:
+                return ui.input(str(heading), str(defaultt))
+            except Exception:
+                pass
         return ""
 
     def textviewer(self, heading, text, *args, **kwargs):
-        pass
+        ui = _ui()
+        if ui is not None:
+            try:
+                ui.ok(str(heading), str(text))
+            except Exception:
+                pass
 
 
 class DialogProgress(object):

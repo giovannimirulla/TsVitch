@@ -9,14 +9,25 @@
 
 #include "core/kodi_addon_host.hpp"
 
+#include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <functional>
+#include <future>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
+
+#include <borealis/core/activity.hpp>
+#include <borealis/core/application.hpp>
+#include <borealis/core/ime.hpp>
+#include <borealis/core/thread.hpp>
+#include <borealis/views/dialog.hpp>
+#include <borealis/views/dropdown.hpp>
 
 #ifdef __SWITCH__
 #include <switch.h>  // socketInitializeDefault / socketExit
@@ -153,6 +164,155 @@ PyModuleDef tsvitchHttpModule = {
 
 PyObject* PyInit__tsvitch_http() { return PyModule_Create(&tsvitchHttpModule); }
 
+// ---- UI bridge ------------------------------------------------------------
+// A built-in `_tsvitch_ui` module that lets an addon's xbmcgui.Dialog /
+// xbmc.Keyboard shims raise the real borealis UI. Addon routes run on a worker
+// thread with the GIL held; each call releases the GIL, hops to the UI thread
+// (borealis is single-threaded) to present a modal, blocks the worker on a
+// future until the user answers, then returns the answer to Python. A safety
+// timeout keeps a missed callback from hanging the addon forever.
+
+template <typename T>
+static T uiPromptBlocking(const std::function<void(std::function<void(T)>)>& present, T cancelValue) {
+    auto promise  = std::make_shared<std::promise<T>>();
+    auto answered = std::make_shared<std::atomic<bool>>(false);
+    std::future<T> future = promise->get_future();
+    std::function<void(T)> done = [promise, answered](T value) {
+        if (!answered->exchange(true)) promise->set_value(std::move(value));
+    };
+    PyThreadState* save = PyEval_SaveThread();  // release the GIL while the UI runs
+    brls::sync([present, done]() { present(done); });
+    T result = cancelValue;
+    if (future.wait_for(std::chrono::seconds(180)) == std::future_status::ready) {
+        result = future.get();
+    }
+    PyEval_RestoreThread(save);
+    return result;
+}
+
+std::vector<std::string> pySeqToStrings(PyObject* seq) {
+    std::vector<std::string> out;
+    PyObject* fast = PySequence_Fast(seq, "expected a sequence");
+    if (fast == nullptr) {
+        PyErr_Clear();
+        return out;
+    }
+    Py_ssize_t n = PySequence_Fast_GET_SIZE(fast);
+    for (Py_ssize_t i = 0; i < n; ++i) {
+        PyObject* item = PySequence_Fast_GET_ITEM(fast, i);  // borrowed
+        PyObject* s    = PyObject_Str(item);
+        if (s != nullptr) {
+            const char* c = PyUnicode_AsUTF8(s);
+            out.emplace_back(c != nullptr ? c : "");
+            Py_DECREF(s);
+        } else {
+            PyErr_Clear();
+            out.emplace_back("");
+        }
+    }
+    Py_DECREF(fast);
+    return out;
+}
+
+PyObject* tsvitch_ui_select(PyObject* /*self*/, PyObject* args) {
+    const char* heading = "";
+    PyObject* options   = nullptr;
+    if (!PyArg_ParseTuple(args, "sO", &heading, &options)) return nullptr;
+    const std::string title               = heading;
+    const std::vector<std::string> values = pySeqToStrings(options);
+    int result = uiPromptBlocking<int>(
+        [title, values](std::function<void(int)> done) {
+            auto* dropdown = new brls::Dropdown(
+                title, values, [done](int sel) { done(sel); }, 0, [done](int) { done(-1); });
+            brls::Application::pushActivity(new brls::Activity(dropdown));
+        },
+        -1);
+    return PyLong_FromLong(result);
+}
+
+PyObject* tsvitch_ui_yesno(PyObject* /*self*/, PyObject* args) {
+    const char* heading  = "";
+    const char* message  = "";
+    const char* noLabel  = "";
+    const char* yesLabel = "";
+    if (!PyArg_ParseTuple(args, "ss|ss", &heading, &message, &noLabel, &yesLabel)) return nullptr;
+    const std::string title = heading;
+    const std::string msg   = message;
+    const std::string no    = (noLabel != nullptr && *noLabel != '\0') ? noLabel : "No";
+    const std::string yes   = (yesLabel != nullptr && *yesLabel != '\0') ? yesLabel : "Yes";
+    int result = uiPromptBlocking<int>(
+        [title, msg, no, yes](std::function<void(int)> done) {
+            const std::string text = title.empty() ? msg : (title + "\n" + msg);
+            auto* dialog           = new brls::Dialog(text);
+            dialog->addButton(no, [done]() { done(0); });
+            dialog->addButton(yes, [done]() { done(1); });
+            dialog->setCancelable(true);
+            dialog->open();
+        },
+        0);
+    return PyBool_FromLong(result);
+}
+
+PyObject* tsvitch_ui_ok(PyObject* /*self*/, PyObject* args) {
+    const char* heading = "";
+    const char* message = "";
+    if (!PyArg_ParseTuple(args, "s|s", &heading, &message)) return nullptr;
+    const std::string title = heading;
+    const std::string msg   = message;
+    uiPromptBlocking<int>(
+        [title, msg](std::function<void(int)> done) {
+            const std::string text = title.empty() ? msg : (title + "\n" + msg);
+            auto* dialog           = new brls::Dialog(text);
+            dialog->addButton("OK", [done]() { done(1); });
+            dialog->setCancelable(true);
+            dialog->open();
+        },
+        1);
+    Py_RETURN_NONE;
+}
+
+PyObject* tsvitch_ui_input(PyObject* /*self*/, PyObject* args) {
+    const char* heading = "";
+    const char* initial = "";
+    if (!PyArg_ParseTuple(args, "s|s", &heading, &initial)) return nullptr;
+    const std::string header = heading;
+    const std::string init   = initial;
+    std::string result = uiPromptBlocking<std::string>(
+        [header, init](std::function<void(std::string)> done) {
+            bool opened = brls::Application::getImeManager()->openForText(
+                [done](std::string text) { done(std::move(text)); }, header, "", 256, init, 0);
+            if (!opened) done(std::string());
+        },
+        std::string());
+    return PyUnicode_FromString(result.c_str());
+}
+
+PyObject* tsvitch_ui_notification(PyObject* /*self*/, PyObject* args) {
+    const char* heading = "";
+    const char* message = "";
+    if (!PyArg_ParseTuple(args, "ss", &heading, &message)) return nullptr;
+    std::string text = heading;
+    if (message != nullptr && *message != '\0') text += std::string(": ") + message;
+    brls::sync([text]() { brls::Application::notify(text); });
+    Py_RETURN_NONE;
+}
+
+PyMethodDef TsvitchUiMethods[] = {
+    {"select", tsvitch_ui_select, METH_VARARGS, "select(heading, options) -> selected index or -1"},
+    {"yesno", tsvitch_ui_yesno, METH_VARARGS, "yesno(heading, message[, nolabel, yeslabel]) -> bool"},
+    {"ok", tsvitch_ui_ok, METH_VARARGS, "ok(heading[, message]) -> None"},
+    {"input", tsvitch_ui_input, METH_VARARGS, "input(heading[, default]) -> str ('' on cancel)"},
+    {"notification", tsvitch_ui_notification, METH_VARARGS, "notification(heading, message) -> None"},
+    {nullptr, nullptr, 0, nullptr},
+};
+
+PyModuleDef tsvitchUiModule = {
+    PyModuleDef_HEAD_INIT, "_tsvitch_ui", "TsVitch UI bridge (borealis-backed).", -1,
+    TsvitchUiMethods,      nullptr,       nullptr,                                nullptr, nullptr,
+};
+
+PyObject* PyInit__tsvitch_ui() { return PyModule_Create(&tsvitchUiModule); }
+
 // Bring the interpreter up, registering the built-in HTTP module first so it is
 // importable (AppendInittab must run before Py_Initialize). On Switch there is
 // no installed Python prefix and no dynamic loading, so we also start the libnx
@@ -161,6 +321,7 @@ PyObject* PyInit__tsvitch_http() { return PyModule_Create(&tsvitchHttpModule); }
 void ensureInterpreter(const std::string& hostDir) {
     if (Py_IsInitialized()) return;
     PyImport_AppendInittab("_tsvitch_http", &PyInit__tsvitch_http);
+    PyImport_AppendInittab("_tsvitch_ui", &PyInit__tsvitch_ui);
 #ifdef __SWITCH__
     socketInitializeDefault();
 
