@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""TsVitch Kodi addon host — clean-room prototype (milestone 1).
+
+Runs a Kodi Python *plugin* addon the way Kodi does — by executing its
+pluginsource script with ``sys.argv = [base_url, handle, query]`` — while the
+xbmc* modules it imports are OUR reimplementations (see kodi_shims/). It then
+captures what the addon produced: a directory listing, or a resolved playback
+URL, and prints it as JSON.
+
+That JSON is the contract the TsVitch C++ side will consume later: it renders
+the items in a borealis list and hands a resolved URL to the libmpv player. In
+the real app this same driving logic runs through an embedded CPython; here it
+runs under the host interpreter so we can prove the model end to end.
+
+No Kodi source is used or copied: only the public addon API is reimplemented
+for interoperability, and the addon itself is the user's own install.
+
+Usage:
+    python3 host.py --addon <addon_dir> --route "plugin://<id>/?<query>" [--handle N]
+"""
+import argparse
+import json
+import os
+import sys
+import xml.etree.ElementTree as ET
+from urllib.parse import urlsplit
+
+SHIM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kodi_shims")
+
+
+class Host(object):
+    def __init__(self, addon_dir, profile_dir):
+        self.addon_dir = os.path.abspath(addon_dir)
+        self.profile_dir = os.path.abspath(profile_dir)
+        os.makedirs(self.profile_dir, exist_ok=True)
+        self.default_addon_id, self.script, self._info = self._read_addon_xml()
+        self._info["path"] = self.addon_dir
+        self._info["profile"] = "special://profile/"
+        self._settings = self._load_settings()
+        self.items = []
+        self.resolved = None
+        self.content = None
+        self.category = None
+
+    # ---- addon metadata ---------------------------------------------------
+    def _read_addon_xml(self):
+        tree = ET.parse(os.path.join(self.addon_dir, "addon.xml"))
+        root = tree.getroot()
+        addon_id = root.get("id", os.path.basename(self.addon_dir))
+        info = {
+            "id": addon_id,
+            "name": root.get("name", addon_id),
+            "version": root.get("version", "0.0.0"),
+            "author": root.get("provider-name", ""),
+        }
+        script = "default.py"
+        for ext in root.findall("extension"):
+            if ext.get("point") == "xbmc.python.pluginsource":
+                script = ext.get("library", "default.py")
+        return addon_id, script, info
+
+    # ---- settings ---------------------------------------------------------
+    def _settings_path(self):
+        return os.path.join(self.profile_dir, "settings.json")
+
+    def _load_settings(self):
+        try:
+            with open(self._settings_path(), encoding="utf-8") as fh:
+                return json.load(fh)
+        except (OSError, ValueError):
+            return {}
+
+    def _save_settings(self):
+        try:
+            with open(self._settings_path(), "w", encoding="utf-8") as fh:
+                json.dump(self._settings, fh)
+        except OSError:
+            pass
+
+    # ---- API backing (called by the xbmc* shims) -------------------------
+    def log(self, msg, level=1):
+        sys.stderr.write("[addon] %s\n" % msg)
+
+    def translate_path(self, path):
+        if path.startswith("special://"):
+            rest = path[len("special://"):]
+            head, _, tail = rest.partition("/")
+            roots = {
+                "home": self.profile_dir,
+                "profile": self.profile_dir,
+                "masterprofile": self.profile_dir,
+                "temp": os.path.join(self.profile_dir, "temp"),
+                "userdata": self.profile_dir,
+            }
+            base = roots.get(head, self.profile_dir)
+            return os.path.join(base, tail) if tail else base
+        return path
+
+    def info_label(self, label):
+        return ""
+
+    def addon_info(self, addon_id):
+        return dict(self._info)
+
+    def get_setting(self, addon_id, key):
+        return self._settings.get(key, "")
+
+    def set_setting(self, addon_id, key, value):
+        self._settings[key] = str(value)
+        self._save_settings()
+
+    def localized_string(self, addon_id, string_id):
+        return ""
+
+    def add_directory_item(self, handle, url, listitem, is_folder):
+        self.items.append(self._listitem_to_dict(url, listitem, is_folder))
+
+    def end_of_directory(self, handle, succeeded):
+        pass
+
+    def set_resolved_url(self, handle, succeeded, listitem):
+        self.resolved = self._listitem_to_dict(
+            getattr(listitem, "path", ""), listitem, False
+        )
+        self.resolved["succeeded"] = bool(succeeded)
+
+    def set_content(self, handle, content):
+        self.content = content
+
+    def set_category(self, handle, category):
+        self.category = category
+
+    def play(self, item, listitem):
+        url = item if isinstance(item, str) and item else getattr(listitem, "path", "")
+        self.resolved = {"url": url, "is_folder": False, "via": "Player.play"}
+
+    # ---- helpers ----------------------------------------------------------
+    def _listitem_to_dict(self, url, listitem, is_folder):
+        if listitem is None:
+            return {"url": url, "is_folder": bool(is_folder)}
+        return {
+            "url": url,
+            "label": getattr(listitem, "label", ""),
+            "is_folder": bool(is_folder),
+            "art": dict(getattr(listitem, "art", {})),
+            "info": dict(getattr(listitem, "info", {})),
+            "properties": dict(getattr(listitem, "properties", {})),
+            "mimetype": getattr(listitem, "mimetype", None),
+            "path": getattr(listitem, "path", ""),
+        }
+
+    # ---- run an addon route ----------------------------------------------
+    def run(self, route, handle):
+        split = urlsplit(route)
+        base_url = "%s://%s/" % (split.scheme or "plugin", split.netloc or self.default_addon_id)
+        query = ("?" + split.query) if split.query else ""
+        sys.argv = [base_url, str(handle), query, ""]
+
+        saved_path = list(sys.path)
+        saved_modules = set(sys.modules)
+        sys.path.insert(0, SHIM_DIR)
+        sys.path.insert(0, self.addon_dir)
+        resources_lib = os.path.join(self.addon_dir, "resources", "lib")
+        if os.path.isdir(resources_lib):
+            sys.path.insert(0, resources_lib)
+        try:
+            # exec (not runpy.run_path) so sys.argv[0] stays the plugin:// base
+            # URL that Kodi addons expect, instead of the script's file path.
+            script_path = os.path.join(self.addon_dir, self.script)
+            with open(script_path, encoding="utf-8") as fh:
+                code = compile(fh.read(), script_path, "exec")
+            exec(code, {"__name__": "__main__", "__file__": script_path})
+        finally:
+            sys.path[:] = saved_path
+            for name in list(sys.modules):
+                if name not in saved_modules:
+                    del sys.modules[name]
+
+        return {
+            "route": route,
+            "handle": handle,
+            "content": self.content,
+            "category": self.category,
+            "resolved": self.resolved,
+            "items": self.items,
+        }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="TsVitch Kodi addon host (prototype)")
+    parser.add_argument("--addon", required=True, help="path to the addon directory")
+    parser.add_argument("--route", required=True, help='e.g. "plugin://id/?mode=play"')
+    parser.add_argument("--handle", type=int, default=1)
+    parser.add_argument("--profile", default=None, help="addon profile/data dir")
+    args = parser.parse_args(argv)
+
+    profile = args.profile or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), ".profiles", os.path.basename(args.addon.rstrip("/"))
+    )
+
+    sys.path.insert(0, SHIM_DIR)
+    import _kodihost  # importable now that SHIM_DIR is on sys.path
+
+    host = Host(args.addon, profile)
+    _kodihost.HOST = host
+    result = host.run(args.route, args.handle)
+    json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

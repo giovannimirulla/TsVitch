@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.demo" name="TsVitch Demo" version="0.1.0" provider-name="TsVitch">
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en">Tiny demo plugin used to exercise the TsVitch addon host.</summary>
+    <platform>all</platform>
+  </extension>
+</addon>

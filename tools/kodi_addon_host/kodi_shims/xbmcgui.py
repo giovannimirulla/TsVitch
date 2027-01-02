@@ -1,0 +1,144 @@
+"""Clean-room minimal reimplementation of Kodi's `xbmcgui` module.
+
+ListItem collects the data an addon attaches to an entry; the host reads it
+back (see host.Host._listitem_to_dict). Dialogs are no-ops / safe defaults,
+enough for non-interactive directory and playback resolution.
+"""
+import _kodihost
+
+
+class ListItem(object):
+    def __init__(self, label="", label2="", path="", offscreen=False):
+        self.label = label
+        self.label2 = label2
+        self.path = path
+        self.art = {}
+        self.info = {}
+        self.properties = {}
+        self.stream_info = {}
+        self.mimetype = None
+        self.content_lookup = True
+        self.is_folder = False
+
+    def setLabel(self, label):
+        self.label = label
+
+    def getLabel(self):
+        return self.label
+
+    def setLabel2(self, label):
+        self.label2 = label
+
+    def setPath(self, path):
+        self.path = path
+
+    def getPath(self):
+        return self.path
+
+    def setArt(self, values):
+        self.art.update(values or {})
+
+    def setInfo(self, type, infoLabels):
+        self.info.setdefault(type, {}).update(infoLabels or {})
+
+    def setProperty(self, key, value):
+        self.properties[str(key)] = value
+
+    def getProperty(self, key):
+        return self.properties.get(str(key), "")
+
+    def setProperties(self, values):
+        for k, v in (values or {}).items():
+            self.properties[str(k)] = v
+
+    def setMimeType(self, mimetype):
+        self.mimetype = mimetype
+
+    def setContentLookup(self, enable):
+        self.content_lookup = enable
+
+    def addStreamInfo(self, type, values):
+        self.stream_info.setdefault(type, {}).update(values or {})
+
+    def setIsFolder(self, is_folder):
+        self.is_folder = is_folder
+
+    def addContextMenuItems(self, items, replaceItems=False):
+        pass
+
+    def setSubtitles(self, subtitles):
+        self.properties["_subtitles"] = list(subtitles or [])
+
+    def getVideoInfoTag(self):
+        return _VideoInfoTag(self)
+
+
+class _VideoInfoTag(object):
+    def __init__(self, listitem):
+        self._v = listitem.info.setdefault("video", {})
+
+    def setTitle(self, value):
+        self._v["title"] = value
+
+    def setPlot(self, value):
+        self._v["plot"] = value
+
+    def setMediaType(self, value):
+        self._v["mediatype"] = value
+
+    def setSeason(self, value):
+        self._v["season"] = value
+
+    def setEpisode(self, value):
+        self._v["episode"] = value
+
+    def setDuration(self, value):
+        self._v["duration"] = value
+
+    def setGenres(self, value):
+        self._v["genre"] = value
+
+
+class Dialog(object):
+    def ok(self, heading, message=""):
+        _kodihost.host().log("Dialog.ok: %s / %s" % (heading, message))
+        return True
+
+    def yesno(self, heading, message="", *args, **kwargs):
+        return False
+
+    def notification(self, heading, message, *args, **kwargs):
+        _kodihost.host().log("notification: %s: %s" % (heading, message))
+
+    def select(self, heading, list, *args, **kwargs):
+        return -1
+
+    def input(self, heading, *args, **kwargs):
+        return ""
+
+    def textviewer(self, heading, text, *args, **kwargs):
+        pass
+
+
+class DialogProgress(object):
+    def create(self, heading, message=""):
+        pass
+
+    def update(self, percent, message=""):
+        pass
+
+    def iscanceled(self):
+        return False
+
+    def close(self):
+        pass
+
+
+class DialogProgressBG(DialogProgress):
+    pass
+
+
+def __getattr__(name):
+    if name.isupper():
+        return 0
+    raise AttributeError(name)
