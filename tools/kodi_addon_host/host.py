@@ -130,6 +130,10 @@ class Host(object):
     def set_category(self, handle, category):
         self.category = category
 
+    def keyboard_input(self, keyboard):
+        # No interactive input in the prototype; the real app shows a keyboard.
+        return False
+
     def play(self, item, listitem):
         url = item if isinstance(item, str) and item else getattr(listitem, "path", "")
         self.resolved = {"url": url, "is_folder": False, "via": "Player.play"}

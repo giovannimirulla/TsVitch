@@ -60,6 +60,32 @@ class Monitor(object):
         return False
 
 
+class Keyboard(object):
+    # Text entry. In the real app doModal() raises the borealis keyboard; in the
+    # host prototype there is no UI, so it returns the default unconfirmed.
+    def __init__(self, default="", heading="", hidden=False):
+        self._text = default
+        self._confirmed = False
+
+    def setDefault(self, text):
+        self._text = text
+
+    def setHeading(self, heading):
+        pass
+
+    def setHiddenInput(self, hidden):
+        pass
+
+    def doModal(self, autoclose=0):
+        self._confirmed = _kodihost.host().keyboard_input(self)
+
+    def isConfirmed(self):
+        return self._confirmed
+
+    def getText(self):
+        return self._text
+
+
 class Player(object):
     def play(self, item="", listitem=None, windowed=False, startpos=-1):
         _kodihost.host().play(item, listitem)

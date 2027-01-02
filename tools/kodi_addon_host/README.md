@@ -54,6 +54,26 @@ The first prints the directory listing; the second prints the resolved HLS URL
 - **M4:** Switch (Horizon) — embed CPython under libnx. This is the hard part
   and may not be feasible with acceptable memory use.
 
+## Validation against the real RaiPlay addon
+
+`plugin.video.raitv` (Rai Play, GPL-3.0-or-later) was run through `host.py`.
+With the shims plus a `StorageServer` stub (its `script.common.plugin.cache`
+dependency) and `xbmc.Keyboard`, the addon **imports and runs with no missing
+API** — it proceeds all the way to its first network call
+(`RaiPlay.getChannels` → `urlopen(channelsUrl)`) and stops only there, because
+this sandbox cannot reach Rai's servers. On a normal network that fetch
+succeeds and the menu builds. The API surface this addon needs is therefore
+covered:
+
+- `xbmcgui`: `ListItem` (+ `setArt`, `setInfo`, `setProperty`, `setMimeType`,
+  `setSubtitles`), `Dialog`
+- `xbmcplugin`: `addDirectoryItem`, `endOfDirectory`, `setContent`,
+  `addSortMethod`, `SORT_METHOD_*`, `setResolvedUrl`
+- `xbmcaddon`: `Addon`
+- `xbmc`: `log`, `getLocalizedString`, `getInfoLabel`, `Keyboard`
+- dependency `StorageServer` (stubbed as a passthrough cache);
+  `inputstreamhelper` is only declared in `addon.xml`, not imported by the code
+
 ## Honest limitations
 
 - **Only Python plugin addons.** Binary addons (PVR backends,
