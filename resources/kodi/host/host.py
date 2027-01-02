@@ -217,9 +217,15 @@ class Host(object):
         try:
             from urllib.request import urlopen
             with urlopen(url, timeout=timeout) as resp:
-                return resp.read()
+                body = resp.read()
+            status = getattr(resp, "status", None) or getattr(resp, "code", None) or 0
+            if status and status >= 400:
+                _diag("repo: GET %s -> HTTP %s" % (url, status))
+                return None
+            _diag("repo: GET %s -> status=%s bytes=%d" % (url, status, len(body or b"")))
+            return body or None
         except Exception as exc:  # noqa: BLE001 - network is best-effort
-            _diag("repo: GET failed %s: %s" % (url, exc.__class__.__name__))
+            _diag("repo: GET failed %s: %s" % (url, exc))
             return None
 
     def _repo_index(self):
