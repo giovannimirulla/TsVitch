@@ -498,7 +498,14 @@ case "${TSVITCH_KODI_ADDONS:-}" in
         # libpython links against (expat for XML, zlib for the stdlib zip).
         if command -v apt-get >/dev/null 2>&1; then
             apt-get update >/dev/null 2>&1 || true
-            apt-get install -y build-essential zlib1g-dev libffi-dev pkg-config zip >/dev/null 2>&1 || true
+            # build-essential + the dev libs CPython's configure auto-enables for
+            # the *host* interpreter (lzma/bz2/ffi/ssl/...). Without them the host
+            # build fails at link (e.g. "cannot find -llzma").
+            apt-get install -y \
+                build-essential pkg-config zip \
+                zlib1g-dev libffi-dev liblzma-dev libbz2-dev libssl-dev \
+                libreadline-dev libsqlite3-dev libncurses-dev libgdbm-dev uuid-dev \
+                >/dev/null 2>&1 || true
         fi
         dkp-pacman -S --needed --noconfirm switch-libexpat switch-zlib >/dev/null 2>&1 || true
         bash "tools/kodi_addon_host/build_switch_python.sh" \
