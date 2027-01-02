@@ -57,8 +57,16 @@ need a small `requests` transport adapter on top of the same bridge.
 
 ## Still to do
 
-1. **C++ HTTP bridge** exposed to Python + a urllib handler in the engine
-   (above). Works on desktop too, so it can be developed and tested there.
+1. ~~**C++ HTTP bridge** exposed to Python + a urllib handler in the engine.~~
+   **Done** (works on desktop and Switch alike, no `ssl` needed):
+   `kodi_addon_host.cpp` registers a built-in `_tsvitch_http` module (curl via
+   cpr) before `Py_Initialize`, and `_tsvitch_urllib.py` installs a urllib
+   opener that uses it — built by hand so Python's `ssl` is never imported.
+   Verified on desktop end to end: an addon's
+   `urllib.request.urlopen("https://…")` fetched through the C++ bridge via the
+   embedded interpreter, and the handler raises `HTTPError` on 4xx/5xx with
+   `ssl` unavailable. (urllib-based addons, e.g. RaiPlay; a `requests`-based
+   addon would still need a small transport adapter on the same bridge.)
 2. **Runtime init** in `KodiAddonHost`, under `#ifdef __SWITCH__`:
    - `socketInitializeDefault()` at startup (`socketExit()` on shutdown);
    - point CPython at `python3.14.zip` on SD and the engine dir via `PyConfig`

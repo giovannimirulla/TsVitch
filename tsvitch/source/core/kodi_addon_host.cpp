@@ -3,11 +3,18 @@
 
 #ifdef TSVITCH_KODI_ADDONS
 
-// Python.h must come first.
+// Python.h must come first; PY_SSIZE_T_CLEAN is required for "#" arg formats.
+#define PY_SSIZE_T_CLEAN
 #include <Python.h>
 
 #include "core/kodi_addon_host.hpp"
 
+#include <chrono>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
 
 namespace tsvitch {
@@ -24,6 +31,105 @@ void addSysPath(const std::string& path) {
         PyList_Insert(sysPath, 0, entry);
     }
     Py_DECREF(entry);
+}
+
+// ---- HTTP bridge ----------------------------------------------------------
+// A built-in `_tsvitch_http` module backed by cpr (curl). Addons reach it via a
+// urllib handler installed by _tsvitch_urllib.py, so Python needs no `ssl`
+// module — essential on Switch, which has no OpenSSL.
+PyObject* tsvitch_http_request(PyObject* /*self*/, PyObject* args) {
+    const char* url    = nullptr;
+    const char* method = nullptr;
+    PyObject* headersObj = nullptr;
+    const char* body   = nullptr;
+    Py_ssize_t bodyLen = 0;
+    long timeoutMs     = 30000;
+    if (!PyArg_ParseTuple(args, "ssOy#l", &url, &method, &headersObj, &body, &bodyLen, &timeoutMs)) {
+        return nullptr;
+    }
+
+    cpr::Header header;
+    if (headersObj != nullptr && PyDict_Check(headersObj)) {
+        PyObject *k = nullptr, *v = nullptr;
+        Py_ssize_t pos = 0;
+        while (PyDict_Next(headersObj, &pos, &k, &v)) {
+            const char* ks = PyUnicode_Check(k) ? PyUnicode_AsUTF8(k) : nullptr;
+            const char* vs = PyUnicode_Check(v) ? PyUnicode_AsUTF8(v) : nullptr;
+            if (ks != nullptr && vs != nullptr) header[ks] = vs;
+        }
+    }
+
+    const std::string u = url;
+    const std::string m = method;
+    const std::string b(body != nullptr ? body : "", body != nullptr ? static_cast<size_t>(bodyLen) : 0);
+
+    long status = 0;
+    std::string respBody, finalUrl, reason, cprErr;
+    std::vector<std::pair<std::string, std::string>> respHeaders;
+
+    Py_BEGIN_ALLOW_THREADS
+    cpr::Session session;
+    session.SetUrl(cpr::Url{u});
+    session.SetHeader(header);
+    session.SetTimeout(cpr::Timeout{std::chrono::milliseconds(timeoutMs)});
+    if (!b.empty()) session.SetBody(cpr::Body{b});
+    cpr::Response r;
+    if (m == "POST") {
+        r = session.Post();
+    } else if (m == "PUT") {
+        r = session.Put();
+    } else if (m == "HEAD") {
+        r = session.Head();
+    } else if (m == "DELETE") {
+        r = session.Delete();
+    } else {
+        r = session.Get();
+    }
+    status   = r.status_code;
+    respBody = r.text;
+    finalUrl = r.url.c_str();
+    reason   = r.status_line;
+    for (const auto& kv : r.header) respHeaders.emplace_back(kv.first, kv.second);
+    if (r.error) cprErr = r.error.message;
+    Py_END_ALLOW_THREADS
+
+    if (status == 0) {
+        PyErr_SetString(PyExc_OSError, cprErr.empty() ? "request failed" : cprErr.c_str());
+        return nullptr;
+    }
+
+    PyObject* hlist = PyList_New(0);
+    for (const auto& kv : respHeaders) {
+        PyObject* t = Py_BuildValue("(ss)", kv.first.c_str(), kv.second.c_str());
+        if (t != nullptr) {
+            PyList_Append(hlist, t);
+            Py_DECREF(t);
+        }
+    }
+    PyObject* bodyBytes = PyBytes_FromStringAndSize(respBody.data(), static_cast<Py_ssize_t>(respBody.size()));
+    return Py_BuildValue("(isNNs)", static_cast<int>(status), reason.c_str(), hlist, bodyBytes, finalUrl.c_str());
+}
+
+PyMethodDef TsvitchHttpMethods[] = {
+    {"request", tsvitch_http_request, METH_VARARGS,
+     "request(url, method, headers_dict, body_bytes, timeout_ms)"
+     " -> (status, reason, headers, body, final_url)"},
+    {nullptr, nullptr, 0, nullptr},
+};
+
+PyModuleDef tsvitchHttpModule = {
+    PyModuleDef_HEAD_INIT, "_tsvitch_http", "TsVitch HTTP bridge (curl-backed).", -1,
+    TsvitchHttpMethods,    nullptr,         nullptr,                               nullptr, nullptr,
+};
+
+PyObject* PyInit__tsvitch_http() { return PyModule_Create(&tsvitchHttpModule); }
+
+// Bring the interpreter up, registering the built-in HTTP module first so it is
+// importable (AppendInittab must run before Py_Initialize).
+void ensureInterpreter() {
+    if (Py_IsInitialized()) return;
+    PyImport_AppendInittab("_tsvitch_http", &PyInit__tsvitch_http);
+    Py_Initialize();
 }
 
 // Pull the current Python error (if any) into a readable string and clear it.
@@ -69,7 +175,7 @@ std::string fetchError() {
 // traceback on failure. Caller holds no GIL.
 std::string callHost(const std::string& hostDir, const char* func, const std::vector<std::string>& args,
                      std::string& err) {
-    if (!Py_IsInitialized()) Py_Initialize();
+    ensureInterpreter();
     if (!Py_IsInitialized()) {
         err = "python init failed";
         return {};
@@ -135,8 +241,8 @@ KodiAddonHost::KodiAddonHost(std::string pythonHostDir, std::string addonDir, st
       addonDir_(std::move(addonDir)),
       profileDir_(std::move(profileDir)) {
     if (!Py_IsInitialized()) {
-        Py_Initialize();
-        ownsInterpreter_ = true;
+        ensureInterpreter();
+        ownsInterpreter_ = Py_IsInitialized();
     }
     if (!Py_IsInitialized()) return;
 

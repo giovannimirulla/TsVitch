@@ -160,6 +160,15 @@ class Host(object):
         query = ("?" + split.query) if split.query else ""
         sys.argv = [base_url, str(handle), query, ""]
 
+        # When embedded in TsVitch, route urllib HTTP(S) through the C++ curl
+        # bridge so addons work without Python's ssl module (absent on Switch).
+        try:
+            import _tsvitch_urllib
+
+            _tsvitch_urllib.install()
+        except Exception:
+            pass
+
         saved_path = list(sys.path)
         saved_modules = set(sys.modules)
         sys.path.insert(0, SHIM_DIR)
