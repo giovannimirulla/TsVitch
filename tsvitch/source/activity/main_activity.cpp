@@ -62,13 +62,27 @@ void MainActivity::onContentAvailable() {
     // The Kodi add-ons tab is added here, not in main.xml, so it only appears in
     // builds compiled with the (experimental) TSVITCH_KODI_ADDONS feature.
     {
+        // The last XML tab (History) routes focusDown straight to "main/support"
+        // (the frame sets disableNavigationDown), so a tab merely appended after
+        // it is skipped by D-pad navigation. Capture it to splice the new tab in.
+        auto* lastTab = tabFrame->getItem(static_cast<int>(tabFrame->getSidebar()->getChildren().size()) - 1);
+
         auto* kodiTab = new AutoSidebarItem();
+        kodiTab->setId("main/kodiTab");
         kodiTab->applyXMLAttribute("style", "accent");
         kodiTab->applyXMLAttribute("label", "");
         kodiTab->applyXMLAttribute("fontSize", "18");
         kodiTab->applyXMLAttribute("icon", "@res/svg/ico-addon.svg");
         kodiTab->applyXMLAttribute("iconActivate", "@res/svg/ico-addon-activate.svg");
         tabFrame->addTab(kodiTab, [] { return HomeKodi::create(); });
+
+        // Reachable both ways: History -> Kodi -> support, and support/up lands
+        // on the Kodi tab (now the lowest one) by geometry.
+        if (lastTab) {
+            lastTab->setCustomNavigationRoute(brls::FocusDirection::DOWN, std::string("main/kodiTab"));
+            kodiTab->setCustomNavigationRoute(brls::FocusDirection::UP, lastTab);
+        }
+        kodiTab->setCustomNavigationRoute(brls::FocusDirection::DOWN, std::string("main/support"));
     }
 #endif
 
