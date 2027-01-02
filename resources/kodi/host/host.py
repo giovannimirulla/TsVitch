@@ -141,6 +141,11 @@ class Host(object):
         return path
 
     def info_label(self, label):
+        low = (label or "").lower()
+        if low == "system.buildversion":
+            # Report a modern Kodi version: addons parse this (e.g. int of the
+            # major) to gate features, and an empty string makes them crash.
+            return "20.0 (20.0.0) Git:tsvitch"
         return ""
 
     def addon_info(self, addon_id):
@@ -183,18 +188,41 @@ class Host(object):
         self.resolved = {"url": url, "is_folder": False, "via": "Player.play"}
 
     # ---- helpers ----------------------------------------------------------
+    @staticmethod
+    def _split_kodi_headers(url):
+        # Kodi encodes per-request HTTP headers inline as
+        # "url|Header=value&Header2=value2". mpv does not understand that
+        # suffix and would treat it as part of the URL, so split it off and
+        # return (clean_url, {headers}). Only the text before the first '|' is
+        # the real URL.
+        if not url or "|" not in url:
+            return url, {}
+        base, _, tail = url.partition("|")
+        headers = {}
+        for pair in tail.split("&"):
+            if "=" in pair:
+                k, _, v = pair.partition("=")
+                headers[k.strip()] = v
+        return base, headers
+
     def _listitem_to_dict(self, url, listitem, is_folder):
+        clean_url, headers = self._split_kodi_headers(url)
         if listitem is None:
-            return {"url": url, "is_folder": bool(is_folder)}
+            return {"url": clean_url, "is_folder": bool(is_folder), "headers": headers}
+        path = getattr(listitem, "path", "")
+        clean_path, path_headers = self._split_kodi_headers(path)
+        if path_headers and not headers:
+            headers = path_headers
         return {
-            "url": url,
+            "url": clean_url,
             "label": getattr(listitem, "label", ""),
             "is_folder": bool(is_folder),
             "art": dict(getattr(listitem, "art", {})),
             "info": dict(getattr(listitem, "info", {})),
             "properties": dict(getattr(listitem, "properties", {})),
+            "headers": headers,
             "mimetype": getattr(listitem, "mimetype", None),
-            "path": getattr(listitem, "path", ""),
+            "path": clean_path,
         }
 
     # ---- run an addon route ----------------------------------------------
@@ -231,6 +259,12 @@ class Host(object):
             _diag("run: exec start")
             exec(code, {"__name__": "__main__", "__file__": script_path})
             _diag("run: exec done items=" + str(len(self.items)))
+            for _it in self.items[:50]:
+                _diag("  item folder=%s label=%r url=%s" % (
+                    _it.get("is_folder"), (_it.get("label") or "")[:34],
+                    (_it.get("url") or "")[:100]))
+            if self.resolved:
+                _diag("  resolved=%s" % (str(self.resolved)[:200],))
         except BaseException:
             import traceback
             _diag("run: exec RAISED\n" + traceback.format_exc())
