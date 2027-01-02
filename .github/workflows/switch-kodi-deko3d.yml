@@ -1,0 +1,41 @@
+name: Build Switch (Kodi addons, deko3d)
+
+# Manual, on-demand build of the Nintendo Switch .nro with the experimental
+# Kodi addon host enabled, using the deko3d renderer (the config the releases
+# ship and that runs on real hardware; the OpenGL CI build does not boot mpv on
+# every console). This builds a static CPython first, then TsVitch with
+# -DTSVITCH_KODI_ADDONS=ON. It is long (~60-90 min) so it is not part of the
+# regular CI and only runs when dispatched.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-switch-kodi:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Build deko3d .nro with the Kodi addon host
+        env:
+          TSVITCH_KODI_ADDONS: "ON"
+        run: bash scripts/build_switch.sh --renderer deko3d --mpv-version 0.41.0 --builtin-nsp off
+
+      - name: Upload .nro
+        uses: actions/upload-artifact@v4
+        with:
+          name: TsVitch-switch-deko3d-kodi
+          path: cmake-build-switch/TsVitch.nro
+          if-no-files-found: error
+
+      # The ELF keeps the symbols the NRO drops, to turn a crash report into source lines.
+      - name: Upload symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: TsVitch-switch-deko3d-kodi-symbols
+          path: cmake-build-switch/TsVitch.elf
+          if-no-files-found: warn

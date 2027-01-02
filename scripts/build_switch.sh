@@ -486,6 +486,26 @@ if [ "$RENDERER" != "deko3d" ]; then
     done < <(select_packages "$RENDERER" "$MPV_VERSION")
 fi
 
+# Optional: build the static CPython and enable the Kodi addon host.
+# Off by default; set TSVITCH_KODI_ADDONS=ON (CI does this for the addon build).
+KODI_ADDONS="OFF"
+case "${TSVITCH_KODI_ADDONS:-}" in
+    on|ON|On|1|true|TRUE)
+        KODI_ADDONS="ON"
+        echo ""
+        echo "🐍 Building static CPython for the Kodi addon host..."
+        # Host C toolchain (to build the host CPython) and the Switch libs that
+        # libpython links against (expat for XML, zlib for the stdlib zip).
+        if command -v apt-get >/dev/null 2>&1; then
+            apt-get update >/dev/null 2>&1 || true
+            apt-get install -y build-essential zlib1g-dev libffi-dev pkg-config zip >/dev/null 2>&1 || true
+        fi
+        dkp-pacman -S --needed --noconfirm switch-libexpat switch-zlib >/dev/null 2>&1 || true
+        bash "tools/kodi_addon_host/build_switch_python.sh" \
+            || { echo "❌ Switch CPython build failed"; exit 1; }
+        ;;
+esac
+
 # Build TsVitch
 echo ""
 echo "🔨 Building TsVitch..."
@@ -495,6 +515,7 @@ cmake -B ${BUILD_DIR} \
   -DCMAKE_BUILD_TYPE=Release \
   -DBUILTIN_NSP=${BUILTIN_NSP} \
   -DPLATFORM_SWITCH=ON \
+  -DTSVITCH_KODI_ADDONS=${KODI_ADDONS} \
   -DUSE_DEKO3D=${USE_DEKO3D} \
   ${UNITY_BUILD_FLAG} \
   -DCMAKE_UNITY_BUILD_BATCH_SIZE=16 \
