@@ -16,6 +16,7 @@
 #include <future>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -186,6 +187,14 @@ static T uiPromptBlocking(const std::function<void(std::function<void(T)>)>& pre
     if (future.wait_for(std::chrono::seconds(180)) == std::future_status::ready) {
         result = future.get();
     }
+    // The modal's callback fires while the view is still fading out and being
+    // popped; borealis only deletes it a few frames later, in its deletion pool.
+    // If the worker resumes immediately and presents the next modal (or reopens
+    // the system keyboard, which suspends the whole app), borealis' focus system
+    // is mutated mid-transition and its global focus-change event list is left
+    // corrupted, which later crashes the UI thread in Application::giveFocus().
+    // Let the UI thread settle the teardown before the worker continues.
+    std::this_thread::sleep_for(std::chrono::milliseconds(450));
     PyEval_RestoreThread(save);
     return result;
 }
