@@ -503,7 +503,7 @@ case "${TSVITCH_KODI_ADDONS:-}" in
             # build fails at link (e.g. "cannot find -llzma").
             apt-get install -y \
                 build-essential pkg-config zip \
-                zlib1g-dev libffi-dev liblzma-dev libbz2-dev libssl-dev \
+                zlib1g-dev libffi-dev liblzma-dev libbz2-dev libzstd-dev libssl-dev \
                 libreadline-dev libsqlite3-dev libncurses-dev libgdbm-dev uuid-dev \
                 >/dev/null 2>&1 || true
         fi
