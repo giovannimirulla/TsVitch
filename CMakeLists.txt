@@ -466,3 +466,16 @@ if (NOT PLATFORM_ANDROID)
 endif ()
 target_link_libraries(${PROJECT_NAME} PRIVATE wiliwiliLibExtra borealis lunasvg pystring z ${APP_PLATFORM_LIB})
 target_link_options(${PROJECT_NAME} PRIVATE ${APP_PLATFORM_LINK_OPTION})
+
+# Experimental: run Kodi Python plugin addons via an embedded CPython.
+# OFF by default and desktop-only; needs Python3 development headers. When off,
+# tsvitch/source/core/kodi_addon_host.cpp compiles to nothing (guarded by the
+# TSVITCH_KODI_ADDONS macro), so other platforms and CI are unaffected.
+option(TSVITCH_KODI_ADDONS "Experimental: host Kodi Python addons (desktop, needs Python3 dev)" OFF)
+if (TSVITCH_KODI_ADDONS)
+    find_package(Python3 REQUIRED COMPONENTS Development)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE TSVITCH_KODI_ADDONS)
+    target_include_directories(${PROJECT_NAME} PRIVATE ${Python3_INCLUDE_DIRS})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${Python3_LIBRARIES})
+    message(STATUS "TsVitch: Kodi addon host ENABLED (Python3 ${Python3_VERSION})")
+endif ()

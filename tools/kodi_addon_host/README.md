@@ -47,8 +47,9 @@ The first prints the directory listing; the second prints the resolved HLS URL
 ## Roadmap
 
 - **M1 (done here):** pure-Python host proves listing + playback resolution.
-- **M2:** embed CPython in the TsVitch **desktop** build; drive this same host
-  logic from C++; render items in borealis; play resolved URLs via libmpv.
+- **M2 (in progress):** embed CPython in the TsVitch **desktop** build and drive
+  this host from C++ — **done and verified** (see `KodiAddonHost` below). Still
+  to do: render items in a borealis screen and play resolved URLs via libmpv.
 - **M3:** install flow — unzip an addon zip into a data dir, read `addon.xml`,
   resolve simple dependencies; run the real `plugin.video.raitv`.
 - **M4:** Switch (Horizon) — embed CPython under libnx. This is the hard part
@@ -73,6 +74,37 @@ covered:
 - `xbmc`: `log`, `getLocalizedString`, `getInfoLabel`, `Keyboard`
 - dependency `StorageServer` (stubbed as a passthrough cache);
   `inputstreamhelper` is only declared in `addon.xml`, not imported by the code
+
+## Building it into TsVitch (desktop)
+
+The C++ side lives in `tsvitch/{include,source}/core/kodi_addon_host.*`
+(`tsvitch::KodiAddonHost`). It is compiled only behind a CMake option that is
+**OFF by default**, so default builds and all other platforms (Switch included)
+and CI are untouched — the `.cpp` is wrapped in `#ifdef TSVITCH_KODI_ADDONS` and
+compiles to nothing when off.
+
+```bash
+cmake -B build -DPLATFORM_DESKTOP=ON -DTSVITCH_KODI_ADDONS=ON   # needs Python3 dev
+```
+
+`KodiAddonHost(pythonHostDir, addonDir, profileDir)` embeds CPython, calls
+`host.py`'s `run_addon_json`, and parses the result into `KodiRunResult`
+(`items[]` for a listing, `resolved*` for playback).
+
+Verify the embedding without the full app (`python3-config` provides the flags):
+
+```bash
+g++ -std=c++17 -DTSVITCH_KODI_ADDONS \
+    -I tsvitch/include -I library/nlohmann_json/single_include \
+    $(python3-config --includes) \
+    tools/kodi_addon_host/embed_test.cpp tsvitch/source/core/kodi_addon_host.cpp \
+    $(python3-config --ldflags --embed) -o /tmp/embed_test
+/tmp/embed_test tools/kodi_addon_host <addonDir> /tmp/prof "plugin://<id>/"
+```
+
+This was run here: the demo addon lists items and resolves its HLS URL through
+the embedded interpreter, and the real RaiPlay addon runs up to its (sandbox-
+blocked) network call — same result as the pure-Python path, now via C++.
 
 ## Honest limitations
 

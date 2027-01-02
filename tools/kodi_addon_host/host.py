@@ -190,6 +190,36 @@ class Host(object):
         }
 
 
+def _default_profile(addon_dir):
+    return os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), ".profiles", os.path.basename(addon_dir.rstrip("/"))
+    )
+
+
+def run_addon(addon_dir, route, handle=1, profile=None):
+    """Run one addon route and return the result dict.
+
+    This is the entry point the TsVitch C++ side calls through an embedded
+    CPython: it imports this module and invokes run_addon / run_addon_json.
+    """
+    if profile is None:
+        profile = _default_profile(addon_dir)
+    sys.path.insert(0, SHIM_DIR)
+    import _kodihost  # importable now that SHIM_DIR is on sys.path
+
+    host = Host(addon_dir, profile)
+    _kodihost.HOST = host
+    try:
+        return host.run(route, int(handle))
+    finally:
+        _kodihost.HOST = None
+
+
+def run_addon_json(addon_dir, route, handle=1, profile=None):
+    """Same as run_addon but returns a JSON string (what C++ parses)."""
+    return json.dumps(run_addon(addon_dir, route, handle, profile), ensure_ascii=False)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="TsVitch Kodi addon host (prototype)")
     parser.add_argument("--addon", required=True, help="path to the addon directory")
@@ -198,16 +228,7 @@ def main(argv=None):
     parser.add_argument("--profile", default=None, help="addon profile/data dir")
     args = parser.parse_args(argv)
 
-    profile = args.profile or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), ".profiles", os.path.basename(args.addon.rstrip("/"))
-    )
-
-    sys.path.insert(0, SHIM_DIR)
-    import _kodihost  # importable now that SHIM_DIR is on sys.path
-
-    host = Host(args.addon, profile)
-    _kodihost.HOST = host
-    result = host.run(args.route, args.handle)
+    result = run_addon(args.addon, args.route, args.handle, args.profile)
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
 
