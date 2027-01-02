@@ -229,7 +229,13 @@ class Host(object):
             if status in (301, 302, 303, 307, 308) and location and _redirects > 0:
                 from urllib.parse import urljoin
                 nxt = urljoin(url, location)
-                _diag("repo: GET %s -> %s redirect" % (url, status))
+                # mirrors.kodi.tv load-balances to geographic mirrors whose TLS
+                # certs the Switch's curl does not trust (mirrors.kodi.tv itself
+                # it does), so https to them fails. Follow the redirect over
+                # http, which the bridge reaches everywhere.
+                if nxt.startswith("https://"):
+                    nxt = "http://" + nxt[len("https://"):]
+                _diag("repo: GET %s -> %s redirect -> %s" % (url, status, nxt))
                 return Host._http_get(nxt, timeout=timeout, _redirects=_redirects - 1)
             if status and status >= 400:
                 _diag("repo: GET %s -> HTTP %s" % (url, status))
