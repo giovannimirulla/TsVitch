@@ -244,7 +244,14 @@ class Host(object):
         import gzip
         import time as _time
         codename = self._repo_codename()
-        cache = os.path.join(self.profile_dir, "repo_%s_addons.xml" % codename)
+        # Cache the (large) repo index in a shared location next to the addons
+        # dir, so it is downloaded once for all addons, not once per addon.
+        cache_dir = os.path.join(os.path.dirname(os.path.dirname(self.addon_dir)), "repo_cache")
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+        except OSError:
+            cache_dir = self.profile_dir
+        cache = os.path.join(cache_dir, "repo_%s_addons.xml" % codename)
         data = None
         try:
             if (os.path.isfile(cache) and os.path.getsize(cache) > 0
