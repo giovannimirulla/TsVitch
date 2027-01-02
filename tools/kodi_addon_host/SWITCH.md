@@ -1,8 +1,9 @@
 # Kodi addon host on Nintendo Switch (status & recipe)
 
-**Status: not working yet — blocked on a capable CPython for libnx.** The
-desktop feature is complete; this document is the honest state of the Switch
-port and what it needs.
+**Status: in progress.** A capable static CPython for Switch now builds and is
+installed; what remains is HTTPS (no OpenSSL on Switch), the Switch runtime
+init, and on-hardware testing. The desktop feature is complete and shippable
+today.
 
 ## What already builds
 
@@ -16,57 +17,59 @@ port and what it needs.
 - Installed addons and per-addon data already live on the SD card
   (`/config/tsvitch/kodi/...`), which is writable; the engine ships in romfs.
 
-## The blocker: the available Switch CPython is too minimal
+## The Switch CPython — built and verified
 
-A static CPython 3.14 for Switch exists — [nx-mod/python-nx][pynx] (from the
-`PyNeXt` / `kodi-ns2` lineage). Its `build.sh` cross-builds `libpython3.14.a`
-into `$DEVKITPRO/portlibs/switch` with the stdlib as a `.zip` for the SD card,
-with **no dynamic loading** (our shims and a Python addon are pure Python, so
-that part is fine).
+`build_switch_python.sh` (in this folder) cross-builds a static
+`libpython3.14.a` + `python3.14.zip` (stdlib) into `$DEVKITPRO/portlibs/switch`.
+It wraps [nx-mod/python-nx][pynx]'s porting patches but, unlike upstream, keeps
+the modules real addons need:
 
-But as shipped that build **omits what real streaming addons need**:
+- **`pyexpat` + `_elementtree`** — `xml.etree.ElementTree` works (our `host.py`
+  parses every `addon.xml` with it, as does RaiPlay). Built from CPython's
+  bundled expat.
+- **`_socket` + `select`** — BSD sockets via libnx (`<sys/socket.h>`).
+- **bundled hashes** (`_md5`, `_sha1`, `_sha2`, `_sha3`, `_blake2`) — so
+  `hashlib` works without OpenSSL.
+- **drops `_sqlite3`** — devkitPro has no sqlite portlib for Switch and the host
+  does not need it.
 
-- **No `_ssl`** — `PKG_CONFIG_LIBDIR=/nonexistent` and no TLS library, so HTTPS
-  is impossible. RaiPlay and essentially every streaming addon fetch over HTTPS.
-- **`_socket`** is not in `Setup.local`; networking is at best uncertain.
-- **`pyexpat` and `_elementtree` are stubbed to return `NULL`**, so
-  `xml.etree.ElementTree` does not work — and our `host.py` parses each
-  `addon.xml` with it, as does RaiPlay.
-- Several more modules are stubbed (`_hashlib`, `_bz2`, `_lzma`, `_decimal`…).
+Verified on macOS (arm64), devkitA64 release 27 / GCC 14.2.0, CPython 3.14.6:
+the library (≈85 MB), the stdlib zip (≈4.9 MB, including `urllib/request.py`,
+`xml/etree/ElementTree.py`, `socket.py`) and the headers all install cleanly,
+with `pyexpat`/`_elementtree`/`socketmodule`/`selectmodule` compiled in.
 
-So even after building python-nx, `plugin.video.raitv` could not run on Switch.
+```
+DEVKITPRO=/opt/devkitpro ./build_switch_python.sh
+```
 
-## What a working Switch port requires
+## The remaining blocker: HTTPS (no OpenSSL)
 
-1. A **custom CPython-for-libnx build** that additionally compiles in, statically:
-   - `pyexpat` (bundle libexpat or Python's `expat`) — needed by our engine and
-     most addons;
-   - `_socket` (libnx provides BSD sockets via `<sys/socket.h>` + `socketInitialize`);
-   - `_ssl` against a TLS library ported to Switch (mbedTLS or OpenSSL for
-     devkitPro) — the hardest part; without it, no HTTPS.
-   Add these to `Modules/Setup.local` and link the libraries, instead of the
-   current stubs.
-2. **Runtime init** (to add in `KodiAddonHost`, under `#ifdef __SWITCH__`):
-   - `socketInitializeDefault()` at startup (and `socketExit()` on shutdown);
-   - point CPython at the stdlib zip on SD and at the engine dir via `PyConfig`
-     (`module_search_paths`) before `Py_InitializeFromConfig`;
-   - feed the system CA bundle to `ssl` (ship one on SD) for certificate checks.
-3. **On-hardware validation**: memory use (applet mode is tight), startup time,
-   and that HTTPS + HLS playback through libmpv actually work.
+CPython's `_ssl` needs **OpenSSL**, and devkitPro ships none for Switch (only
+`switch-mbedtls` and `switch-curl`, which `_ssl` cannot use). So `ssl` is not
+built and Python-level HTTPS (`urllib`/`requests`) cannot work on Switch.
 
-## Building python-nx (for when the modules above are added)
+The plan that does not require porting OpenSSL: **route addon HTTP(S) through
+TsVitch's C++ layer**, which already does HTTPS on Switch via curl + mbedTLS.
+Expose a `host.http_request(url, method, headers, body)` from C++ to Python and
+install a custom `urllib.request` handler (in the engine / a `sitecustomize`)
+that uses it. This covers `urllib`-based addons; `requests`-based addons would
+need a small `requests` transport adapter on top of the same bridge.
 
-devkitPro is at `/opt/devkitpro`; `build.sh` expects `/etc/profile.d/devkit-env.sh`
-(Linux/docker). On macOS, set `DEVKITPRO=/opt/devkitpro` and skip that `source`.
-The build downloads CPython, builds a host interpreter, then cross-builds the
-static target lib and installs into `$DEVKITPRO/portlibs/switch` (the final
-`install`/`cp` use `sudo`). Budget time and ~2 GB of disk for two CPython builds.
+## Still to do
 
-## Recommendation
+1. **C++ HTTP bridge** exposed to Python + a urllib handler in the engine
+   (above). Works on desktop too, so it can be developed and tested there.
+2. **Runtime init** in `KodiAddonHost`, under `#ifdef __SWITCH__`:
+   - `socketInitializeDefault()` at startup (`socketExit()` on shutdown);
+   - point CPython at `python3.14.zip` on SD and the engine dir via `PyConfig`
+     (`module_search_paths`) before `Py_InitializeFromConfig`.
+3. **Switch build + packaging**: build TsVitch with `-DTSVITCH_KODI_ADDONS=ON`
+   linking the lib above, ship `python3.14.zip` and the engine on SD/romfs.
+4. **On-hardware validation**: memory use (applet mode is tight), startup time,
+   and HTTPS + HLS playback through libmpv.
 
-Until a CPython-for-libnx with `_ssl`/`_socket`/`pyexpat` exists and is tested on
-hardware, ship the addon host **desktop-only**. Switch users who want Kodi's full
-addon library are better served by **Switchroot + Kodi** (a real Linux/Android OS
-on the console) today.
+Until the bridge and on-hardware testing are done, ship the addon host
+**desktop-only**; Switchroot + Kodi remains the full-library option for Switch
+users today.
 
 [pynx]: https://github.com/nx-mod/python-nx
