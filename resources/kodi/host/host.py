@@ -28,6 +28,19 @@ from urllib.parse import urlsplit
 SHIM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kodi_shims")
 
 
+def _diag(msg):
+    # Append a progress marker to <config>/kodi/last_error.log, flushed and
+    # closed each time, so a hard native crash (which leaves no Python
+    # traceback) can still be localized by its last surviving marker.
+    try:
+        base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # .../kodi
+        with open(os.path.join(base, "last_error.log"), "a", encoding="utf-8") as fh:
+            fh.write("py: " + str(msg) + "\n")
+            fh.flush()
+    except Exception:
+        pass
+
+
 class Host(object):
     def __init__(self, addon_dir, profile_dir):
         self.addon_dir = os.path.abspath(addon_dir)
@@ -166,8 +179,9 @@ class Host(object):
             import _tsvitch_urllib
 
             _tsvitch_urllib.install()
-        except Exception:
-            pass
+            _diag("run: urllib bridge installed")
+        except Exception as exc:
+            _diag("run: urllib bridge skipped: " + repr(exc))
 
         saved_path = list(sys.path)
         saved_modules = set(sys.modules)
@@ -180,9 +194,12 @@ class Host(object):
             # exec (not runpy.run_path) so sys.argv[0] stays the plugin:// base
             # URL that Kodi addons expect, instead of the script's file path.
             script_path = os.path.join(self.addon_dir, self.script)
+            _diag("run: compiling " + self.script)
             with open(script_path, encoding="utf-8") as fh:
                 code = compile(fh.read(), script_path, "exec")
+            _diag("run: exec start")
             exec(code, {"__name__": "__main__", "__file__": script_path})
+            _diag("run: exec done items=" + str(len(self.items)))
         finally:
             sys.path[:] = saved_path
             for name in list(sys.modules):
@@ -211,15 +228,20 @@ def run_addon(addon_dir, route, handle=1, profile=None):
     This is the entry point the TsVitch C++ side calls through an embedded
     CPython: it imports this module and invokes run_addon / run_addon_json.
     """
+    _diag("run_addon: start route=" + str(route))
     if profile is None:
         profile = _default_profile(addon_dir)
     sys.path.insert(0, SHIM_DIR)
     import _kodihost  # importable now that SHIM_DIR is on sys.path
+    _diag("run_addon: _kodihost imported")
 
     host = Host(addon_dir, profile)
+    _diag("run_addon: Host built id=" + str(host.default_addon_id))
     _kodihost.HOST = host
     try:
-        return host.run(route, int(handle))
+        out = host.run(route, int(handle))
+        _diag("run_addon: host.run returned items=" + str(len(out.get("items", []))))
+        return out
     finally:
         _kodihost.HOST = None
 
