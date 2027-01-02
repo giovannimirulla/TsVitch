@@ -48,6 +48,41 @@ def _open(req):
     return resp
 
 
+def _open_following(req, _redirects=8):
+    """Like :func:`_open`, but follow 3xx redirects, which the C++ curl bridge
+    does not. When an https hop fails at the transport level (the Switch trusts
+    only a few CA roots, so some mirrors' certs are rejected), retry that hop
+    once over http. Keeps urlopen/urlretrieve working against hosts that
+    redirect to a CDN or a geographic mirror (GitHub, the Kodi repo, ...)."""
+    try:
+        resp = _open(req)
+    except OSError:
+        full = req.full_url
+        if full.startswith("https://"):
+            alt = urllib.request.Request("http://" + full[len("https://"):],
+                                         headers=dict(req.header_items()))
+            return _open_following(alt, _redirects)
+        raise
+    try:
+        status = int(getattr(resp, "status", None) or resp.getcode() or 0)
+    except Exception:
+        status = 0
+    if status in (301, 302, 303, 307, 308) and _redirects > 0:
+        location = resp.headers.get("Location") if resp.headers else None
+        if location:
+            nxt = urllib.parse.urljoin(req.full_url, location)
+            try:
+                resp.close()
+            except Exception:
+                pass
+            newreq = urllib.request.Request(nxt)
+            ua = req.get_header("User-agent")
+            if ua:
+                newreq.add_header("User-Agent", ua)
+            return _open_following(newreq, _redirects - 1)
+    return resp
+
+
 class _TsvitchHandler(urllib.request.BaseHandler):
     # Run before urllib's own HTTP/HTTPS handlers (handler_order 500).
     handler_order = 100
@@ -94,7 +129,7 @@ def install():
         if scheme in ("http", "https"):
             if not req.has_header("User-agent"):
                 req.add_header("User-Agent", "Mozilla/5.0 (TsVitch)")
-            return _open(req)
+            return _open_following(req)
         return orig_urlopen(url, data, timeout, *args, **kwargs)
 
     u.urlopen = _bridge_urlopen
