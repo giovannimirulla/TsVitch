@@ -9,6 +9,11 @@ name: Build Switch (Kodi addons, deko3d)
 
 on:
   workflow_dispatch:
+  # Also runs when a switch-kodi-ci-* tag is pushed, so the build can be
+  # triggered from a feature branch without the workflow living on main yet.
+  push:
+    tags:
+      - 'switch-kodi-ci-*'
 
 jobs:
   build-switch-kodi:
