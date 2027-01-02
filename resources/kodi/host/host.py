@@ -58,6 +58,17 @@ from urllib.parse import urlsplit
 
 SHIM_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kodi_shims")
 
+# Official Kodi addon repository layout. Clean-room: we mirror only the
+# documented public URL scheme at mirrors.kodi.tv to fetch an addon's declared
+# dependencies the way Kodi does; no Kodi source is used or copied. Keyed by the
+# repo "codename" matching the Kodi version the host emulates.
+_REPO_MIRRORS = (
+    "https://mirrors.kodi.tv/addons/{codename}/",
+    "http://mirrors.kodi.tv/addons/{codename}/",
+)
+_REPO_CODENAMES = {21: "omega", 20: "nexus", 19: "matrix", 18: "leia", 17: "krypton"}
+_REPO_DEFAULT_CODENAME = "nexus"
+
 
 def _diag(msg):
     # Append a progress marker to <config>/kodi/last_error.log, flushed and
@@ -167,8 +178,7 @@ class Host(object):
         stack = list(self._addon_requires(self.addon_dir))
         while stack:
             dep_id = stack.pop(0)
-            if (dep_id in seen or dep_id in self._BUILTIN_DEPS
-                    or dep_id.startswith("xbmc.") or dep_id.startswith("kodi.")):
+            if dep_id in seen or self._is_builtin_dep(dep_id):
                 continue
             seen.add(dep_id)
             dep_dir = os.path.join(addons_root, dep_id)
@@ -180,6 +190,149 @@ class Host(object):
                     paths.append(p)
             stack.extend(self._addon_requires(dep_dir))
         return paths
+
+    def _is_builtin_dep(self, dep_id):
+        # Virtual platform deps Kodi satisfies itself; not installable modules.
+        return (dep_id in self._BUILTIN_DEPS
+                or dep_id.startswith("xbmc.") or dep_id.startswith("kodi."))
+
+    # ---- repository: auto-install missing dependencies -------------------
+    # Kodi keeps addons "just working" by fetching each declared dependency
+    # from its repository at install time. We reproduce that: when a required
+    # dependency is not present next to the addon, download it from the public
+    # Kodi mirror and extract it, recursing into its own dependencies. On the
+    # Switch this runs through the C++ curl bridge, so it needs no Python ssl.
+    # Failures are non-fatal: the addon still runs (and may then ImportError,
+    # which is no worse than before).
+    def _repo_codename(self):
+        major = 20
+        try:
+            major = int(self.info_label("System.BuildVersion").split(".")[0])
+        except (TypeError, ValueError, AttributeError):
+            pass
+        return _REPO_CODENAMES.get(major, _REPO_DEFAULT_CODENAME)
+
+    @staticmethod
+    def _http_get(url, timeout=30):
+        try:
+            from urllib.request import urlopen
+            with urlopen(url, timeout=timeout) as resp:
+                return resp.read()
+        except Exception as exc:  # noqa: BLE001 - network is best-effort
+            _diag("repo: GET failed %s: %s" % (url, exc.__class__.__name__))
+            return None
+
+    def _repo_index(self):
+        import gzip
+        import time as _time
+        codename = self._repo_codename()
+        cache = os.path.join(self.profile_dir, "repo_%s_addons.xml" % codename)
+        data = None
+        try:
+            if os.path.isfile(cache) and (_time.time() - os.path.getmtime(cache)) < 43200:
+                with open(cache, "rb") as fh:
+                    data = fh.read()
+        except OSError:
+            data = None
+        if data is None:
+            for tmpl in _REPO_MIRRORS:
+                base = tmpl.format(codename=codename)
+                for name in ("addons.xml.gz", "addons.xml"):
+                    raw = self._http_get(base + name, timeout=45)
+                    if raw is None:
+                        continue
+                    if name.endswith(".gz"):
+                        try:
+                            raw = gzip.decompress(raw)
+                        except Exception:  # noqa: BLE001 - some mirrors serve plain
+                            pass
+                    data = raw
+                    try:
+                        with open(cache, "wb") as fh:
+                            fh.write(data)
+                    except OSError:
+                        pass
+                    break
+                if data is not None:
+                    break
+        if not data:
+            return None
+        try:
+            root = ET.fromstring(data)
+        except Exception as exc:  # noqa: BLE001
+            _diag("repo: index parse failed: " + repr(exc))
+            return None
+        out = {}
+        for addon in root.findall("addon"):
+            aid = addon.get("id")
+            if aid and aid not in out:
+                out[aid] = {
+                    "version": addon.get("version", ""),
+                    "requires": [
+                        imp.get("addon")
+                        for req in addon.findall("requires")
+                        for imp in req.findall("import")
+                        if imp.get("addon")
+                    ],
+                }
+        return out
+
+    def _install_from_repo(self, dep_id, version, addons_root):
+        import tempfile
+        codename = self._repo_codename()
+        for tmpl in _REPO_MIRRORS:
+            base = tmpl.format(codename=codename)
+            zurl = "%s%s/%s-%s.zip" % (base, dep_id, dep_id, version)
+            raw = self._http_get(zurl, timeout=90)
+            if raw is None:
+                continue
+            tmpzip = None
+            try:
+                fd, tmpzip = tempfile.mkstemp(suffix=".zip", dir=addons_root)
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(raw)
+                meta = install_addon(tmpzip, addons_root)
+                _diag("repo: installed %s %s" % (dep_id, meta.get("version", "")))
+                return True
+            except Exception as exc:  # noqa: BLE001
+                _diag("repo: install failed %s: %s" % (dep_id, repr(exc)))
+                return False
+            finally:
+                if tmpzip:
+                    try:
+                        os.remove(tmpzip)
+                    except OSError:
+                        pass
+        return False
+
+    def _ensure_dependencies(self):
+        addons_root = os.path.dirname(self.addon_dir)
+        if not os.path.isdir(addons_root):
+            return
+        seen = set()
+        stack = list(self._addon_requires(self.addon_dir))
+        index = None
+        while stack:
+            dep_id = stack.pop(0)
+            if dep_id in seen or self._is_builtin_dep(dep_id):
+                continue
+            seen.add(dep_id)
+            dep_dir = os.path.join(addons_root, dep_id)
+            if os.path.isdir(dep_dir):
+                stack.extend(self._addon_requires(dep_dir))
+                continue
+            # Missing -> try to fetch it from the Kodi repository.
+            if index is None:
+                index = self._repo_index()
+                if index is None:
+                    _diag("repo: index unavailable; cannot auto-install deps")
+                    return
+            entry = index.get(dep_id)
+            if entry is None:
+                _diag("repo: %s not found in repository" % dep_id)
+                continue
+            if self._install_from_repo(dep_id, entry["version"], addons_root):
+                stack.extend(entry["requires"])
 
     # ---- settings ---------------------------------------------------------
     def _settings_path(self):
@@ -401,6 +554,14 @@ class Host(object):
             _diag("run: urllib bridge installed")
         except Exception as exc:
             _diag("run: urllib bridge skipped: " + repr(exc))
+
+        # Fetch any declared dependency that is not installed yet, the way Kodi
+        # resolves dependencies from its repository, so the addon's imports
+        # succeed. Best-effort: never let it abort the run.
+        try:
+            self._ensure_dependencies()
+        except Exception as exc:  # noqa: BLE001
+            _diag("dep auto-install error: " + repr(exc))
 
         saved_path = list(sys.path)
         saved_modules = set(sys.modules)
