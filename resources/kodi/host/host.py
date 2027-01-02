@@ -22,6 +22,37 @@ import argparse
 import json
 import os
 import sys
+
+# The Switch CPython build ships the _bz2 / _lzma extension modules but links no
+# libbz2 / liblzma, so their C init raises SystemError. shutil (pulled in by
+# urllib.request) does `import bz2` / `import lzma` guarded only by
+# `except ImportError`, which the SystemError slips past -- aborting the HTTP
+# bridge and any addon that touches urllib. Mark these optional compression
+# modules as absent (None -> ImportError on import) so that guard fires cleanly;
+# addons don't need bz2/lzma, and zlib/gzip stay available.
+for _mod in ("bz2", "lzma", "zstd", "zstandard", "_bz2", "_lzma", "_zstd"):
+    sys.modules.setdefault(_mod, None)
+
+
+# The embedded interpreter on Switch has no console, so sys.stdout / sys.stderr
+# are None. Real addons (and our xbmc.log shim) write to them and would crash
+# with AttributeError; give them a writable sink that discards output.
+class _NullIO:
+    def write(self, *_a):
+        return 0
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+
+if sys.stderr is None:
+    sys.stderr = _NullIO()
+if sys.stdout is None:
+    sys.stdout = _NullIO()
+
 import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 
@@ -200,6 +231,10 @@ class Host(object):
             _diag("run: exec start")
             exec(code, {"__name__": "__main__", "__file__": script_path})
             _diag("run: exec done items=" + str(len(self.items)))
+        except BaseException:
+            import traceback
+            _diag("run: exec RAISED\n" + traceback.format_exc())
+            raise
         finally:
             sys.path[:] = saved_path
             for name in list(sys.modules):

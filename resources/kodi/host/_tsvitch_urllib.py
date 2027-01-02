@@ -9,6 +9,7 @@ plain ``python3 host.py`` CLI), so normal urllib is left untouched there.
 
 import email.message
 import io
+import urllib.parse
 import urllib.request
 import urllib.response
 
@@ -77,4 +78,25 @@ def install():
     opener.add_handler(u.HTTPErrorProcessor())
     opener.add_handler(u.UnknownHandler())
     u.install_opener(opener)
+
+    # Many real addons build and install their OWN opener (e.g. to set a
+    # User-Agent), which would replace ours and then fail on https because the
+    # Switch CPython has no ssl module. Route every urllib.request.urlopen
+    # through the C++ bridge directly, and make install_opener a no-op, so the
+    # addon can manage "its" opener without ever touching ssl.
+    orig_urlopen = u.urlopen
+
+    def _bridge_urlopen(url, data=None, timeout=None, *args, **kwargs):
+        req = url if isinstance(url, u.Request) else u.Request(url, data)
+        if isinstance(url, u.Request) and data is not None:
+            req.data = data
+        scheme = (req.type or urllib.parse.urlsplit(req.full_url).scheme or "").lower()
+        if scheme in ("http", "https"):
+            if not req.has_header("User-agent"):
+                req.add_header("User-Agent", "Mozilla/5.0 (TsVitch)")
+            return _open(req)
+        return orig_urlopen(url, data, timeout, *args, **kwargs)
+
+    u.urlopen = _bridge_urlopen
+    u.install_opener = lambda opener=None: None
     return True
