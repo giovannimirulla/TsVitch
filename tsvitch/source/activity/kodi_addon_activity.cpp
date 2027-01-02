@@ -2,8 +2,13 @@
 
 #include "activity/kodi_addon_activity.hpp"
 
+#include <functional>
 #include <thread>
 #include <utility>
+
+#ifdef __SWITCH__
+#include <pthread.h>
+#endif
 
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
@@ -20,6 +25,37 @@
 using namespace brls::literals;
 
 namespace {
+
+// Run a job on a detached worker thread. On Switch the default std::thread
+// stack (libnx) is far too small for CPython's import/exec, which overflows it
+// and hard-crashes (no Python traceback) the moment an addon route runs off the
+// UI thread; so there we create a pthread with a generous 1 MiB stack instead.
+void runDetachedWithStack(std::function<void()> fn) {
+#ifdef __SWITCH__
+    auto* job = new std::function<void()>(std::move(fn));
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, 1024 * 1024);  // 1 MiB: room for CPython
+    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+    pthread_t tid;
+    int rc = pthread_create(
+        &tid, &attr,
+        [](void* arg) -> void* {
+            auto* f = static_cast<std::function<void()>*>(arg);
+            (*f)();
+            delete f;
+            return nullptr;
+        },
+        job);
+    pthread_attr_destroy(&attr);
+    if (rc != 0) {
+        std::thread(std::move(*job)).detach();  // fallback
+        delete job;
+    }
+#else
+    std::thread(std::move(fn)).detach();
+#endif
+}
 
 // Turn a Kodi directory item into the LiveM3u8 the poster card already knows.
 tsvitch::LiveM3u8 toLive(const tsvitch::KodiListItem& it) {
@@ -63,7 +99,7 @@ public:
         // current screen's lifetime here.
         auto resolver                = host;
         tsvitch::KodiListItem toPlay = it;
-        std::thread([resolver, toPlay]() {
+        runDetachedWithStack([resolver, toPlay]() {
             tsvitch::KodiRunResult resolved = resolver->runRoute(toPlay.url);
             std::string url = resolved.hasResolved ? resolved.resolvedUrl : toPlay.url;
             brls::sync([toPlay, url]() {
@@ -72,7 +108,7 @@ public:
                 live.url               = url;
                 Intent::openLive({live}, 0, nullptr);
             });
-        }).detach();
+        });
     }
 
     void clearData() override { items.clear(); }
@@ -108,7 +144,7 @@ void KodiAddonActivity::load() {
     auto guard = alive;
     auto h     = host;
     auto r     = route;
-    std::thread([this, guard, h, r]() {
+    runDetachedWithStack([this, guard, h, r]() {
         tsvitch::KodiRunResult result = h->runRoute(r);
         brls::sync([this, guard, h, result = std::move(result)]() mutable {
             if (!*guard) return;
@@ -123,7 +159,7 @@ void KodiAddonActivity::load() {
             }
             grid->setDataSource(new KodiBrowseSource(h, std::move(result.items)));
         });
-    }).detach();
+    });
 }
 
 #endif  // TSVITCH_KODI_ADDONS
