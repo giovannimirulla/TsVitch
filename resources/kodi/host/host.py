@@ -81,6 +81,7 @@ class Host(object):
         self._info["path"] = self.addon_dir
         self._info["profile"] = "special://profile/"
         self._settings = self._load_settings()
+        self._strings = None  # lazily parsed strings.po map {int id: text}
         self.items = []
         self.resolved = None
         self.content = None
@@ -159,7 +160,89 @@ class Host(object):
         self._save_settings()
 
     def localized_string(self, addon_id, string_id):
-        return ""
+        # Kodi addons label menu entries with getLocalizedString(id); the text
+        # lives in resources/language/<lang>/strings.po. Without this, every
+        # localized entry renders with an empty label.
+        if self._strings is None:
+            self._strings = self._load_strings()
+        try:
+            key = int(string_id)
+        except (TypeError, ValueError):
+            return ""
+        return self._strings.get(key, "")
+
+    def _load_strings(self):
+        lang_root = os.path.join(self.addon_dir, "resources", "language")
+        if not os.path.isdir(lang_root):
+            return {}
+        try:
+            names = os.listdir(lang_root)
+        except OSError:
+            return {}
+
+        def score(n):
+            low = n.lower()
+            if "it_it" in low or "italian" in low:
+                return 0
+            if "en_gb" in low or "en_us" in low or "english" in low:
+                return 1
+            return 2
+
+        for name in sorted(names, key=score):
+            po = os.path.join(lang_root, name, "strings.po")
+            if os.path.isfile(po):
+                try:
+                    return self._parse_po(po)
+                except Exception as exc:
+                    _diag("strings.po parse failed: " + repr(exc))
+                    return {}
+        return {}
+
+    @staticmethod
+    def _parse_po(path):
+        def unquote(s):
+            a = s.find('"')
+            b = s.rfind('"')
+            if a == -1 or b <= a:
+                return ""
+            return s[a + 1:b].replace('\\"', '"').replace("\\n", "\n").replace("\\\\", "\\")
+
+        out = {}
+        ctx = None
+        field = None
+        vals = {"msgid": "", "msgstr": ""}
+
+        def store():
+            if ctx is not None:
+                text = vals["msgstr"] or vals["msgid"]
+                if text:
+                    out[ctx] = text
+
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for raw in fh:
+                line = raw.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("msgctxt"):
+                    store()
+                    ctx, field = None, None
+                    vals = {"msgid": "", "msgstr": ""}
+                    tag = unquote(line)
+                    if tag.startswith("#"):
+                        try:
+                            ctx = int(tag[1:])
+                        except ValueError:
+                            ctx = None
+                elif line.startswith("msgid"):
+                    field = "msgid"
+                    vals["msgid"] = unquote(line)
+                elif line.startswith("msgstr"):
+                    field = "msgstr"
+                    vals["msgstr"] = unquote(line)
+                elif line.startswith('"') and field:
+                    vals[field] += unquote(line)
+            store()
+        return out
 
     def add_directory_item(self, handle, url, listitem, is_folder):
         self.items.append(self._listitem_to_dict(url, listitem, is_folder))
