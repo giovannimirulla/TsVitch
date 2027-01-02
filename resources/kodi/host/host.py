@@ -342,12 +342,6 @@ class Host(object):
             _diag("run: exec start")
             exec(code, {"__name__": "__main__", "__file__": script_path})
             _diag("run: exec done items=" + str(len(self.items)))
-            for _it in self.items[:50]:
-                _diag("  item folder=%s label=%r url=%s" % (
-                    _it.get("is_folder"), (_it.get("label") or "")[:34],
-                    (_it.get("url") or "")[:100]))
-            if self.resolved:
-                _diag("  resolved=%s" % (str(self.resolved)[:200],))
         except BaseException:
             import traceback
             _diag("run: exec RAISED\n" + traceback.format_exc())

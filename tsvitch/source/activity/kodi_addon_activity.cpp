@@ -128,7 +128,10 @@ KodiAddonActivity::~KodiAddonActivity() { *alive = false; }
 
 void KodiAddonActivity::onContentAvailable() {
     grid->registerCell("Poster", []() { return RecyclingGridItemLiveVideoCard::createPoster(); });
-    root->setDefaultFocusedIndex(0);
+    // Focus the grid (child 1), not the non-focusable title box (child 0): with
+    // the title as default focus, focus fell through to the scroll container and
+    // a cell never got keyboard focus, so pressing A never selected an item.
+    root->setDefaultFocusedIndex(1);
     titleLabel->setText(title);
     this->load();
 }
@@ -158,6 +161,9 @@ void KodiAddonActivity::load() {
                 return;
             }
             grid->setDataSource(new KodiBrowseSource(h, std::move(result.items)));
+            // The grid was empty when this screen was pushed, so focus had
+            // nowhere to land; now that cells exist, move focus onto one.
+            brls::Application::giveFocus(grid);
         });
     });
 }
