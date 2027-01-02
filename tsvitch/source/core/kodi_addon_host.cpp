@@ -10,6 +10,7 @@
 #include "core/kodi_addon_host.hpp"
 
 #include <chrono>
+#include <cstdio>
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,6 +29,26 @@ extern "C" int pause(void) {
 namespace tsvitch {
 
 namespace {
+
+// Record a diagnostic line to the SD, next to the engine (<config>/kodi), so a
+// failure that happens before any UI -- CPython init, importing host -- can be
+// read back (e.g. over FTP) on a build with no nxlink/stdout. No-op off Switch.
+void kodiDiag(const std::string& hostDir, const std::string& msg) {
+#ifdef __SWITCH__
+    std::string path = hostDir;
+    const auto slash = path.find_last_of('/');
+    if (slash != std::string::npos) path = path.substr(0, slash);  // drop trailing "/host"
+    path += "/last_error.log";
+    if (FILE* f = std::fopen(path.c_str(), "a")) {
+        std::fputs(msg.c_str(), f);
+        std::fputc('\n', f);
+        std::fclose(f);
+    }
+#else
+    (void)hostDir;
+    (void)msg;
+#endif
+}
 
 // Prepend a directory to sys.path (no-op on failure).
 void addSysPath(const std::string& path) {
@@ -153,8 +174,16 @@ void ensureInterpreter(const std::string& hostDir) {
     config.module_search_paths_set = 1;
     PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(stdlibZip.c_str(), nullptr));
     PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(hostDir.c_str(), nullptr));
-    Py_InitializeFromConfig(&config);
+    kodiDiag(hostDir, std::string("init: stdlib=") + stdlibZip);
+    PyStatus status = Py_InitializeFromConfig(&config);
     PyConfig_Clear(&config);
+    if (PyStatus_Exception(status)) {
+        std::string m = "Py_InitializeFromConfig failed";
+        if (status.err_msg != nullptr) m += std::string(": ") + status.err_msg;
+        kodiDiag(hostDir, m);
+    } else {
+        kodiDiag(hostDir, "init: ok");
+    }
 #else
     (void)hostDir;
     Py_Initialize();
@@ -207,6 +236,7 @@ std::string callHost(const std::string& hostDir, const char* func, const std::ve
     ensureInterpreter(hostDir);
     if (!Py_IsInitialized()) {
         err = "python init failed";
+        kodiDiag(hostDir, std::string("callHost(") + func + "): python init failed");
         return {};
     }
     PyGILState_STATE gil = PyGILState_Ensure();
@@ -236,6 +266,7 @@ std::string callHost(const std::string& hostDir, const char* func, const std::ve
         Py_DECREF(mod);
     }
     if (PyErr_Occurred() != nullptr) err = fetchError();
+    if (!err.empty()) kodiDiag(hostDir, std::string("callHost(") + func + "): " + err);
     PyGILState_Release(gil);
     return out;
 }
