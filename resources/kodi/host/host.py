@@ -213,12 +213,24 @@ class Host(object):
         return _REPO_CODENAMES.get(major, _REPO_DEFAULT_CODENAME)
 
     @staticmethod
-    def _http_get(url, timeout=30):
+    def _http_get(url, timeout=30, _redirects=4):
         try:
             from urllib.request import urlopen
             with urlopen(url, timeout=timeout) as resp:
                 body = resp.read()
-            status = getattr(resp, "status", None) or getattr(resp, "code", None) or 0
+                status = getattr(resp, "status", None) or getattr(resp, "code", None) or 0
+                location = ""
+                try:
+                    location = resp.headers.get("Location", "") or ""
+                except Exception:  # noqa: BLE001
+                    location = ""
+            # The C++ bridge does not always follow redirects, so do it here:
+            # some Kodi mirrors answer the package URL with a 3xx to a CDN.
+            if status in (301, 302, 303, 307, 308) and location and _redirects > 0:
+                from urllib.parse import urljoin
+                nxt = urljoin(url, location)
+                _diag("repo: GET %s -> %s redirect" % (url, status))
+                return Host._http_get(nxt, timeout=timeout, _redirects=_redirects - 1)
             if status and status >= 400:
                 _diag("repo: GET %s -> HTTP %s" % (url, status))
                 return None
