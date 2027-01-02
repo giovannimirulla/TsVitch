@@ -193,6 +193,14 @@ void ensureInterpreter(const std::string& hostDir) {
     (void)hostDir;
     Py_Initialize();
 #endif
+    if (Py_IsInitialized()) {
+        // Initialization leaves the GIL held by this (the UI) thread. Addon
+        // routes run on worker threads and acquire the GIL via
+        // PyGILState_Ensure, which would deadlock forever against a GIL the UI
+        // thread never released. Drop it here; every access (UI or worker) now
+        // goes through PyGILState_Ensure/Release.
+        PyEval_SaveThread();
+    }
 }
 
 // Pull the current Python error (if any) into a readable string and clear it.
@@ -320,6 +328,7 @@ KodiAddonHost::KodiAddonHost(std::string pythonHostDir, std::string addonDir, st
 
 KodiAddonHost::~KodiAddonHost() {
     if (ownsInterpreter_ && Py_IsInitialized()) {
+        PyGILState_Ensure();  // re-acquire the GIL released after init before teardown
         Py_FinalizeEx();
 #ifdef __SWITCH__
         socketExit();
