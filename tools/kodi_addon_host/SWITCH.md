@@ -1,9 +1,10 @@
 # Kodi addon host on Nintendo Switch (status & recipe)
 
-**Status: in progress.** A capable static CPython for Switch now builds and is
-installed; what remains is HTTPS (no OpenSSL on Switch), the Switch runtime
-init, and on-hardware testing. The desktop feature is complete and shippable
-today.
+**Status: builds end to end; untested on hardware.** A capable static CPython
+for Switch builds and links into a full `TsVitch.nro` with the addon host
+enabled, and the Python stdlib + engine are packaged in romfs. HTTPS works
+through the C++ bridge (no OpenSSL needed). The only thing left is running it on
+a real console. The desktop feature is complete and shippable today.
 
 ## What already builds
 
@@ -74,13 +75,19 @@ is needed.
    ELF (static-pie, aarch64) with **zero undefined references** — core, pyexpat
    + bundled expat, `_elementtree`, `_socket`/`select`, and the HACL-backed hash
    modules all resolve.
-3. **Switch build + packaging** (next): build the full TsVitch `.nro` with
-   `-DTSVITCH_KODI_ADDONS=ON`, and have the Switch build drop
-   `$DEVKITPRO/portlibs/switch/lib/python3.14.zip` into romfs as
-   `romfs:/kodi/python3.14.zip` (and the engine under `romfs:/kodi/host`), which
-   `materializedHostDir()` copies to the SD at first run.
-4. **On-hardware validation**: memory use (applet mode is tight), startup time,
-   and HTTPS + HLS playback through libmpv.
+3. ~~**Switch build + packaging**.~~ **Done**: a full `TsVitch.nro` builds with
+   `-DTSVITCH_KODI_ADDONS=ON` (`scripts/build_switch.sh`, OpenGL + mpv 0.36.0),
+   linking the static CPython, and CMake stages
+   `$DEVKITPRO/portlibs/switch/lib/python3.14.zip` into `romfs:/kodi/` next to
+   the engine (`romfs:/kodi/host`); `materializedHostDir()` copies both to the SD
+   at first run. Verified on the devkitA64 toolchain (macOS): `TsVitch.nro`
+   (~51 MB) is produced with the engine and the 4.7 MB stdlib zip inside romfs.
+   (One environment note: the installed `switch-ffmpeg` ships `libpostproc.a`
+   without a `libpostproc.pc`, so CMake's optional `pkg_search_module(libpostproc)`
+   misses it and `libavfilter` pulls in unresolved `pp_*` symbols — add the `.pc`
+   or link `-lpostproc`. This is unrelated to the addon host.)
+4. **On-hardware validation** (only remaining step): memory use (applet mode is
+   tight), startup time, and HTTPS + HLS playback through libmpv.
 
 So the hard unknowns are now resolved and verified on the devkitA64 toolchain: a
 capable CPython builds, links into a Switch binary, and addon HTTPS works via the

@@ -490,6 +490,17 @@ if (TSVITCH_KODI_ADDONS)
             target_link_libraries(${PROJECT_NAME} PRIVATE ${SWITCH_PYTHON_LIB})
             # Static libpython needs text relocations allowed when linked PIE.
             target_link_options(${PROJECT_NAME} PRIVATE -Wl,-z,notext)
+            # Ship the Python standard library (built alongside the static lib) in
+            # romfs, next to the engine, so the host can import from SD at runtime.
+            get_filename_component(_switch_python_libdir ${SWITCH_PYTHON_LIB} DIRECTORY)
+            set(_switch_python_zip "${_switch_python_libdir}/python3.14.zip")
+            if (EXISTS "${_switch_python_zip}")
+                file(COPY "${_switch_python_zip}" DESTINATION "${PROJECT_RESOURCES}/kodi")
+                message(STATUS "TsVitch: staged ${_switch_python_zip} into romfs (resources/kodi)")
+            else ()
+                message(WARNING "TSVITCH_KODI_ADDONS on Switch: ${_switch_python_zip} not found; "
+                                "the stdlib will be missing from romfs. See tools/kodi_addon_host/SWITCH.md.")
+            endif ()
             message(STATUS "TsVitch: Kodi addon host ENABLED on Switch (${SWITCH_PYTHON_LIB})")
         else ()
             message(WARNING "TSVITCH_KODI_ADDONS requested on Switch but no static CPython was found in "

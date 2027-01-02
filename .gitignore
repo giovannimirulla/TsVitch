@@ -36,3 +36,6 @@ android-project/gradle.properties
 /supabase
 .env
 otherScripts/
+
+# Switch: Python stdlib zip staged into romfs by CMake (build artifact)
+resources/kodi/python3.14.zip
