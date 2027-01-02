@@ -235,11 +235,13 @@ class Host(object):
         cache = os.path.join(self.profile_dir, "repo_%s_addons.xml" % codename)
         data = None
         try:
-            if os.path.isfile(cache) and (_time.time() - os.path.getmtime(cache)) < 43200:
+            if (os.path.isfile(cache) and os.path.getsize(cache) > 0
+                    and (_time.time() - os.path.getmtime(cache)) < 43200):
                 with open(cache, "rb") as fh:
-                    data = fh.read()
+                    data = fh.read() or None
         except OSError:
             data = None
+        from_cache = data is not None
         if data is None:
             for tmpl in _REPO_MIRRORS:
                 base = tmpl.format(codename=codename)
@@ -253,11 +255,6 @@ class Host(object):
                         except Exception:  # noqa: BLE001 - some mirrors serve plain
                             pass
                     data = raw
-                    try:
-                        with open(cache, "wb") as fh:
-                            fh.write(data)
-                    except OSError:
-                        pass
                     break
                 if data is not None:
                     break
@@ -268,6 +265,12 @@ class Host(object):
         except Exception as exc:  # noqa: BLE001
             _diag("repo: index parse failed: " + repr(exc))
             return None
+        if not from_cache:
+            try:
+                with open(cache, "wb") as fh:
+                    fh.write(data)
+            except OSError:
+                pass
         out = {}
         for addon in root.findall("addon"):
             aid = addon.get("id")
