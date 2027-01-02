@@ -10,6 +10,9 @@
 #include "view/custom_button.hpp"
 #include "view/support_view.hpp"
 #include "view/svg_image.hpp"
+#ifdef TSVITCH_KODI_ADDONS
+#include "fragment/home_kodi.hpp"
+#endif
 
 using namespace brls::literals;
 
@@ -54,6 +57,20 @@ void MainActivity::onContentAvailable() {
                 return true;
             },
             true);
+
+#ifdef TSVITCH_KODI_ADDONS
+    // The Kodi add-ons tab is added here, not in main.xml, so it only appears in
+    // builds compiled with the (experimental) TSVITCH_KODI_ADDONS feature.
+    {
+        auto* kodiTab = new AutoSidebarItem();
+        kodiTab->applyXMLAttribute("style", "accent");
+        kodiTab->applyXMLAttribute("label", "");
+        kodiTab->applyXMLAttribute("fontSize", "18");
+        kodiTab->applyXMLAttribute("icon", "@res/svg/ico-addon.svg");
+        kodiTab->applyXMLAttribute("iconActivate", "@res/svg/ico-addon-activate.svg");
+        tabFrame->addTab(kodiTab, [] { return HomeKodi::create(); });
+    }
+#endif
 
     // Without a connection only the downloaded videos can be watched
     auto* platform = brls::Application::getPlatform();

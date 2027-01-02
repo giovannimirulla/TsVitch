@@ -4,6 +4,9 @@
 #include "fragment/home_discover.hpp"
 #include "fragment/home_channels.hpp"
 #include "fragment/home_downloads.hpp"
+#ifdef TSVITCH_KODI_ADDONS
+#include "fragment/home_kodi.hpp"
+#endif
 
 #include "utils/config_helper.hpp"
 
@@ -89,6 +92,9 @@ void Register::initCustomView() {
     brls::Application::registerXMLView("HomeHistory", HomeHistory::create);
     brls::Application::registerXMLView("HomeFavorites", HomeFavorites::create);
     brls::Application::registerXMLView("HomeDownloads", HomeDownloads::create);
+#ifdef TSVITCH_KODI_ADDONS
+    brls::Application::registerXMLView("HomeKodi", HomeKodi::create);
+#endif
 }
 
 // The palette of Almind: orange leads, cream and ink carry the content

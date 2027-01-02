@@ -154,17 +154,8 @@ void SettingsActivity::onContentAvailable() {
         return true;
     });
 
-    // Experimental Kodi addon host: only wired when built with TSVITCH_KODI_ADDONS.
-    if (auto* kodiCell = this->getView("tools/kodi_addons")) {
-#ifdef TSVITCH_KODI_ADDONS
-        kodiCell->registerClickAction([](brls::View*) {
-            Intent::openKodiAddonsScreen();
-            return true;
-        });
-#else
-        kodiCell->setVisibility(brls::Visibility::GONE);
-#endif
-    }
+    // The Kodi add-ons are reached from the Home "Add-ons" tab (added in
+    // MainActivity when built with TSVITCH_KODI_ADDONS), no longer from here.
 
     btnTutorialFont->registerClickAction([](...) -> bool {
         auto dialog =
