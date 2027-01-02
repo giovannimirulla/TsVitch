@@ -42,18 +42,15 @@ with `pyexpat`/`_elementtree`/`socketmodule`/`selectmodule` compiled in.
 DEVKITPRO=/opt/devkitpro ./build_switch_python.sh
 ```
 
-## The remaining blocker: HTTPS (no OpenSSL)
+## HTTPS without OpenSSL (solved)
 
 CPython's `_ssl` needs **OpenSSL**, and devkitPro ships none for Switch (only
 `switch-mbedtls` and `switch-curl`, which `_ssl` cannot use). So `ssl` is not
-built and Python-level HTTPS (`urllib`/`requests`) cannot work on Switch.
+built and Python-level HTTPS (`urllib`/`requests`) cannot work directly.
 
-The plan that does not require porting OpenSSL: **route addon HTTP(S) through
-TsVitch's C++ layer**, which already does HTTPS on Switch via curl + mbedTLS.
-Expose a `host.http_request(url, method, headers, body)` from C++ to Python and
-install a custom `urllib.request` handler (in the engine / a `sitecustomize`)
-that uses it. This covers `urllib`-based addons; `requests`-based addons would
-need a small `requests` transport adapter on top of the same bridge.
+Instead, addon HTTP(S) is **routed through TsVitch's C++ layer** (curl +
+mbedTLS, which already does HTTPS on Switch): see step 1 below. No OpenSSL port
+is needed.
 
 ## Still to do
 
@@ -67,17 +64,29 @@ need a small `requests` transport adapter on top of the same bridge.
    embedded interpreter, and the handler raises `HTTPError` on 4xx/5xx with
    `ssl` unavailable. (urllib-based addons, e.g. RaiPlay; a `requests`-based
    addon would still need a small transport adapter on the same bridge.)
-2. **Runtime init** in `KodiAddonHost`, under `#ifdef __SWITCH__`:
-   - `socketInitializeDefault()` at startup (`socketExit()` on shutdown);
-   - point CPython at `python3.14.zip` on SD and the engine dir via `PyConfig`
-     (`module_search_paths`) before `Py_InitializeFromConfig`.
-3. **Switch build + packaging**: build TsVitch with `-DTSVITCH_KODI_ADDONS=ON`
-   linking the lib above, ship `python3.14.zip` and the engine on SD/romfs.
+2. ~~**Runtime init** in `KodiAddonHost`, under `#ifdef __SWITCH__`.~~ **Done**:
+   `ensureInterpreter()` calls `socketInitializeDefault()` (`socketExit()` on
+   teardown) and points CPython at `python3.14.zip` + the engine dir via
+   `PyConfig.module_search_paths` before `Py_InitializeFromConfig`;
+   `KodiAddonManager` materializes both onto the SD card. A `pause()` stub is
+   provided (newlib/libnx lacks it) and the Switch link needs `-Wl,-z,notext`
+   (both handled). **Verified**: `libpython3.14.a` links cleanly into a Switch
+   ELF (static-pie, aarch64) with **zero undefined references** — core, pyexpat
+   + bundled expat, `_elementtree`, `_socket`/`select`, and the HACL-backed hash
+   modules all resolve.
+3. **Switch build + packaging** (next): build the full TsVitch `.nro` with
+   `-DTSVITCH_KODI_ADDONS=ON`, and have the Switch build drop
+   `$DEVKITPRO/portlibs/switch/lib/python3.14.zip` into romfs as
+   `romfs:/kodi/python3.14.zip` (and the engine under `romfs:/kodi/host`), which
+   `materializedHostDir()` copies to the SD at first run.
 4. **On-hardware validation**: memory use (applet mode is tight), startup time,
    and HTTPS + HLS playback through libmpv.
 
-Until the bridge and on-hardware testing are done, ship the addon host
-**desktop-only**; Switchroot + Kodi remains the full-library option for Switch
-users today.
+So the hard unknowns are now resolved and verified on the devkitA64 toolchain: a
+capable CPython builds, links into a Switch binary, and addon HTTPS works via the
+C++ bridge without `ssl`. What remains is wiring it into the full `.nro` build,
+packaging the stdlib zip in romfs, and testing on a console. Until that is done
+and tested, ship the addon host **desktop-only**; Switchroot + Kodi remains the
+full-library option for Switch users today.
 
 [pynx]: https://github.com/nx-mod/python-nx

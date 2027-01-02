@@ -17,14 +17,23 @@ KodiAddonManager& KodiAddonManager::instance() {
 }
 
 std::string KodiAddonManager::materializedHostDir() const {
-    const std::string src = std::string(BRLS_RESOURCES) + "kodi/host";
-    fs::path dst          = fs::path(ProgramConfig::instance().getConfigDir()) / "kodi" / "host";
+    const fs::path resKodi = fs::path(std::string(BRLS_RESOURCES) + "kodi");
+    const fs::path dstKodi = fs::path(ProgramConfig::instance().getConfigDir()) / "kodi";
+    const fs::path dstHost = dstKodi / "host";
     std::error_code ec;
-    if (!fs::exists(dst / "host.py", ec)) {
-        fs::create_directories(dst, ec);
-        fs::copy(src, dst, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+    if (!fs::exists(dstHost / "host.py", ec)) {
+        fs::create_directories(dstHost, ec);
+        fs::copy(resKodi / "host", dstHost,
+                 fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
     }
-    return dst.string();
+    // The CPython stdlib ships as a zip (Switch build); materialize it next to
+    // host/ so ensureInterpreter() can put it on module_search_paths.
+    const fs::path zipSrc = resKodi / "python3.14.zip";
+    const fs::path zipDst = dstKodi / "python3.14.zip";
+    if (fs::exists(zipSrc, ec) && !fs::exists(zipDst, ec)) {
+        fs::copy_file(zipSrc, zipDst, ec);
+    }
+    return dstHost.string();
 }
 
 std::string KodiAddonManager::pythonHostDir() const {

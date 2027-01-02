@@ -17,6 +17,14 @@
 #include <cpr/cpr.h>
 #include <nlohmann/json.hpp>
 
+#ifdef __SWITCH__
+#include <switch.h>  // socketInitializeDefault / socketExit
+// newlib/libnx has no pause(); CPython's PyThread_hang_thread references it.
+extern "C" int pause(void) {
+    for (;;) svcSleepThread(1000000000ULL);
+}
+#endif
+
 namespace tsvitch {
 
 namespace {
@@ -125,11 +133,32 @@ PyModuleDef tsvitchHttpModule = {
 PyObject* PyInit__tsvitch_http() { return PyModule_Create(&tsvitchHttpModule); }
 
 // Bring the interpreter up, registering the built-in HTTP module first so it is
-// importable (AppendInittab must run before Py_Initialize).
-void ensureInterpreter() {
+// importable (AppendInittab must run before Py_Initialize). On Switch there is
+// no installed Python prefix and no dynamic loading, so we also start the libnx
+// socket service and point CPython at the stdlib zip + engine dir explicitly
+// (both materialized on the SD card next to each other).
+void ensureInterpreter(const std::string& hostDir) {
     if (Py_IsInitialized()) return;
     PyImport_AppendInittab("_tsvitch_http", &PyInit__tsvitch_http);
+#ifdef __SWITCH__
+    socketInitializeDefault();
+
+    std::string parent = hostDir;
+    const auto slash = parent.find_last_of('/');
+    if (slash != std::string::npos) parent = parent.substr(0, slash);
+    const std::string stdlibZip = parent + "/python3.14.zip";
+
+    PyConfig config;
+    PyConfig_InitPythonConfig(&config);
+    config.module_search_paths_set = 1;
+    PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(stdlibZip.c_str(), nullptr));
+    PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(hostDir.c_str(), nullptr));
+    Py_InitializeFromConfig(&config);
+    PyConfig_Clear(&config);
+#else
+    (void)hostDir;
     Py_Initialize();
+#endif
 }
 
 // Pull the current Python error (if any) into a readable string and clear it.
@@ -175,7 +204,7 @@ std::string fetchError() {
 // traceback on failure. Caller holds no GIL.
 std::string callHost(const std::string& hostDir, const char* func, const std::vector<std::string>& args,
                      std::string& err) {
-    ensureInterpreter();
+    ensureInterpreter(hostDir);
     if (!Py_IsInitialized()) {
         err = "python init failed";
         return {};
@@ -241,7 +270,7 @@ KodiAddonHost::KodiAddonHost(std::string pythonHostDir, std::string addonDir, st
       addonDir_(std::move(addonDir)),
       profileDir_(std::move(profileDir)) {
     if (!Py_IsInitialized()) {
-        ensureInterpreter();
+        ensureInterpreter(pythonHostDir_);
         ownsInterpreter_ = Py_IsInitialized();
     }
     if (!Py_IsInitialized()) return;
@@ -256,6 +285,9 @@ KodiAddonHost::KodiAddonHost(std::string pythonHostDir, std::string addonDir, st
 KodiAddonHost::~KodiAddonHost() {
     if (ownsInterpreter_ && Py_IsInitialized()) {
         Py_FinalizeEx();
+#ifdef __SWITCH__
+        socketExit();
+#endif
     }
 }
 

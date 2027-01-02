@@ -90,7 +90,7 @@ start = s.index('init_timezone(PyObject *m)\n{'); end = s.index('\n}\n', start) 
 p.write_text(s[:start] + 'init_timezone(PyObject *m)\n{\n    return 0;\n}\n' + s[end:])
 for module, source in (
     ('_posixsubprocess', '_posixsubprocess'),
-    ('_bz2', 'bz2module'),
+    ('_bz2', '_bz2module'),
     ('_lzma', '_lzmamodule'),
     ('_zstd', '_zstd/_zstdmodule'),
     ('_decimal', '_decimal/_decimal'),
@@ -103,6 +103,12 @@ for module, source in (
 PY
 
 make -j"$JOBS" "libpython$PYMAJOR.a"
+
+# The libpython target omits some in-tree object deps; archive them with the
+# CROSS ar (the host ar corrupts the ELF archive). Needed so the hash modules
+# (HACL crypto) and pyexpat/_elementtree (bundled expat) link.
+aarch64-none-elf-ar rs "libpython$PYMAJOR.a" Modules/_hacl/*.o
+aarch64-none-elf-ar rs "libpython$PYMAJOR.a" Modules/expat/*.o
 
 install -m644 "libpython$PYMAJOR.a" "$PREFIX/lib/"
 mkdir -p "$PREFIX/include/python$PYMAJOR"

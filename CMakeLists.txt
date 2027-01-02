@@ -488,6 +488,8 @@ if (TSVITCH_KODI_ADDONS)
             target_compile_definitions(${PROJECT_NAME} PRIVATE TSVITCH_KODI_ADDONS)
             target_include_directories(${PROJECT_NAME} PRIVATE ${SWITCH_PYTHON_INC})
             target_link_libraries(${PROJECT_NAME} PRIVATE ${SWITCH_PYTHON_LIB})
+            # Static libpython needs text relocations allowed when linked PIE.
+            target_link_options(${PROJECT_NAME} PRIVATE -Wl,-z,notext)
             message(STATUS "TsVitch: Kodi addon host ENABLED on Switch (${SWITCH_PYTHON_LIB})")
         else ()
             message(WARNING "TSVITCH_KODI_ADDONS requested on Switch but no static CPython was found in "
