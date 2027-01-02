@@ -16,7 +16,26 @@ KodiAddonManager& KodiAddonManager::instance() {
     return inst;
 }
 
-std::string KodiAddonManager::pythonHostDir() const { return std::string(BRLS_RESOURCES) + "kodi/host"; }
+std::string KodiAddonManager::materializedHostDir() const {
+    const std::string src = std::string(BRLS_RESOURCES) + "kodi/host";
+    fs::path dst          = fs::path(ProgramConfig::instance().getConfigDir()) / "kodi" / "host";
+    std::error_code ec;
+    if (!fs::exists(dst / "host.py", ec)) {
+        fs::create_directories(dst, ec);
+        fs::copy(src, dst, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+    }
+    return dst.string();
+}
+
+std::string KodiAddonManager::pythonHostDir() const {
+#ifdef __SWITCH__
+    // romfs is read-only and CPython cannot reliably import from a "romfs:/"
+    // path, so run the engine from a writable SD copy.
+    return materializedHostDir();
+#else
+    return std::string(BRLS_RESOURCES) + "kodi/host";
+#endif
+}
 
 std::string KodiAddonManager::addonsRoot() const {
     return (fs::path(ProgramConfig::instance().getConfigDir()) / "kodi" / "addons").string();

@@ -41,6 +41,9 @@ public:
 private:
     KodiAddonManager() = default;
     void ensureDirs() const;
+    // Switch only: copy the shipped engine from (read-only) romfs to a writable
+    // SD path once, because CPython cannot reliably import from a "romfs:/" path.
+    std::string materializedHostDir() const;
 };
 
 }  // namespace tsvitch

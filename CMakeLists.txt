@@ -471,11 +471,34 @@ target_link_options(${PROJECT_NAME} PRIVATE ${APP_PLATFORM_LINK_OPTION})
 # OFF by default and desktop-only; needs Python3 development headers. When off,
 # tsvitch/source/core/kodi_addon_host.cpp compiles to nothing (guarded by the
 # TSVITCH_KODI_ADDONS macro), so other platforms and CI are unaffected.
-option(TSVITCH_KODI_ADDONS "Experimental: host Kodi Python addons (desktop, needs Python3 dev)" OFF)
+option(TSVITCH_KODI_ADDONS "Experimental: host Kodi Python addons (needs an embeddable Python3)" OFF)
 if (TSVITCH_KODI_ADDONS)
-    find_package(Python3 REQUIRED COMPONENTS Development)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE TSVITCH_KODI_ADDONS)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${Python3_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${Python3_LIBRARIES})
-    message(STATUS "TsVitch: Kodi addon host ENABLED (Python3 ${Python3_VERSION})")
+    if (PLATFORM_SWITCH)
+        # Switch needs a STATIC CPython for libnx (no dynamic loading) installed
+        # in $DEVKITPRO/portlibs/switch. See tools/kodi_addon_host/SWITCH.md for
+        # how to build it (based on nx-mod/python-nx) and ship its stdlib zip.
+        # Not linked unless that library is present, so a normal Switch build
+        # (and CI) is unaffected.
+        find_library(SWITCH_PYTHON_LIB NAMES python3.14 python3.13 python3
+                     PATHS $ENV{DEVKITPRO}/portlibs/switch/lib)
+        find_path(SWITCH_PYTHON_INC NAMES Python.h
+                  PATHS $ENV{DEVKITPRO}/portlibs/switch/include/python3.14
+                        $ENV{DEVKITPRO}/portlibs/switch/include/python3.13)
+        if (SWITCH_PYTHON_LIB AND SWITCH_PYTHON_INC)
+            target_compile_definitions(${PROJECT_NAME} PRIVATE TSVITCH_KODI_ADDONS)
+            target_include_directories(${PROJECT_NAME} PRIVATE ${SWITCH_PYTHON_INC})
+            target_link_libraries(${PROJECT_NAME} PRIVATE ${SWITCH_PYTHON_LIB})
+            message(STATUS "TsVitch: Kodi addon host ENABLED on Switch (${SWITCH_PYTHON_LIB})")
+        else ()
+            message(WARNING "TSVITCH_KODI_ADDONS requested on Switch but no static CPython was found in "
+                            "$DEVKITPRO/portlibs/switch; the feature stays OFF. See "
+                            "tools/kodi_addon_host/SWITCH.md.")
+        endif ()
+    else ()
+        find_package(Python3 REQUIRED COMPONENTS Development)
+        target_compile_definitions(${PROJECT_NAME} PRIVATE TSVITCH_KODI_ADDONS)
+        target_include_directories(${PROJECT_NAME} PRIVATE ${Python3_INCLUDE_DIRS})
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${Python3_LIBRARIES})
+        message(STATUS "TsVitch: Kodi addon host ENABLED (Python3 ${Python3_VERSION})")
+    endif ()
 endif ()
