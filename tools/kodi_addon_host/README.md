@@ -1,12 +1,14 @@
-# TsVitch Kodi addon host — prototype
+# TsVitch Kodi addon host
 
 A clean-room engine that lets TsVitch **install and run Kodi *Python* plugin
 addons** (e.g. RaiPlay / `plugin.video.raitv`) without Kodi and **without
 copying any Kodi source code**. We reimplement the public `xbmc*` Python API
 ourselves; the addon itself is the user's own install.
 
-> This folder is **milestone 1**: a working proof of the model, runnable today
-> with a normal `python3`. It is *not yet* wired into the TsVitch app.
+The engine that ships with the app lives in **`resources/kodi/host/`**
+(`host.py` + the clean-room `kodi_shims/`). **This `tools/` folder is just the
+developer harness**: a standalone embedding test (`embed_test.cpp`) and a tiny
+demo addon (`sample_addon/`).
 
 ## Why this shape
 
@@ -17,19 +19,24 @@ directory of `ListItem`s via `xbmcplugin.addDirectoryItem(...)`, and on play
 calls `xbmcplugin.setResolvedUrl(...)` with a URL.
 
 So to run an addon we only need to:
-1. provide those modules (here: clean-room reimplementations in `kodi_shims/`);
+1. provide those modules (clean-room reimplementations in
+   `resources/kodi/host/kodi_shims/`);
 2. run the script with the right `sys.argv`;
 3. capture the directory items / resolved URL it produces.
 
 `host.py` does exactly this and emits the result as JSON — the **contract** the
-TsVitch C++ side will consume.
+TsVitch C++ side consumes. It also exposes `install_addon_json` (unzip + verify
+a Kodi addon .zip, via Python's `zipfile`) and `list_addons_json`.
 
-## Try it
+## Try the engine directly
 
 ```bash
-cd tools/kodi_addon_host
-python3 host.py --addon sample_addon/plugin.video.demo --route "plugin://plugin.video.demo/"
-python3 host.py --addon sample_addon/plugin.video.demo --route "plugin://plugin.video.demo/?mode=play&id=bbb"
+python3 resources/kodi/host/host.py \
+    --addon tools/kodi_addon_host/sample_addon/plugin.video.demo \
+    --route "plugin://plugin.video.demo/"
+python3 resources/kodi/host/host.py \
+    --addon tools/kodi_addon_host/sample_addon/plugin.video.demo \
+    --route "plugin://plugin.video.demo/?mode=play&id=bbb"
 ```
 
 The first prints the directory listing; the second prints the resolved HLS URL
@@ -53,10 +60,15 @@ The first prints the directory listing; the second prints the resolved HLS URL
   sent to the normal player via `Intent::openLive`. Verified: the whole app
   compiles and links (with `libpython`) when the flag is on. Not yet tested on a
   real display — that needs a desktop/Switch run.
-- **M3:** install flow — unzip an addon zip into a data dir, read `addon.xml`,
-  resolve simple dependencies; run the real `plugin.video.raitv`.
-- **M4:** Switch (Horizon) — embed CPython under libnx. This is the hard part
-  and may not be feasible with acceptable memory use.
+- **M3 (done):** install flow and UI. `KodiAddonManager` installs an addon from
+  a `.zip` (unzip + validation in Python, with path-traversal checks) under
+  `<configDir>/kodi/addons/<id>` and lists what is installed; the **Kodi Add-ons**
+  screen (Settings → Tools) lists installed addons (open / remove) and the
+  `.zip` files dropped in `<configDir>/kodi/incoming` (install). Route loading
+  runs on a worker thread so the UI never blocks.
+- **M4 (open):** Switch (Horizon) — embed CPython under libnx, and serve the
+  engine from romfs as real files. This is the hard part and may not be feasible
+  with acceptable memory use; the feature therefore ships **desktop-only** for now.
 
 ## Validation against the real RaiPlay addon
 
@@ -80,21 +92,29 @@ covered:
 
 ## Building it into TsVitch (desktop)
 
-The C++ side lives in `tsvitch/{include,source}/core/kodi_addon_host.*`
-(`tsvitch::KodiAddonHost`). It is compiled only behind a CMake option that is
-**OFF by default**, so default builds and all other platforms (Switch included)
-and CI are untouched — the `.cpp` is wrapped in `#ifdef TSVITCH_KODI_ADDONS` and
-compiles to nothing when off.
+The C++ side lives in `tsvitch/{include,source}/` —
+`core/kodi_addon_host.*` (`KodiAddonHost` + install/list helpers),
+`core/kodi_addon_manager.*` (`KodiAddonManager`), and the
+`activity/kodi_addon*` screens. It is compiled only behind a CMake option that
+is **OFF by default**, so default builds and all other platforms (Switch
+included) and CI are untouched — every such file is wrapped in
+`#ifdef TSVITCH_KODI_ADDONS` and compiles to nothing when off.
 
 ```bash
 cmake -B build -DPLATFORM_DESKTOP=ON -DTSVITCH_KODI_ADDONS=ON   # needs Python3 dev
 ```
 
-`KodiAddonHost(pythonHostDir, addonDir, profileDir)` embeds CPython, calls
-`host.py`'s `run_addon_json`, and parses the result into `KodiRunResult`
-(`items[]` for a listing, `resolved*` for playback).
+## Using it
 
-Verify the embedding without the full app (`python3-config` provides the flags):
+1. Build with the flag on (above).
+2. Put a Kodi addon `.zip` (e.g. `plugin.video.raitv`) in
+   `<configDir>/kodi/incoming/` (the path is shown on the Kodi Add-ons screen).
+3. In the app: **Settings → Tools → Kodi Add-ons**, pick the `.zip` to install,
+   then open the installed addon to browse and play.
+
+## Verifying the embedding (no full app)
+
+`python3-config` provides the flags:
 
 ```bash
 g++ -std=c++17 -DTSVITCH_KODI_ADDONS \
@@ -102,7 +122,7 @@ g++ -std=c++17 -DTSVITCH_KODI_ADDONS \
     $(python3-config --includes) \
     tools/kodi_addon_host/embed_test.cpp tsvitch/source/core/kodi_addon_host.cpp \
     $(python3-config --ldflags --embed) -o /tmp/embed_test
-/tmp/embed_test tools/kodi_addon_host <addonDir> /tmp/prof "plugin://<id>/"
+/tmp/embed_test resources/kodi/host <addonDir> /tmp/prof "plugin://<id>/"
 ```
 
 This was run here: the demo addon lists items and resolves its HLS URL through

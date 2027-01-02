@@ -38,6 +38,8 @@ private:
     std::shared_ptr<tsvitch::KodiAddonHost> host;
     std::string route;
     std::string title;
+    // Guards async callbacks: set false on destruction so a late result is dropped.
+    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
 
     BRLS_BIND(brls::Box, root, "kodi/addon/root");
     BRLS_BIND(brls::Label, titleLabel, "kodi/addon/title");

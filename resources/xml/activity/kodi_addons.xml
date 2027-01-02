@@ -1,0 +1,44 @@
+<brls:AppletFrame
+        iconInterpolation="linear"
+        backgroundColor="@theme/brls/background"
+        headerHidden="true"
+        footerHidden="false">
+
+    <brls:Box
+            id="kodi/addons/root"
+            width="100%"
+            height="100%"
+            axis="column">
+
+        <brls:Box
+                width="100%"
+                height="auto"
+                axis="column"
+                paddingTop="26"
+                paddingLeft="44"
+                paddingRight="44"
+                paddingBottom="8">
+            <brls:Label
+                    id="kodi/addons/title"
+                    fontSize="30"
+                    singleLine="true" />
+            <brls:Label
+                    id="kodi/addons/hint"
+                    fontSize="15"
+                    marginTop="6"
+                    textColor="@theme/font/grey" />
+        </brls:Box>
+
+        <brls:ScrollingFrame
+                width="100%"
+                grow="1">
+            <brls:Box
+                    id="kodi/addons/list"
+                    width="100%"
+                    height="auto"
+                    axis="column"
+                    paddingLeft="30"
+                    paddingRight="30" />
+        </brls:ScrollingFrame>
+    </brls:Box>
+</brls:AppletFrame>

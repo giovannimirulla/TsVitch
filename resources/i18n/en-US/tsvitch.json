@@ -815,6 +815,19 @@
         "empty": "Nothing watched yet"
     },
     "kodi": {
+        "menu": "Kodi Add-ons",
+        "title": "Kodi Add-ons",
+        "installed": "Installed",
+        "none": "No add-ons installed.",
+        "incoming": "Install from file",
+        "incoming_none": "Drop a .zip in the incoming folder to install it.",
+        "incoming_hint": "Incoming folder: {}",
+        "launch": "Open",
+        "remove": "Remove",
+        "removed": "Removed {}",
+        "install_ok": "Installed {}",
+        "install_failed": "Could not install the add-on.",
+        "loading": "Loading…",
         "unavailable": "The addon host is not available.",
         "error": "The addon could not load this section.",
         "empty": "Nothing here."

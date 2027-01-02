@@ -122,6 +122,10 @@
                                                         title="@i18n/tsvitch/setting/tools/others/config" />
 
                                                 <brls:RadioCell
+                                                        id="tools/kodi_addons"
+                                                        title="@i18n/tsvitch/kodi/menu" />
+
+                                                <brls:RadioCell
                                                         id="tools/release_checker" />
 
                                                 <brls:RadioCell

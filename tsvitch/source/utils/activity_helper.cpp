@@ -17,6 +17,7 @@
 #ifdef TSVITCH_KODI_ADDONS
 #include <memory>
 #include "activity/kodi_addon_activity.hpp"
+#include "activity/kodi_addons_activity.hpp"
 #include "core/kodi_addon_host.hpp"
 #endif
 
@@ -115,6 +116,15 @@ void Intent::openKodiAddonRoot(const std::string& addonDir, const std::string& p
     (void)pythonHostDir;
     (void)profileDir;
     (void)title;
+#endif
+}
+
+void Intent::openKodiAddonsScreen() {
+#ifdef TSVITCH_KODI_ADDONS
+    watchClosing();
+    auto activity = new KodiAddonsActivity();
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
 #endif
 }
 

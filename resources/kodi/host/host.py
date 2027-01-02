@@ -220,6 +220,92 @@ def run_addon_json(addon_dir, route, handle=1, profile=None):
     return json.dumps(run_addon(addon_dir, route, handle, profile), ensure_ascii=False)
 
 
+# --- install / inventory (used by the C++ KodiAddonManager) ----------------
+
+def _provides(root):
+    for ext in root.findall("extension"):
+        if ext.get("point") == "xbmc.python.pluginsource":
+            node = ext.find("provides")
+            return (node.text or "").strip() if node is not None else ""
+    return ""
+
+
+def read_addon_meta(addon_dir):
+    root = ET.parse(os.path.join(addon_dir, "addon.xml")).getroot()
+    addon_id = root.get("id", os.path.basename(addon_dir.rstrip("/")))
+    return {
+        "id": addon_id,
+        "name": root.get("name", addon_id),
+        "version": root.get("version", ""),
+        "path": os.path.abspath(addon_dir),
+        "provides": _provides(root),
+    }
+
+
+def list_addons(dest_root):
+    out = []
+    if os.path.isdir(dest_root):
+        for name in sorted(os.listdir(dest_root)):
+            d = os.path.join(dest_root, name)
+            if os.path.isfile(os.path.join(d, "addon.xml")):
+                try:
+                    out.append(read_addon_meta(d))
+                except Exception:  # noqa: BLE001 - skip a broken addon, keep the rest
+                    pass
+    return out
+
+
+def list_addons_json(dest_root):
+    return json.dumps(list_addons(dest_root), ensure_ascii=False)
+
+
+def install_addon(zip_path, dest_root):
+    """Install a Kodi addon .zip into dest_root/<addon id>. Returns its meta.
+
+    Rejects unsafe archive entries (absolute paths or ``..`` traversal).
+    """
+    import shutil
+    import tempfile
+    import zipfile
+
+    os.makedirs(dest_root, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        for name in zf.namelist():
+            norm = os.path.normpath(name)
+            if os.path.isabs(norm) or norm == ".." or norm.startswith(".." + os.sep):
+                raise ValueError("unsafe path in zip: %s" % name)
+        tmp = tempfile.mkdtemp(dir=dest_root)
+        try:
+            zf.extractall(tmp)
+            addon_src = None
+            if os.path.isfile(os.path.join(tmp, "addon.xml")):
+                addon_src = tmp
+            else:
+                for entry in sorted(os.listdir(tmp)):
+                    cand = os.path.join(tmp, entry)
+                    if os.path.isdir(cand) and os.path.isfile(os.path.join(cand, "addon.xml")):
+                        addon_src = cand
+                        break
+            if addon_src is None:
+                raise ValueError("no addon.xml found in zip")
+            meta = read_addon_meta(addon_src)
+            final = os.path.join(dest_root, meta["id"])
+            if os.path.isdir(final):
+                shutil.rmtree(final)
+            shutil.move(addon_src, final)
+            meta["path"] = os.path.abspath(final)
+            return meta
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def install_addon_json(zip_path, dest_root):
+    try:
+        return json.dumps(install_addon(zip_path, dest_root), ensure_ascii=False)
+    except Exception as exc:  # noqa: BLE001 - report the failure to C++ as JSON
+        return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="TsVitch Kodi addon host (prototype)")
     parser.add_argument("--addon", required=True, help="path to the addon directory")

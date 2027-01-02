@@ -63,6 +63,58 @@ std::string fetchError() {
     return out;
 }
 
+// Ensure the interpreter is up with hostDir on sys.path, import `host`, and
+// call host.<func>(*args) where each arg is a string. Returns the result as a
+// std::string (the host function returns a str), and fills err with a Python
+// traceback on failure. Caller holds no GIL.
+std::string callHost(const std::string& hostDir, const char* func, const std::vector<std::string>& args,
+                     std::string& err) {
+    if (!Py_IsInitialized()) Py_Initialize();
+    if (!Py_IsInitialized()) {
+        err = "python init failed";
+        return {};
+    }
+    PyGILState_STATE gil = PyGILState_Ensure();
+    std::string out;
+
+    addSysPath(hostDir);
+
+    PyObject* mod = PyImport_ImportModule("host");
+    if (mod != nullptr) {
+        PyObject* fn = PyObject_GetAttrString(mod, func);
+        if (fn != nullptr) {
+            PyObject* tuple = PyTuple_New(static_cast<Py_ssize_t>(args.size()));
+            for (size_t i = 0; i < args.size(); ++i) {
+                PyTuple_SetItem(tuple, static_cast<Py_ssize_t>(i), PyUnicode_FromString(args[i].c_str()));
+            }
+            PyObject* ret = PyObject_CallObject(fn, tuple);
+            if (ret != nullptr) {
+                if (PyUnicode_Check(ret)) {
+                    const char* s = PyUnicode_AsUTF8(ret);
+                    if (s != nullptr) out = s;
+                }
+                Py_DECREF(ret);
+            }
+            Py_DECREF(tuple);
+            Py_DECREF(fn);
+        }
+        Py_DECREF(mod);
+    }
+    if (PyErr_Occurred() != nullptr) err = fetchError();
+    PyGILState_Release(gil);
+    return out;
+}
+
+KodiAddonMeta parseMeta(const nlohmann::json& j) {
+    KodiAddonMeta m;
+    if (j.contains("id") && j["id"].is_string()) m.id = j["id"];
+    if (j.contains("name") && j["name"].is_string()) m.name = j["name"];
+    if (j.contains("version") && j["version"].is_string()) m.version = j["version"];
+    if (j.contains("path") && j["path"].is_string()) m.path = j["path"];
+    if (j.contains("provides") && j["provides"].is_string()) m.provides = j["provides"];
+    return m;
+}
+
 std::map<std::string, std::string> toStringMap(const nlohmann::json& obj) {
     std::map<std::string, std::string> m;
     if (!obj.is_object()) return m;
@@ -175,6 +227,47 @@ KodiRunResult KodiAddonHost::runRoute(const std::string& route, int handle) {
         if (r.contains("properties")) out.resolvedProperties = toStringMap(r["properties"]);
     }
 
+    return out;
+}
+
+KodiInstallResult kodiInstallAddon(const std::string& pythonHostDir, const std::string& zipPath,
+                                   const std::string& destRoot) {
+    KodiInstallResult result;
+    std::string err;
+    const std::string js = callHost(pythonHostDir, "install_addon_json", {zipPath, destRoot}, err);
+    if (js.empty()) {
+        result.error = err.empty() ? "addon host returned nothing" : err;
+        return result;
+    }
+    try {
+        nlohmann::json doc = nlohmann::json::parse(js);
+        if (doc.contains("error") && !doc["error"].is_null()) {
+            result.error =
+                doc["error"].is_string() ? doc["error"].get<std::string>() : doc["error"].dump();
+            return result;
+        }
+        result.meta = parseMeta(doc);
+        result.ok   = !result.meta.id.empty();
+        if (!result.ok) result.error = "addon has no id";
+    } catch (const std::exception& e) {
+        result.error = std::string("invalid JSON from host: ") + e.what();
+    }
+    return result;
+}
+
+std::vector<KodiAddonMeta> kodiListAddons(const std::string& pythonHostDir, const std::string& destRoot) {
+    std::vector<KodiAddonMeta> out;
+    std::string err;
+    const std::string js = callHost(pythonHostDir, "list_addons_json", {destRoot}, err);
+    if (js.empty()) return out;
+    try {
+        nlohmann::json doc = nlohmann::json::parse(js);
+        if (doc.is_array()) {
+            for (const auto& j : doc) out.push_back(parseMeta(j));
+        }
+    } catch (const std::exception&) {
+        // Leave the list empty on a parse error.
+    }
     return out;
 }
 

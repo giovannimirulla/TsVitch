@@ -41,6 +41,29 @@ struct KodiRunResult {
     std::string resolvedMimeType;
 };
 
+// Metadata of an installed addon, read from its addon.xml.
+struct KodiAddonMeta {
+    std::string id;
+    std::string name;
+    std::string version;
+    std::string path;      // absolute install path
+    std::string provides;  // e.g. "video", "audio", "video audio"
+};
+
+struct KodiInstallResult {
+    bool ok = false;
+    std::string error;
+    KodiAddonMeta meta;
+};
+
+// Install a Kodi addon .zip into destRoot/<addon id> (unzip + validation happen
+// in the embedded Python via zipfile). Returns the installed addon's meta.
+KodiInstallResult kodiInstallAddon(const std::string& pythonHostDir, const std::string& zipPath,
+                                   const std::string& destRoot);
+
+// List the addons installed under destRoot (each a folder with an addon.xml).
+std::vector<KodiAddonMeta> kodiListAddons(const std::string& pythonHostDir, const std::string& destRoot);
+
 class KodiAddonHost {
 public:
     // pythonHostDir: folder containing host.py and kodi_shims/

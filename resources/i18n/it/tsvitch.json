@@ -827,6 +827,19 @@
         "empty": "Non hai ancora guardato nulla"
     },
     "kodi": {
+        "menu": "Add-on Kodi",
+        "title": "Add-on Kodi",
+        "installed": "Installati",
+        "none": "Nessun add-on installato.",
+        "incoming": "Installa da file",
+        "incoming_none": "Metti uno .zip nella cartella incoming per installarlo.",
+        "incoming_hint": "Cartella incoming: {}",
+        "launch": "Apri",
+        "remove": "Rimuovi",
+        "removed": "Rimosso {}",
+        "install_ok": "Installato {}",
+        "install_failed": "Impossibile installare l'add-on.",
+        "loading": "Caricamento…",
         "unavailable": "Il motore degli addon non è disponibile.",
         "error": "L'addon non è riuscito a caricare questa sezione.",
         "empty": "Niente qui."

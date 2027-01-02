@@ -45,6 +45,10 @@ public:
     static void openKodiAddonRoot(const std::string& addonDir, const std::string& pythonHostDir,
                                   const std::string& profileDir, const std::string& title);
 
+    // The "Kodi Add-ons" screen: installed addons + install from a .zip
+    // (experimental; only built when TSVITCH_KODI_ADDONS is enabled).
+    static void openKodiAddonsScreen();
+
     static void _registerFullscreen(brls::Activity* activity);
 };
 

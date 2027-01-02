@@ -154,6 +154,18 @@ void SettingsActivity::onContentAvailable() {
         return true;
     });
 
+    // Experimental Kodi addon host: only wired when built with TSVITCH_KODI_ADDONS.
+    if (auto* kodiCell = this->getView("tools/kodi_addons")) {
+#ifdef TSVITCH_KODI_ADDONS
+        kodiCell->registerClickAction([](brls::View*) {
+            Intent::openKodiAddonsScreen();
+            return true;
+        });
+#else
+        kodiCell->setVisibility(brls::Visibility::GONE);
+#endif
+    }
+
     btnTutorialFont->registerClickAction([](...) -> bool {
         auto dialog =
             new brls::Dialog((brls::Box*)brls::View::createFromXMLResource("fragment/settings_tutorial_font.xml"));

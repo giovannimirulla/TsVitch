@@ -2,8 +2,13 @@
 
 #include "activity/kodi_addon_activity.hpp"
 
+#include <thread>
+#include <utility>
+
 #include <borealis/core/application.hpp>
 #include <borealis/core/i18n.hpp>
+#include <borealis/core/logger.hpp>
+#include <borealis/core/thread.hpp>
 #include <borealis/views/label.hpp>
 
 #include "api/tsvitch/result/home_live_result.h"
@@ -53,13 +58,21 @@ public:
                                             brls::TransitionAnimation::NONE);
             return;
         }
-        // Playable: ask the addon to resolve this route to a real stream URL.
-        tsvitch::KodiRunResult resolved = host->runRoute(it.url);
-        std::string url = resolved.hasResolved ? resolved.resolvedUrl : it.url;
-        if (url.empty()) return;
-        tsvitch::LiveM3u8 live = toLive(it);
-        live.url               = url;
-        Intent::openLive({live}, 0, nullptr);
+        // Playable: resolve on a worker thread (network), then play on the UI
+        // thread. We only push a new player activity, so no need to guard the
+        // current screen's lifetime here.
+        auto resolver                = host;
+        tsvitch::KodiListItem toPlay = it;
+        std::thread([resolver, toPlay]() {
+            tsvitch::KodiRunResult resolved = resolver->runRoute(toPlay.url);
+            std::string url = resolved.hasResolved ? resolved.resolvedUrl : toPlay.url;
+            brls::sync([toPlay, url]() {
+                if (url.empty()) return;
+                tsvitch::LiveM3u8 live = toLive(toPlay);
+                live.url               = url;
+                Intent::openLive({live}, 0, nullptr);
+            });
+        }).detach();
     }
 
     void clearData() override { items.clear(); }
@@ -75,7 +88,7 @@ KodiAddonActivity::KodiAddonActivity(std::shared_ptr<tsvitch::KodiAddonHost> hos
                                      std::string title)
     : host(std::move(host)), route(std::move(route)), title(std::move(title)) {}
 
-KodiAddonActivity::~KodiAddonActivity() = default;
+KodiAddonActivity::~KodiAddonActivity() { *alive = false; }
 
 void KodiAddonActivity::onContentAvailable() {
     grid->registerCell("Poster", []() { return RecyclingGridItemLiveVideoCard::createPoster(); });
@@ -89,19 +102,28 @@ void KodiAddonActivity::load() {
         grid->setEmpty("tsvitch/kodi/unavailable"_i18n);
         return;
     }
-    // NOTE: runs on the UI thread for now; a later pass should move the addon
-    // call to a background task so network fetches do not block the UI.
-    tsvitch::KodiRunResult result = host->runRoute(route);
-    if (!result.ok) {
-        grid->setEmpty("tsvitch/kodi/error"_i18n);
-        brls::Logger::error("Kodi addon route '{}' failed: {}", route, result.error);
-        return;
-    }
-    if (result.items.empty()) {
-        grid->setEmpty("tsvitch/kodi/empty"_i18n);
-        return;
-    }
-    grid->setDataSource(new KodiBrowseSource(host, std::move(result.items)));
+    grid->setEmpty("tsvitch/kodi/loading"_i18n);
+    // Run the addon route on a worker thread so a network fetch never blocks the
+    // UI; hop back with brls::sync and drop the result if the screen is gone.
+    auto guard = alive;
+    auto h     = host;
+    auto r     = route;
+    std::thread([this, guard, h, r]() {
+        tsvitch::KodiRunResult result = h->runRoute(r);
+        brls::sync([this, guard, h, result = std::move(result)]() mutable {
+            if (!*guard) return;
+            if (!result.ok) {
+                grid->setEmpty("tsvitch/kodi/error"_i18n);
+                brls::Logger::error("Kodi addon route failed: {}", result.error);
+                return;
+            }
+            if (result.items.empty()) {
+                grid->setEmpty("tsvitch/kodi/empty"_i18n);
+                return;
+            }
+            grid->setDataSource(new KodiBrowseSource(h, std::move(result.items)));
+        });
+    }).detach();
 }
 
 #endif  // TSVITCH_KODI_ADDONS
