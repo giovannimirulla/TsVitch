@@ -47,9 +47,12 @@ The first prints the directory listing; the second prints the resolved HLS URL
 ## Roadmap
 
 - **M1 (done here):** pure-Python host proves listing + playback resolution.
-- **M2 (in progress):** embed CPython in the TsVitch **desktop** build and drive
-  this host from C++ — **done and verified** (see `KodiAddonHost` below). Still
-  to do: render items in a borealis screen and play resolved URLs via libmpv.
+- **M2 (done):** embed CPython in the TsVitch **desktop** build and drive this
+  host from C++ (`KodiAddonHost`); a borealis screen (`KodiAddonActivity`)
+  browses the items and follows folders, and playable items are resolved and
+  sent to the normal player via `Intent::openLive`. Verified: the whole app
+  compiles and links (with `libpython`) when the flag is on. Not yet tested on a
+  real display — that needs a desktop/Switch run.
 - **M3:** install flow — unzip an addon zip into a data dir, read `addon.xml`,
   resolve simple dependencies; run the real `plugin.video.raitv`.
 - **M4:** Switch (Horizon) — embed CPython under libnx. This is the hard part

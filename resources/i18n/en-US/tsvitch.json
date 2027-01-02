@@ -813,5 +813,10 @@
         "removed": "Removed from the history",
         "clear_confirm": "Clear the whole watch history?",
         "empty": "Nothing watched yet"
+    },
+    "kodi": {
+        "unavailable": "The addon host is not available.",
+        "error": "The addon could not load this section.",
+        "empty": "Nothing here."
     }
 }

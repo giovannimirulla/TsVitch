@@ -14,6 +14,12 @@
 #include "utils/config_helper.hpp"
 #include "utils/stream_helper.hpp"
 
+#ifdef TSVITCH_KODI_ADDONS
+#include <memory>
+#include "activity/kodi_addon_activity.hpp"
+#include "core/kodi_addon_host.hpp"
+#endif
+
 namespace {
 bool closing = false;
 void watchClosing() {
@@ -88,6 +94,28 @@ void Intent::openMain() {
     auto activity = new MainActivity();
     brls::Application::pushActivity(activity);
     registerFullscreen(activity);
+}
+
+void Intent::openKodiAddonRoot(const std::string& addonDir, const std::string& pythonHostDir,
+                               const std::string& profileDir, const std::string& title) {
+#ifdef TSVITCH_KODI_ADDONS
+    watchClosing();
+    // The addon folder name is its id (e.g. "plugin.video.raitv").
+    std::string id = addonDir;
+    auto slash     = id.find_last_of("/\\");
+    if (slash != std::string::npos) id = id.substr(slash + 1);
+    std::string route = "plugin://" + id + "/";
+
+    auto host     = std::make_shared<tsvitch::KodiAddonHost>(pythonHostDir, addonDir, profileDir);
+    auto activity = new KodiAddonActivity(host, route, title);
+    brls::Application::pushActivity(activity, brls::TransitionAnimation::NONE);
+    registerFullscreen(activity);
+#else
+    (void)addonDir;
+    (void)pythonHostDir;
+    (void)profileDir;
+    (void)title;
+#endif
 }
 
 void Intent::_registerFullscreen(brls::Activity* activity) { (void)activity; }

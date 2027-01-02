@@ -825,5 +825,10 @@
         "removed": "Rimosso dalla cronologia",
         "clear_confirm": "Cancellare tutta la cronologia?",
         "empty": "Non hai ancora guardato nulla"
+    },
+    "kodi": {
+        "unavailable": "Il motore degli addon non è disponibile.",
+        "error": "L'addon non è riuscito a caricare questa sezione.",
+        "empty": "Niente qui."
     }
 }

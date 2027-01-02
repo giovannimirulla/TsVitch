@@ -38,6 +38,13 @@ public:
 
     static void openMain();
 
+    // Open a Kodi Python addon at its root route (experimental; only built when
+    // TSVITCH_KODI_ADDONS is enabled — a no-op otherwise). pythonHostDir holds
+    // host.py + kodi_shims; addonDir is the installed addon; profileDir is where
+    // it keeps its settings/cache.
+    static void openKodiAddonRoot(const std::string& addonDir, const std::string& pythonHostDir,
+                                  const std::string& profileDir, const std::string& title);
+
     static void _registerFullscreen(brls::Activity* activity);
 };
 
