@@ -394,6 +394,13 @@ class Host(object):
         if path.startswith("special://"):
             rest = path[len("special://"):]
             head, _, tail = rest.partition("/")
+            # special://home/addons/... is the real addons directory in Kodi
+            # (where addons live and where a self-updating addon extracts its
+            # new code), NOT userdata -- map it to the actual addons root.
+            if head == "home" and (tail == "addons" or tail.startswith("addons/")):
+                addons_root = os.path.dirname(self.addon_dir)
+                sub = tail[len("addons"):].lstrip("/")
+                return os.path.join(addons_root, sub) if sub else addons_root
             roots = {
                 "home": self.profile_dir,
                 "profile": self.profile_dir,
