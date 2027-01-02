@@ -171,6 +171,11 @@ void ensureInterpreter(const std::string& hostDir) {
 
     PyConfig config;
     PyConfig_InitPythonConfig(&config);
+    // Switch has no getrandom()/getentropy()/dev/urandom, so CPython's startup
+    // hash randomization aborts init ("failed to get random numbers to
+    // initialize Python"). Use a fixed hash seed so init needs no OS entropy.
+    config.use_hash_seed = 1;
+    config.hash_seed     = 0;
     config.module_search_paths_set = 1;
     PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(stdlibZip.c_str(), nullptr));
     PyWideStringList_Append(&config.module_search_paths, Py_DecodeLocale(hostDir.c_str(), nullptr));
